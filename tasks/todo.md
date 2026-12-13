@@ -147,14 +147,14 @@
 **Description:** Implement `loginAction` (Zod validation, `verifyPassword`, `Session` creation, `LOGIN_FAILED` audit logging, role or `/change-password` redirect), the `/login` page and client form (`useActionState`), `POST /api/auth/logout`, and `GET /api/health` checking database readiness.
 
 **Acceptance criteria:**
-- [ ] Valid credentials set the `HttpOnly`, `SameSite=Lax` cookie and redirect to `/dashboard` (or `/change-password` when `mustChangePassword = true`).
-- [ ] Invalid email/password returns a uniform error message (`Invalid email or password`) without leaking user existence and records `LOGIN_FAILED` in `AuditLog`.
-- [ ] `POST /api/auth/logout` deletes the DB session row and clears the cookie; `GET /api/health` returns `200` with DB status.
+- [x] Valid credentials set the `HttpOnly`, `SameSite=Lax` cookie and redirect to `/dashboard` (or `/change-password` when `mustChangePassword = true`).
+- [x] Invalid email/password returns a uniform error message (`Invalid email or password`) without leaking user existence and records `LOGIN_FAILED` in `AuditLog`.
+- [x] `POST /api/auth/logout` deletes the DB session row and clears the cookie; `GET /api/health` returns `200` with DB status.
 
 **Verification:**
-- [ ] Build succeeds: `pnpm build`
-- [ ] Lint & typecheck pass: `pnpm typecheck && pnpm lint`
-- [ ] Manual check: Log in as seeded `ADMIN` at `/login`, hit `/api/health`, and log out.
+- [x] Build succeeds: `pnpm build`
+- [x] Lint & typecheck pass: `pnpm typecheck && pnpm lint`
+- [x] Manual check: Log in as seeded `ADMIN` at `/login`, hit `/api/health`, and log out.
 
 **Dependencies:** Task 5
 
@@ -170,9 +170,9 @@
 ---
 
 ## Checkpoint: Authentication & Sessions (After Tasks 4–6)
-- [ ] All unit and integration auth tests pass
-- [ ] Application builds cleanly with `cacheComponents: true`
-- [ ] Sign-in, session cookie persistence, health check, and logout work end-to-end
+- [x] All unit and integration auth tests pass
+- [x] Application builds cleanly with `cacheComponents: true`
+- [x] Sign-in, session cookie persistence, health check, and logout work end-to-end
 
 ---
 
