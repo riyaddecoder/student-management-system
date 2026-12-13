@@ -47,7 +47,7 @@ Task 3: Assessment service, Staff actions, upload Route Handler, /api/files poli
 ## Task List
 
 ### Slice A: Schema, Deadline Rules & File Upload Pipeline
-- [ ] Task 1: Add Phase 3 Prisma models (`Assessment`, `AssessmentSubmission`), migration, `contracts.ts`, and idempotent starter assessments seed
+- [x] Task 1: Add Phase 3 Prisma models (`Assessment`, `AssessmentSubmission`), migration, `contracts.ts`, and idempotent starter assessments seed
 - [ ] Task 2: Implement deadline/resubmission/late eligibility domain helpers, Zod schemas, `authorizeSubmissionFileAccess` policy, and unit tests
 - [ ] Task 3: Implement assessment/submission service, Staff actions, `POST /api/assessments/[id]/submit` upload handler, `/api/files` policy hook, and PostgreSQL/storage integration tests
 

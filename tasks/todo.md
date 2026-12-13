@@ -12,13 +12,13 @@
 **Description:** Extend `prisma/schema.prisma` under a `// === Phase 3: Assessment Submission ===` section with `Assessment` (`title`, `moduleCode`, `moduleName`, `deadline`, `isOpen`, `createdById`) and `AssessmentSubmission` (`assessmentId`, `studentId`, `storageKey`, `originalName`, `mimeType`, `sizeBytes`, `submittedAt`, `isLate`), commit the Prisma migration, create `src/features/assessment-submission/contracts.ts` for Phase 4 (`marksheet-results`), and extend `prisma/seed.ts` idempotently with two starter assessments (one upcoming deadline, one past deadline for testing late flags).
 
 **Acceptance criteria:**
-- [ ] `AssessmentSubmission` enforces `@@unique([assessmentId, studentId])` and unique `storageKey` at the database level.
-- [ ] `src/features/assessment-submission/contracts.ts` exports read-only types (`AssessmentSummary`, `AssessmentSubmissionSummary`, `AssessmentLookupContract`) consumed by Phase 4 without circular dependencies.
-- [ ] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` runs idempotently without duplicating starter assessments.
+- [x] `AssessmentSubmission` enforces `@@unique([assessmentId, studentId])` and unique `storageKey` at the database level.
+- [x] `src/features/assessment-submission/contracts.ts` exports read-only types (`AssessmentSummary`, `AssessmentSubmissionSummary`, `AssessmentLookupContract`) consumed by Phase 4 without circular dependencies.
+- [x] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` runs idempotently without duplicating starter assessments.
 
 **Verification:**
-- [ ] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Phase 1 (`student-enrolment`), Phase 0 (`StorageProvider`)
 
