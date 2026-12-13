@@ -37,13 +37,13 @@
 **Description:** Using test-driven development, implement pure deadline and resubmission eligibility logic in `src/features/assessment-submission/domain.ts`, Zod validation schemas in `src/features/assessment-submission/schemas.ts` (`CreateAssessmentSchema`, `ToggleAssessmentOpenSchema`), and submission file ownership verification (`authorizeSubmissionFileAccess`) in `src/features/assessment-submission/file-policy.ts` registering with `registerFileAccessPolicy('submissions/', ...)`, backed by unit tests.
 
 **Acceptance criteria:**
-- [ ] `evaluateSubmissionEligibility` permits on-time first upload (`isLate: false`), pre-deadline resubmission (`isResubmission: true, isLate: false`), and late first-time upload (`isLate: true`), while blocking post-deadline resubmission and closed assessments.
-- [ ] `authorizeSubmissionFileAccess` allows `ADMIN`/`STAFF`, allows owning `STUDENT` (`user.id === submission.student.userId`), and denies other students or unknown keys.
-- [ ] Unit tests cover every deadline boundary (`now < deadline`, `now === deadline`, `now > deadline`), closed toggle, schema rules, and ownership matrix.
+- [x] `evaluateSubmissionEligibility` permits on-time first upload (`isLate: false`), pre-deadline resubmission (`isResubmission: true, isLate: false`), and late first-time upload (`isLate: true`), while blocking post-deadline resubmission and closed assessments.
+- [x] `authorizeSubmissionFileAccess` allows `ADMIN`/`STAFF`, allows owning `STUDENT` (`user.id === submission.student.userId`), and denies other students or unknown keys.
+- [x] Unit tests cover every deadline boundary (`now < deadline`, `now === deadline`, `now > deadline`), closed toggle, schema rules, and ownership matrix.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test tests/unit/assessment-submission/assessments.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test tests/unit/assessment-submission/assessments.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 1
 
