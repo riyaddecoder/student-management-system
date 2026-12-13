@@ -2,9 +2,9 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { db } from '@/lib/db';
 import { generateOpaqueToken, hashToken } from './crypto-tokens';
+import { SESSION_COOKIE_NAME, SESSION_TTL_MS } from './session-constants';
 
-export const SESSION_COOKIE_NAME = 'sms_session';
-export const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export { SESSION_COOKIE_NAME, SESSION_TTL_MS };
 
 export interface SessionRecord {
   rawToken: string;

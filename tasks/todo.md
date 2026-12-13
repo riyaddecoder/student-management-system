@@ -122,13 +122,13 @@
 **Description:** Create `src/features/core-foundation/contracts.ts` exporting stable boundary interfaces (`Role`, `AuthUser`, `AuthGuard`, `UserProvisioningContract`, `MailProvider`, `StorageProvider`, `UploadPolicy`) for Phases 1–4, implement `getCurrentUser()` (`'use cache: private'`), `requireUser()`, and `requireRole()` in `auth/dal.ts`, and add `src/proxy.ts` for optimistic cookie-presence routing on protected prefixes.
 
 **Acceptance criteria:**
-- [ ] `requireUser()` and `requireRole(allowed)` reject missing/expired/inactive sessions with `UNAUTHENTICATED`/`FORBIDDEN` (or UI redirect) and enforce `mustChangePassword` redirects.
-- [ ] `src/proxy.ts` excludes `_next/static`, `_next/image`, `/api/health`, `/login`, `/setup`, `/forgot-password`, and `/reset-password` cleanly.
-- [ ] Integration tests against PostgreSQL verify active session, expired session, deactivated user rejection, and role enforcement.
+- [x] `requireUser()` and `requireRole(allowed)` reject missing/expired/inactive sessions with `UNAUTHENTICATED`/`FORBIDDEN` (or UI redirect) and enforce `mustChangePassword` redirects.
+- [x] `src/proxy.ts` excludes `_next/static`, `_next/image`, `/api/health`, `/login`, `/setup`, `/forgot-password`, and `/reset-password` cleanly.
+- [x] Integration tests against PostgreSQL verify active session, expired session, deactivated user rejection, and role enforcement.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test -- tests/integration/core-foundation/auth-session.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test -- tests/integration/core-foundation/auth-session.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 4
 
