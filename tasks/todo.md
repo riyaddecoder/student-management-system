@@ -95,12 +95,12 @@
 **Description:** Implement `src/components/assessments/` (`types.ts`, `create-assessment-dialog.tsx`, `submit-assessment-dialog.tsx`, `staff-assessments-view.tsx`, `student-assessments-view.tsx`). Staff can create assessments (title, module code/name, UTC-converted deadline), toggle open/closed, and review `<TableContainer>` submissions with `On time` / `Late` badges and download links. Students see deadlines, upload/resubmit PDF or DOCX files against `POST /api/assessments/[id]/submit`, see late warning/submitted badges, and can download their own uploaded files.
 
 **Acceptance criteria:**
-- [ ] Staff can create assessments and inspect/download all student submissions with clear `On time` and `Late` visual indicators.
-- [ ] Students can upload PDF/DOCX files, resubmit before deadline, see clear inline errors for invalid files, see visual `Late` badges for past-deadline first submissions, and see locked resubmission messaging after deadline.
-- [ ] Modals use native `ModalDialog` (`<dialog>` + light dismiss) with key-remounted state and `:user-invalid` styling.
+- [x] Staff can create assessments and inspect/download all student submissions with clear `On time` and `Late` visual indicators.
+- [x] Students can upload PDF/DOCX files, resubmit before deadline, see clear inline errors for invalid files, see visual `Late` badges for past-deadline first submissions, and see locked resubmission messaging after deadline.
+- [x] Modals use native `ModalDialog` (`<dialog>` + light dismiss) with key-remounted state and `:user-invalid` styling.
 
 **Verification:**
-- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** Task 3
 
