@@ -181,13 +181,13 @@
 **Description:** Implement `MailProvider` (`console` structured logger default, `smtp` via `nodemailer`, `resend` via HTTPS `fetch`) selected via `MAIL_PROVIDER`, transactional email templates for setup/reset/temp-password, and `AuthToken` create/consume logic (`SHA-256` hashed tokens, `48h` invite / `1h` reset TTL, atomic single-use `usedAt` update).
 
 **Acceptance criteria:**
-- [ ] `getMailProvider()` returns `ConsoleMailProvider`, `SmtpMailProvider`, or `ResendMailProvider` solely from `.env` configuration.
-- [ ] `consumeAuthToken()` rejects expired, wrong-purpose, or already-used tokens atomically inside a transaction.
-- [ ] Unit tests verify token hashing, expiry, single-use replay rejection, and mail provider switching.
+- [x] `getMailProvider()` returns `ConsoleMailProvider`, `SmtpMailProvider`, or `ResendMailProvider` solely from `.env` configuration.
+- [x] `consumeAuthToken()` rejects expired, wrong-purpose, or already-used tokens atomically inside a transaction.
+- [x] Unit tests verify token hashing, expiry, single-use replay rejection, and mail provider switching.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test -- tests/unit/core-foundation/mail-and-tokens.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test -- tests/unit/core-foundation/mail-and-tokens.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 3
 
