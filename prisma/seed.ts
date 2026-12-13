@@ -37,6 +37,27 @@ const SEED_PROGRAMMES = [
   { code: 'ENG-MSC', name: 'MSc Software Engineering' },
 ];
 
+const SEED_PROGRAMME_FEES = [
+  {
+    code: 'CS-BSC',
+    academicYear: 2025,
+    amountCents: 450_000,
+    dueDate: new Date('2026-10-15T00:00:00.000Z'),
+  },
+  {
+    code: 'BUS-BBA',
+    academicYear: 2025,
+    amountCents: 400_000,
+    dueDate: new Date('2027-02-01T00:00:00.000Z'),
+  },
+  {
+    code: 'ENG-MSC',
+    academicYear: 2025,
+    amountCents: 520_000,
+    dueDate: new Date('2027-02-01T00:00:00.000Z'),
+  },
+];
+
 async function main(): Promise<void> {
   const userIdsByEmail = new Map<string, string>();
 
@@ -80,6 +101,7 @@ async function main(): Promise<void> {
     });
   }
 
+  const adminUserId = userIdsByEmail.get('admin@registry.local');
   const demoStudentUserId = userIdsByEmail.get('student@registry.local');
   const csProgramme = await prisma.programme.findUnique({
     where: { code: 'CS-BSC' },
@@ -117,8 +139,77 @@ async function main(): Promise<void> {
     }
   }
 
+  for (const fee of SEED_PROGRAMME_FEES) {
+    const prog = await prisma.programme.findUnique({
+      where: { code: fee.code },
+      select: { id: true },
+    });
+    if (!prog) continue;
+
+    await prisma.programmeFee.upsert({
+      where: {
+        programmeId_academicYear: {
+          programmeId: prog.id,
+          academicYear: fee.academicYear,
+        },
+      },
+      update: {
+        amountCents: fee.amountCents,
+        dueDate: fee.dueDate,
+      },
+      create: {
+        programmeId: prog.id,
+        academicYear: fee.academicYear,
+        amountCents: fee.amountCents,
+        dueDate: fee.dueDate,
+      },
+    });
+  }
+
+  const demoStudentRecord = await prisma.student.findUnique({
+    where: { studentId: 'SMS-2025-0001' },
+    select: { id: true, programmeId: true, academicYear: true },
+  });
+
+  if (demoStudentRecord) {
+    const demoProgrammeFee = await prisma.programmeFee.findUnique({
+      where: {
+        programmeId_academicYear: {
+          programmeId: demoStudentRecord.programmeId,
+          academicYear: demoStudentRecord.academicYear,
+        },
+      },
+    });
+
+    if (demoProgrammeFee) {
+      const studentFee = await prisma.studentFee.upsert({
+        where: { studentId: demoStudentRecord.id },
+        update: {},
+        create: {
+          studentId: demoStudentRecord.id,
+          programmeFeeId: demoProgrammeFee.id,
+          assignedAmountCents: demoProgrammeFee.amountCents,
+          dueDate: demoProgrammeFee.dueDate,
+        },
+      });
+
+      await prisma.paymentTransaction.upsert({
+        where: { referenceNumber: 'PAY-SEED-2025-001' },
+        update: {},
+        create: {
+          studentFeeId: studentFee.id,
+          amountCents: 150_000,
+          paymentDate: new Date('2025-09-15T00:00:00.000Z'),
+          referenceNumber: 'PAY-SEED-2025-001',
+          notes: 'Initial seeded tuition deposit',
+          recordedById: adminUserId ?? null,
+        },
+      });
+    }
+  }
+
   console.info(
-    'Seeded Registry base accounts, programmes, and demo student SMS-2025-0001:',
+    'Seeded Registry base accounts, programmes, demo student SMS-2025-0001, and starter programme fees:',
     DEMO_ACCOUNTS.map((a) => `${a.role}:${a.email}`).join(', ')
   );
 }

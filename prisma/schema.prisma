@@ -31,10 +31,11 @@ model User {
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
 
-  sessions       Session[]
-  authTokens     AuthToken[]
-  auditLogs      AuditLog[]  @relation("AuditActor")
-  studentProfile Student?
+  sessions         Session[]
+  authTokens       AuthToken[]
+  auditLogs        AuditLog[]           @relation("AuditActor")
+  studentProfile   Student?
+  recordedPayments PaymentTransaction[] @relation("RecordedPayments")
 
   @@index([role, isActive])
 }
@@ -99,7 +100,8 @@ model Programme {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  students Student[]
+  students      Student[]
+  programmeFees ProgrammeFee[]
 
   @@index([isActive, name])
 }
@@ -122,10 +124,62 @@ model Student {
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
 
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  programme  Programme   @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  studentFee StudentFee?
 
   @@index([academicYear, status])
   @@index([programmeId, status])
   @@index([fullName])
+}
+
+// === Phase 2: Fees & Payments ===
+
+model ProgrammeFee {
+  id           String   @id @default(cuid())
+  programmeId  String
+  academicYear Int
+  amountCents  Int
+  dueDate      DateTime @db.Date
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  programme   Programme    @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  studentFees StudentFee[]
+
+  @@unique([programmeId, academicYear])
+  @@index([academicYear, dueDate])
+}
+
+model StudentFee {
+  id                  String   @id @default(cuid())
+  studentId           String   @unique
+  programmeFeeId      String
+  assignedAmountCents Int
+  dueDate             DateTime @db.Date
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  student      Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  programmeFee ProgrammeFee         @relation(fields: [programmeFeeId], references: [id], onDelete: Restrict)
+  payments     PaymentTransaction[]
+
+  @@index([dueDate])
+  @@index([programmeFeeId])
+}
+
+model PaymentTransaction {
+  id              String   @id @default(cuid())
+  studentFeeId    String
+  amountCents     Int
+  paymentDate     DateTime @db.Date
+  referenceNumber String   @unique
+  notes           String?
+  recordedById    String?
+  createdAt       DateTime @default(now())
+
+  studentFee StudentFee @relation(fields: [studentFeeId], references: [id], onDelete: Cascade)
+  recordedBy User?      @relation("RecordedPayments", fields: [recordedById], references: [id], onDelete: SetNull)
+
+  @@index([studentFeeId, paymentDate])
 }

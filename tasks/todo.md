@@ -12,13 +12,13 @@
 **Description:** Extend `prisma/schema.prisma` under a `// === Phase 2: Fees & Payments ===` section with `ProgrammeFee` (`programmeId`, `academicYear`, `amountCents`, `dueDate`), `StudentFee` (`studentId`, `programmeFeeId`, `assignedAmountCents`, `dueDate`), and `PaymentTransaction` (`studentFeeId`, `amountCents`, `paymentDate`, `referenceNumber`, `recordedById`, `notes`), generate and commit the Prisma migration, export read-only financial lookup contracts in `src/features/fees-payments/contracts.ts`, and extend `prisma/seed.ts` idempotently with starter programme fee schedules and an initial fee record for `SMS-2025-0001`.
 
 **Acceptance criteria:**
-- [ ] `ProgrammeFee`, `StudentFee`, and `PaymentTransaction` enforce `@@unique([programmeId, academicYear])`, unique `StudentFee.studentId`, and unique `PaymentTransaction.referenceNumber`.
-- [ ] `src/features/fees-payments/contracts.ts` exports read-only summary interfaces (`StudentFeeSummary`, `OverdueStudentSummary`, `FeeStatus`, `FeesLookupContract`) without importing downstream modules.
-- [ ] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` executes idempotently without duplicating fee schedules or student fee records.
+- [x] `ProgrammeFee`, `StudentFee`, and `PaymentTransaction` enforce `@@unique([programmeId, academicYear])`, unique `StudentFee.studentId`, and unique `PaymentTransaction.referenceNumber`.
+- [x] `src/features/fees-payments/contracts.ts` exports read-only summary interfaces (`StudentFeeSummary`, `OverdueStudentSummary`, `FeeStatus`, `FeesLookupContract`) without importing downstream modules.
+- [x] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` executes idempotently without duplicating fee schedules or student fee records.
 
 **Verification:**
-- [ ] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Phase 1 (`student-enrolment`)
 
