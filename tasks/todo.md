@@ -231,13 +231,13 @@
 **Description:** Implement the password setup, forgot-password, reset-password, and forced change-password pages plus their shared form component and Server Actions so users can complete onboarding invites, recover passwords, and rotate temporary passwords.
 
 **Acceptance criteria:**
-- [ ] `/setup?token=...` and `/reset-password?token=...` validate password policy, consume the token atomically, clear `mustChangePassword`, revoke prior sessions, and redirect to `/login`.
-- [ ] `/forgot-password` accepts any email and displays a uniform confirmation message regardless of whether an account exists.
-- [ ] `/change-password` requires an active session, updates the password hash, clears `mustChangePassword`, and redirects to `/dashboard`.
+- [x] `/setup?token=...` and `/reset-password?token=...` validate password policy, consume the token atomically, clear `mustChangePassword`, revoke prior sessions, and redirect to `/login`.
+- [x] `/forgot-password` accepts any email and displays a uniform confirmation message regardless of whether an account exists.
+- [x] `/change-password` requires an active session, updates the password hash, clears `mustChangePassword`, and redirects to `/dashboard`.
 
 **Verification:**
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [ ] Manual check: Generate an invite/reset link from tests or console mail log and complete password setup in browser.
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Manual check: Generate an invite/reset link from tests or console mail log and complete password setup in browser.
 
 **Dependencies:** Task 6, Task 8
 
@@ -253,8 +253,8 @@
 ---
 
 ## Checkpoint: Onboarding & Recovery (After Tasks 7–9)
-- [ ] Full onboarding & password lifecycle integration tests pass
-- [ ] Application builds and lints cleanly with zero errors
+- [x] Full onboarding & password lifecycle integration tests pass
+- [x] Application builds and lints cleanly with zero errors
 
 ---
 
