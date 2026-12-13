@@ -25,7 +25,7 @@ const LoginSchema = z.object({
 
 function getSafeRedirectPath(nextPath: string | undefined): string {
   if (!nextPath || !nextPath.startsWith('/') || nextPath.startsWith('//')) {
-    return '/dashboard';
+    return '/';
   }
   return nextPath;
 }

@@ -22,10 +22,10 @@ async function AdminUsersContent() {
         </CardHeader>
         <CardContent>
           <Link
-            href="/dashboard"
+            href="/"
             className="inline-flex h-9 items-center rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-900 hover:bg-slate-50"
           >
-            Return to dashboard
+            Return to overview
           </Link>
         </CardContent>
       </Card>

@@ -25,6 +25,20 @@ body {
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
 }
 
+/* Typographic wrapping for headings and body copy */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Prevent underlying page scroll while native modal dialogs are open */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -34,4 +48,126 @@ dialog::backdrop {
   overscroll-behavior: contain;
   background-color: rgba(15, 23, 42, 0.45);
   backdrop-filter: blur(2px);
+}
+
+/* Interaction-deferred form validation feedback */
+.field-hint {
+  display: block;
+  color: #475569;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.error-msg {
+  display: none;
+  align-items: center;
+  gap: 0.375rem;
+  color: #b91c1c;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  margin-top: 0.375rem;
+}
+
+input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.field-group:has(input:is(:user-invalid, .user-invalid-fallback)) .error-msg {
+  display: flex;
+}
+
+.field-group:has(input:is(:user-invalid, .user-invalid-fallback)) .rules-list {
+  color: #b91c1c;
+  font-weight: 500;
+}
+
+input:user-valid {
+  border-color: #059669;
+}
+
+/* Swipeable mobile navigation drawer (<dialog> + CSS scroll-snap) */
+.Drawer {
+  --drawer-width: min(19rem, 84dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.Drawer::backdrop {
+  background: #0f172a;
+  opacity: calc(var(--drawer-backdrop) * 0.5);
+}
+
+.Drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.Drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .Drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.Drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.Drawer-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  background: #ffffff;
+  color: #0f172a;
+  border-right: 1px solid #e2e8f0;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .Drawer {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+
+  .Drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+
+  @keyframes fade-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
 }

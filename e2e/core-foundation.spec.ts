@@ -7,7 +7,7 @@ const createdEmails: string[] = [];
 async function signIn(page: Page, email: string, password: string) {
   await page.goto('/login');
   await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
@@ -21,7 +21,7 @@ test.afterAll(async () => {
 });
 
 test.describe('Phase 0: Core Foundation E2E', () => {
-  test('enforces auth guards on /dashboard, /api/files, and /api/health', async ({
+  test('redirects unauthenticated / to /login and guards /api/files and /api/health', async ({
     page,
     request,
   }) => {
@@ -32,15 +32,16 @@ test.describe('Phase 0: Core Foundation E2E', () => {
     const files = await request.get('/api/files/submissions/sample.pdf');
     expect(files.status()).toBe(401);
 
-    await page.goto('/dashboard');
-    await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/);
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/login$/);
   });
 
-  test('enforces per-role access isolation for STUDENT and STAFF on /admin/users', async ({
+  test('enforces per-role left-sidebar nav and access isolation for STUDENT and STAFF', async ({
     page,
   }) => {
     await signIn(page, 'student@registry.local', 'Password123!');
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('navigation', { name: 'Primary sidebar navigation' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Users & Access' })).toHaveCount(0);
 
     await page.goto('/admin/users');
@@ -49,7 +50,7 @@ test.describe('Phase 0: Core Foundation E2E', () => {
     await expect(page).toHaveURL(/\/login/);
 
     await signIn(page, 'staff@registry.local', 'Password123!');
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page).toHaveURL(/\/$/);
     await page.goto('/admin/users');
     await expect(page.getByText('403 — Access Denied')).toBeVisible();
   });
@@ -62,9 +63,12 @@ test.describe('Phase 0: Core Foundation E2E', () => {
     createdEmails.push(uniqueEmail);
 
     await signIn(page, 'admin@registry.local', 'Password123!');
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page).toHaveURL(/\/$/);
 
-    await page.getByRole('link', { name: 'Users & Access' }).click();
+    await page
+      .getByRole('navigation', { name: 'Primary sidebar navigation' })
+      .getByRole('link', { name: 'Users & Access' })
+      .click();
     await expect(page).toHaveURL(/\/admin\/users/);
 
     // 1. Create Staff with one-time setup link
@@ -90,7 +94,7 @@ test.describe('Phase 0: Core Foundation E2E', () => {
     await expect(staffPage).toHaveURL(/\/login\?setup=complete/);
 
     await signIn(staffPage, uniqueEmail, 'StaffInit123');
-    await expect(staffPage).toHaveURL(/\/dashboard/);
+    await expect(staffPage).toHaveURL(/\/$/);
     await staffCtx.close();
 
     // 3. Admin issues temporary password and Staff is forced to rotate it on next login
@@ -109,7 +113,7 @@ test.describe('Phase 0: Core Foundation E2E', () => {
     await rotatedPage.getByLabel('New password').fill('StaffRotated456');
     await rotatedPage.getByLabel('Confirm password').fill('StaffRotated456');
     await rotatedPage.getByRole('button', { name: 'Update password' }).click();
-    await expect(rotatedPage).toHaveURL(/\/dashboard/);
+    await expect(rotatedPage).toHaveURL(/\/$/);
     await rotatedCtx.close();
   });
 });

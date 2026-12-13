@@ -301,5 +301,5 @@ export async function changeOwnPasswordAction(
   });
   const freshSession = await createSession(user.id);
   await setSessionCookie(freshSession.rawToken, freshSession.expiresAt);
-  redirect('/dashboard');
+  redirect('/');
 }

@@ -1,7 +1,7 @@
-# Spec: Core Foundation (`core-foundation`) — V1
+# Spec: Core Foundation (`core-foundation`) — V1.1
 
 - **Module ID:** `core-foundation` (Phase 0 in [capability-map.md](./capability-map.md))
-- **Status:** Implemented (V1)
+- **Status:** Implemented (V1.1)
 - **Source Intent:** [student-registry-system.md](../docs/intent/student-registry-system.md)
 
 ## Assumptions
@@ -31,8 +31,8 @@ Establish the shared infrastructure, security boundary, provider adapters, and a
 - **I want** to sign in with email and password and have my role strictly enforced on every page, Server Action, and API route,
 - **So that** students cannot access Admin/Staff workflows or other students' private data.
 - **Acceptance Criteria:**
-  - `POST /api/auth/login` (or login Server Action) verifies email + password against active `User`, creates a DB `Session`, sets `HttpOnly` cookie, and redirects by role (or to `/auth/change-password` if `mustChangePassword` is true).
-  - Unauthenticated requests to protected routes redirect to `/login`; API routes return `401 UNAUTHENTICATED`.
+  - `loginAction` verifies email + password against active `User`, creates a DB `Session`, sets an `HttpOnly` cookie, and redirects to `/` (or to `/change-password` if `mustChangePassword` is true).
+  - Unauthenticated requests to `/` (`http://localhost:3000/`) and other protected routes redirect immediately to `/login` (both optimistically in `src/proxy.ts` and authoritatively in DAL); API routes return `401 UNAUTHENTICATED`.
   - Requests where the authenticated user's role is not permitted return `403 FORBIDDEN` (API) or render an access-denied boundary / redirect (UI).
   - Logout deletes the `Session` row and clears the cookie.
   - Inactive users (`isActive = false`) cannot log in and existing sessions are rejected immediately.
@@ -46,9 +46,9 @@ Establish the shared infrastructure, security boundary, provider adapters, and a
   - Admin can create `ADMIN` or `STAFF` user accounts (Student accounts are provisioned via `UserProvisioningContract` called by `student-enrolment` in Phase 1).
   - Admin can trigger:
     1. **Invite / Setup Link:** creates single-use hashed `AuthToken` (`PURPOSE=INVITE`), sends email via `MailProvider`, and returns the one-time setup URL once for copying if needed.
-    2. **Password Reset Link:** creates single-use hashed `AuthToken` (`PURPOSE=RESET`), revokes older unused reset tokens, and emails the link via `MailProvider` (also available via self-service "Forgot password" on `/auth/forgot-password` without leaking whether an email exists).
+    2. **Password Reset Link:** creates single-use hashed `AuthToken` (`PURPOSE=RESET`), revokes older unused reset tokens, and emails the link via `MailProvider` (also available via self-service "Forgot password" on `/forgot-password` without leaking whether an email exists).
     3. **Temporary Password:** generates a random one-time password, hashes it with `mustChangePassword = true`, revokes active sessions, optionally emails it via `MailProvider`, and shows it once in the Admin response.
-  - Completing `/auth/setup`, `/auth/reset-password`, or `/auth/change-password` enforces minimum password policy (min 8 chars, at least 1 letter & 1 number), clears `mustChangePassword`, marks the token `usedAt`, and revokes prior sessions.
+  - Completing `/setup`, `/reset-password`, or `/change-password` enforces minimum password policy (min 8 chars, at least 1 letter & 1 number), clears `mustChangePassword`, marks the token `usedAt`, and revokes prior sessions.
 
 #### US-0.3: Pluggable Common File Handler (`StorageProvider`)
 - **As a** developer building Phase 3 (`assessment-submission`) or future upload workflows,
@@ -69,7 +69,8 @@ Establish the shared infrastructure, security boundary, provider adapters, and a
   - `.env.example` documents every required & optional env var without real secrets; `.gitignore` ignores `.env*` while keeping `!.env.example`.
   - `docker-compose.yml` spins up PostgreSQL 16 cleanly for local dev and integration testing.
   - `prisma/seed.ts` idempotently seeds one `ADMIN`, one `STAFF`, and one `STUDENT` user (development/demo credentials documented in `README.md` / seed output).
-  - Authenticated shell displays role-scoped navigation items dynamically as downstream feature routes come online, plus current user menu and sign-out action.
+  - Authenticated shell provides a persistent left sidebar on desktop and a native `<dialog>` slide-over navigation drawer on mobile (`modern-web-guidance` `navigation-drawer`), displaying role-scoped navigation items dynamically alongside the signed-in user summary and sign-out action.
+  - Auth forms follow `modern-web-guidance` patterns (`autofill-sign-in-form` with `autocomplete="username"` / `current-password` / `new-password` and password visibility toggle, plus `:user-invalid` interaction-deferred feedback from `validate-input-after-interaction`), and typography applies `text-wrap: balance` / `pretty` (`improve-text-layout-and-legibility`).
   - `AuditLog` captures security/lifecycle mutations (`LOGIN_FAILED`, `USER_CREATED`, `INVITE_SENT`, `RESET_SENT`, `TEMP_PASSWORD_ISSUED`, `PASSWORD_CHANGED`, `USER_DEACTIVATED`).
 
 ---
@@ -77,7 +78,7 @@ Establish the shared infrastructure, security boundary, provider adapters, and a
 ## 2. Tech Stack
 
 - **Framework:** Next.js `16.5.1` (App Router, `cacheComponents: true`, `partialPrefetching: true`, `reactCompiler: true`)
-- **UI & Language:** React `19.3.1`, TypeScript `^7` (strict mode), Tailwind CSS `4.3.5`, Shadcn UI (`lucide-react`, Radix primitives / `class-variance-authority`, `clsx`, `tailwind-merge`)
+- **UI & Language:** React `19.3.1`, TypeScript `^5.9.3` (strict mode), Tailwind CSS `4.3.5`, Shadcn UI primitives (`lucide-react`, `class-variance-authority`, `clsx`, `tailwind-merge`)
 - **Database & ORM:** PostgreSQL `16` + Prisma ORM (`prisma` + `@prisma/client`)
 - **Validation & Env:** `zod` for boundary DTOs and startup env schema validation
 - **Mail & Storage Adapters:** `nodemailer` (SMTP), `fetch` (Resend API), `@aws-sdk/client-s3` & `@aws-sdk/s3-request-presigner` (S3 / Cloudflare R2), Node `node:fs/promises` (Local)
@@ -129,8 +130,7 @@ pnpm test:e2e            # playwright test
 ├── src/
 │   ├── proxy.ts                          # Next 16 optimistic session-cookie route filter
 │   ├── app/
-│   │   ├── layout.tsx                    # Root layout, theme, fonts, toaster
-│   │   ├── page.tsx                      # Entry redirect (/login or role home)
+│   │   ├── layout.tsx                    # Root layout, theme, fonts
 │   │   ├── (auth)/
 │   │   │   ├── login/page.tsx
 │   │   │   ├── forgot-password/page.tsx
@@ -138,16 +138,18 @@ pnpm test:e2e            # playwright test
 │   │   │   ├── reset-password/page.tsx
 │   │   │   └── change-password/page.tsx
 │   │   ├── (app)/
-│   │   │   ├── layout.tsx                # Authenticated shell + Suspense user context
-│   │   │   ├── dashboard/page.tsx        # Role home (extensible slot for Phases 1-4)
+│   │   │   ├── layout.tsx                # Authenticated left-sidebar shell + Suspense user context
+│   │   │   ├── page.tsx                  # Authenticated home `/` (redirects unauthenticated to /login)
 │   │   │   └── admin/users/page.tsx      # Admin user & onboarding management
 │   │   └── api/
 │   │       ├── health/route.ts           # DB + storage readiness probe
 │   │       ├── auth/logout/route.ts
 │   │       └── files/[...key]/route.ts   # Authenticated file download/stream route
 │   ├── components/
-│   │   ├── ui/                           # Shadcn UI primitives
-│   │   └── layout/                       # AppShell, SidebarNav, UserMenu
+│   │   ├── ui/                           # Shadcn UI primitives (native dialog, responsive table)
+│   │   ├── auth/                         # AuthShell, LoginForm, PasswordActionForm
+│   │   ├── admin/                        # UsersTable, CreateUserDialog, UserOnboardingActions
+│   │   └── layout/                       # AppShell (left sidebar), MobileNavDrawer
 │   ├── lib/
 │   │   ├── env.ts                        # Zod-validated environment configuration
 │   │   ├── db.ts                         # Singleton PrismaClient
@@ -177,7 +179,7 @@ pnpm test:e2e            # playwright test
 1. **Auth & RBAC Contract:**
    - `Role = 'ADMIN' | 'STAFF' | 'STUDENT'`
    - `AuthUser = { id: string; email: string; name: string; role: Role; mustChangePassword: boolean }`
-   - `getCurrentUser(): Promise<AuthUser | null>` (uses `'use cache: private'`)
+   - `getCurrentUser(): Promise<AuthUser | null>` (reads request session cookie behind `<Suspense>` and verifies active DB session)
    - `requireUser(): Promise<AuthUser>` (redirects to `/login` in Server Components or throws `UNAUTHENTICATED`)
    - `requireRole(allowed: readonly Role[]): Promise<AuthUser>` (checks `user.role` and `mustChangePassword`; throws `FORBIDDEN` / redirects cleanly)
    - `UserProvisioningContract`:
@@ -358,7 +360,7 @@ Conventions:
 Phase 0 (`core-foundation`) is complete when ALL of the following are verified:
 
 1. Fresh clone + `cp .env.example .env` + `docker compose up -d postgres` + `pnpm db:migrate` + `pnpm db:seed` + `pnpm dev` boots cleanly with zero errors.
-2. `ADMIN`, `STAFF`, and `STUDENT` seeded users can log in and are redirected to role-appropriate views; non-Admin access to `/admin/users` fails with `403` / access denied.
+2. Unauthenticated `GET /` redirects to `/login`; `ADMIN`, `STAFF`, and `STUDENT` seeded users can sign in and land on `/` with role-scoped left-sidebar navigation; non-Admin access to `/admin/users` fails with `403` / access denied.
 3. Admin can create a user, send a one-time setup link, send a password-reset link, and generate/email a temporary password (`mustChangePassword = true` blocks navigation until password is changed).
 4. `MailProvider` sends via console in default `.env` and switches cleanly to `smtp` or `resend` via `MAIL_PROVIDER` without code changes.
 5. `StorageProvider` uploads, validates size + magic bytes, stores locally outside `public/`, serves via authenticated `/api/files/[...key]`, and switches to `s3` (S3/R2) purely via `.env` config (`STORAGE_PROVIDER=s3`).
@@ -376,8 +378,8 @@ Phase 0 (`core-foundation`) is complete when ALL of the following are verified:
 
 ---
 
-## 11. Open Questions
+## 11. Resolved Decisions
 
-1. **S3/R2 SDK dependency now vs. stub:** Should we install `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` in Phase 0 so `STORAGE_PROVIDER=s3` is 100% live immediately (recommended), or stub it until cloud storage is provisioned?
-2. **Admin user management scope:** Should `/admin/users` allow Admin to deactivate/reactivate any account (`STAFF`, `ADMIN`, `STUDENT`) in Phase 0, while Student profile fields remain strictly in Phase 1 (`student-enrolment`)?
-3. **Demo quick-fill in development:** Should `/login` show convenience demo-account hints only when `NODE_ENV=development` (never in production), or keep `/login` completely clean and list demo credentials only in `README.md`?
+1. **S3/R2 SDK included in Phase 0:** `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` are installed so `STORAGE_PROVIDER=s3` works immediately via `.env`.
+2. **Admin user management scope:** `/admin/users` allows Admin to deactivate/reactivate any account (`ADMIN`, `STAFF`, `STUDENT`), while Student profile fields remain strictly in Phase 1 (`student-enrolment`).
+3. **Clean `/login` & `/` root home:** `/login` stays clean without embedded demo passwords (seeded credentials live in `README.md`), and `/` serves as the authenticated home route while redirecting unauthenticated visitors to `/login`.
