@@ -35,13 +35,13 @@
 **Description:** Using test-driven development, implement pure grade classification logic (`Distinction ≥ 70`, `Merit ≥ 60`, `Pass ≥ 40`, `Fail < 40`) and average calculation in `src/features/marksheet-results/domain.ts`, Zod schemas in `src/features/marksheet-results/schemas.ts` validating `0–100` numeric grades and publish toggles, and unit tests covering every classification threshold and invalid input.
 
 **Acceptance criteria:**
-- [ ] `classifyScore` returns exact classifications at every boundary (`0` → `FAIL`, `39.9` → `FAIL`, `40` → `PASS`, `59.9` → `PASS`, `60` → `MERIT`, `69.9` → `MERIT`, `70` → `DISTINCTION`, `100` → `DISTINCTION`).
-- [ ] `UpsertGradeSchema` accepts `0–100` numeric values rounded to 2 decimals and rejects `< 0`, `> 100`, `NaN`, or non-numeric strings.
-- [ ] Unit tests cover threshold boundaries, overall marksheet average calculation, and Zod rejections.
+- [x] `classifyScore` returns exact classifications at every boundary (`0` → `FAIL`, `39.9` → `FAIL`, `40` → `PASS`, `59.9` → `PASS`, `60` → `MERIT`, `69.9` → `MERIT`, `70` → `DISTINCTION`, `100` → `DISTINCTION`).
+- [x] `UpsertGradeSchema` accepts `0–100` numeric values rounded to 2 decimals and rejects `< 0`, `> 100`, `NaN`, or non-numeric strings.
+- [x] Unit tests cover threshold boundaries, overall marksheet average calculation, and Zod rejections.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test tests/unit/marksheet-results/marksheet.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test tests/unit/marksheet-results/marksheet.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 1
 
