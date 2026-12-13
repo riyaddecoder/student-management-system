@@ -1,76 +1,80 @@
-# Implementation Plan: Fees & Payments (`fees-payments` — Phase 2)
+# Implementation Plan: Assessment Submission (`assessment-submission` — Phase 3)
 
 **Capability map:** [capability-map.md](../spec/capability-map.md)  
 **Statement of intent:** [student-registry-system.md](../docs/intent/student-registry-system.md)  
-**Completed archives:** [Phase 0](./archive/phase-0-core-foundation/plan.md) (`core-foundation`), [Phase 1](./archive/phase-1-student-enrolment/plan.md) (`student-enrolment`)  
+**Completed archives:** [Phase 0](./archive/phase-0-core-foundation/plan.md) (`core-foundation`), [Phase 1](./archive/phase-1-student-enrolment/plan.md) (`student-enrolment`), [Phase 2](./archive/phase-2-fees-payments/plan.md) (`fees-payments`)  
 **Task tracker:** [todo.md](./todo.md)
 
 ## Overview
 
-Implement **Phase 2: Fees & Payments (`fees-payments`)** on a dedicated feature branch (`feat/phase-2-fees-payments`) atop the merged Phase 0 + Phase 1 codebase (`main`). This phase tracks what each student owes and has paid by assigning a fee amount and due date per programme and academic year, assigning student fee obligations from their enrolled programme, recording payment transactions (amount, date, unique reference number), calculating real-time outstanding balances, and flagging students with overdue balances directly on the Registry `/` overview for Administrators.
+Implement **Phase 3: Assessment Submission (`assessment-submission`)** on a dedicated feature branch (`feat/phase-3-assessment-submission`) atop `main`. Staff can create and manage assessments (title, module code/name, submission deadline, open/closed toggle), while Students can upload PDF or DOCX submissions through the `.env`-switchable `StorageProvider` (`local` or `s3`/R2) from Phase 0. Enforces one submission per student per assessment, allows pre-deadline resubmissions (cleaning up superseded files), accepts first-time late submissions with prominent visual flagging, blocks post-deadline resubmissions, and enforces student ownership on authenticated file downloads.
 
 ## Architecture Decisions
 
-- **Strict One-Way Module Isolation:** `src/features/fees-payments/` imports only from `src/features/core-foundation/` and `src/features/student-enrolment/contracts.ts` (`StudentSummary`, `ProgrammeSummary`) plus Prisma relations. `student-enrolment` never imports `fees-payments` (no cross-coupling when enrolling students in Phase 1).
-- **Integer Cents & Snapshot Assignment:** Store `amountCents` and `assignedAmountCents` as PostgreSQL integers (`Int`) formatted as USD (`$X,XXX.XX`) at UI boundaries to prevent floating-point drift. When a `StudentFee` is created for a student, it snapshots `amountCents` and `dueDate` from the matching `(programmeId, academicYear)` `ProgrammeFee` while retaining `programmeFeeId` FK; existing ledgers never silently mutate if future programme pricing changes.
-- **Dynamic Real-Time Ledger & Deterministic Overdue Boundary:** Outstanding balance is always derived directly from live `PaymentTransaction` sums (`outstandingCents = Math.max(0, assignedAmountCents - paidCents)`), never a cached mutable column. Overdue detection (`isBalanceOverdue`) compares pure UTC calendar dates (`YYYY-MM-DD`): `outstandingCents > 0 && todayUtc > dueDateUtc` (due on `dueDate` itself is not yet overdue until the next calendar day).
-- **Zero-Friction Programme Fee Sync:** Because `student-enrolment` does not auto-write `StudentFee` on enrolment creation, `/fees` lists all active/enrolled students—showing live status badges for assigned fees AND offering both per-student `[Assign Fee]` and toolbar `[Assign Missing Programme Fees]` actions whenever a student's `(programmeId, academicYear)` already has a configured `ProgrammeFee`.
-- **RBAC & Dashboard Privacy:** `/fees` enforces `ADMIN`-only access (`403 — Access Denied` for `STAFF` and `STUDENT` in page DAL + `requireRole(['ADMIN'])` in server actions + `src/proxy.ts` session guard). On `/`, the **Overdue Balances** alert card renders strictly for `ADMIN` users so student financial obligations are never leaked to `STAFF` or other `STUDENT` sessions.
+- **One-Way Feature Dependencies:** `src/features/assessment-submission/` imports only from `src/features/core-foundation/` (`dal.ts`, `StorageProvider`, `getAssessmentUploadPolicy`, `registerFileAccessPolicy`) and `src/features/student-enrolment/contracts.ts` (`getStudentByUserId`), and exports read-only assessment/submission lookup interfaces via `src/features/assessment-submission/contracts.ts` for Phase 4 (`marksheet-results`).
+- **Route Handler for Multipart Upload (`POST /api/assessments/[id]/submit`):** Uses a Next.js Route Handler with `request.formData()` instead of Server Actions (which cap at 1 MB by default) so uploads honor `MAX_FILE_SIZE_MB` (default `10 MB`) and magic-byte PDF/DOCX validation via `StorageProvider.upload(..., getAssessmentUploadPolicy())`.
+- **Single-Submission & Deadline State Machine:**
+  - Closed assessment (`isOpen === false`) → always rejected (`CONFLICT`).
+  - No prior submission + `now <= deadline` → accepted (`isLate = false`).
+  - No prior submission + `now > deadline` → accepted and flagged (`isLate = true`).
+  - Existing submission + `now <= deadline` → resubmission allowed, upserts the single `(assessmentId, studentId)` record (`isLate = false`), and removes the replaced `storageKey` (best-effort cleanup).
+  - Existing submission + `now > deadline` → rejected (`CONFLICT`, `"Resubmission is closed after the submission deadline."`).
+- **Decoupled File Ownership Enforcement:** `src/features/assessment-submission/file-policy.ts` registers `registerFileAccessPolicy('submissions/', authorizeSubmissionFileAccess)` and is imported inside `src/app/api/files/[...key]/route.ts` so `core-foundation` stays free of Phase 3 imports while guaranteeing `STUDENT` callers can only download their own uploaded submissions (`ADMIN` and `STAFF` retain full download access).
+- **Per-Role Workspace Split on `/assessments`:** `/assessments` renders Staff Assessment Management for `STAFF`, Student Submission Workspace for `STUDENT`, and `403 — Access Denied` for `ADMIN` (matching `capability-map.md`'s separation of Registry Admin operations vs. Staff/Student academic workflows).
 
 ## Dependency Graph
 
 ```text
-Task 1: Prisma schema (ProgrammeFee, StudentFee, PaymentTransaction), seed & contracts
+Task 1: Prisma schema (Assessment, AssessmentSubmission), contracts & starter seed
    │
    ▼
-Task 2: Pure ledger math (cents, outstanding, overdue boundary), Zod schemas & unit tests
+Task 2: Deadline/late eligibility rules, Zod schemas, file ownership policy & unit tests
    │
    ▼
-Task 3: Transactional fee/payment service, Admin actions & PostgreSQL integration tests
+Task 3: Assessment service, Staff actions, upload Route Handler, /api/files policy & integration tests
    │
    ▼
-[Checkpoint 1: Backend & Financial Ledger Verified]
+[Checkpoint 1: Backend, Storage Pipeline & Download Ownership Verified]
    │
-   ├──▶ Task 4: /fees Workspace UI (programme fees, student ledger, payment dialog & history)
+   ├──▶ Task 4: /assessments UI components (Staff create/submissions table + Student upload/resubmit UI)
    │
-   └──▶ Task 5: / Overdue Balances dashboard card, AppShell left-sidebar & src/proxy.ts guard
+   └──▶ Task 5: /assessments route, AppShell left sidebar, src/proxy.ts & / overview roadmap update
            │
            ▼
-        Task 6: Playwright E2E suite (fees-payments.spec.ts) & full Phase 2 regression verification
+        Task 6: Playwright E2E suite (assessment-submission.spec.ts) & full Phase 3 regression check
 ```
 
 ## Task List
 
-### Slice A: Schema, Domain Math & Service
-- [x] Task 1: Add Phase 2 Prisma models (`ProgrammeFee`, `StudentFee`, `PaymentTransaction`), migration, `contracts.ts`, and idempotent programme fee seed
-- [x] Task 2: Implement real-time outstanding balance, UTC overdue boundary helpers, currency converters, Zod schemas, and unit tests
-- [x] Task 3: Implement transactional fee/payment service, `ADMIN`-guarded server actions, audit logs, and PostgreSQL integration tests
+### Slice A: Schema, Deadline Rules & File Upload Pipeline
+- [ ] Task 1: Add Phase 3 Prisma models (`Assessment`, `AssessmentSubmission`), migration, `contracts.ts`, and idempotent starter assessments seed
+- [ ] Task 2: Implement deadline/resubmission/late eligibility domain helpers, Zod schemas, `authorizeSubmissionFileAccess` policy, and unit tests
+- [ ] Task 3: Implement assessment/submission service, Staff actions, `POST /api/assessments/[id]/submit` upload handler, `/api/files` policy hook, and PostgreSQL/storage integration tests
 
-### Checkpoint 1: Backend & Ledger Complete (After Tasks 1–3)
-- [x] Prisma migration and idempotent seed apply cleanly (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
-- [x] Phase 2 unit + PostgreSQL integration tests, `pnpm typecheck`, and `pnpm lint` pass cleanly
+### Checkpoint 1: Backend & Storage Pipeline Verified (After Tasks 1–3)
+- [ ] Prisma migration and idempotent seed apply cleanly (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
+- [ ] Phase 3 unit + PostgreSQL/storage integration tests, `pnpm typecheck`, and `pnpm lint` pass cleanly
 
-### Slice B: UI, Dashboard Alert & End-to-End Verification
-- [x] Task 4: Build `/fees` Workspace UI (`ADMIN` fee schedule editor, missing-fee sync, searchable ledger, payment recording & history modal)
-- [x] Task 5: Add `/` **Overdue Balances** alert panel for `ADMIN` and wire `/fees` into `AppShell` left sidebar + `src/proxy.ts`
-- [x] Task 6: Add `e2e/fees-payments.spec.ts` covering role isolation, programme fee + due date assignment, `/` overdue flag, partial/full payments clearing overdue status, and reload persistence
+### Slice B: Staff/Student UI, Navigation & End-to-End Verification
+- [ ] Task 4: Build `/assessments` UI components (Staff Create Assessment + submissions table with `Late` badges and download links; Student upload/resubmit modal and deadline status badges)
+- [ ] Task 5: Implement `/assessments` page (`STAFF`/`STUDENT`, 403 for `ADMIN`) and wire `AppShell` sidebar, `src/proxy.ts`, and `/` roadmap card
+- [ ] Task 6: Add `e2e/assessment-submission.spec.ts` covering role isolation, PDF upload, pre-deadline DOCX resubmission, late-submission flagging, post-deadline resubmission lock, and file download ownership
 
-### Checkpoint 2: Phase 2 Complete (After Tasks 4–6)
-- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass cleanly with zero Phase 0/1 regressions
-- [x] Ready for PR review and archiving before starting Phase 3 (`assessment-submission`) and Phase 4 (`marksheet-results`) per [capability-map.md](../spec/capability-map.md)
+### Checkpoint 2: Phase 3 Complete (After Tasks 4–6)
+- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass cleanly with zero Phase 0/1/2 regressions
+- [ ] Ready for PR review and archiving before starting Phase 4 (`marksheet-results`) per [capability-map.md](../spec/capability-map.md)
 
 ## Risks and Mitigations
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Floating-point rounding drift (`0.1 + 0.2`) in balances | High | Store and sum all fees and payments in integer cents (`Int`); parse decimal currency input strictly with regex/integer arithmetic in `domain.ts`. |
-| Timezone off-by-one errors on due-date overdue check | Medium | Normalize `dueDate` (`@db.Date`) and `asOfDate` to UTC `YYYY-MM-DD` strings (`toUtcDateKey`) before comparing `todayKey > dueDateKey`. |
-| Duplicate payment submissions or overpayment above balance | High | Enforce unique DB constraint on `PaymentTransaction.referenceNumber` (`CONFLICT`) and validate `amountCents <= outstandingCents` inside a Prisma transaction (`VALIDATION_ERROR`). |
-| Programme fee updates conflicting with existing student payments | Medium | Snapshot `assignedAmountCents` + `dueDate` onto `StudentFee`; explicit re-sync rejects lowering below already-paid `paidCents`. |
-| Exposing student debt balances to `STAFF` or `STUDENT` on `/` | High | Gate `listOverdueStudents()` query and Overdue Balances UI card on `user.role === 'ADMIN'` inside the `<Suspense>` server component. |
+| Orphaned uploaded files if DB upsert fails or deadline rejects late resubmission | Medium | Validate `evaluateSubmissionEligibility` BEFORE calling `storage.upload(...)`; wrap DB upsert cleanly and remove newly uploaded object if transaction fails or old object after commit. |
+| Cold serverless route invoking `/api/files/[...key]` without policy registered | High | Import `@/features/assessment-submission/file-policy` directly in `src/app/api/files/[...key]/route.ts` so `registerFileAccessPolicy('submissions/', ...)` always runs on module load. |
+| Browser `<input type="datetime-local">` submitting timezone-ambiguous deadline strings | Medium | Convert client local datetime (`new Date(value).toISOString()`) to UTC ISO-8601 string before calling `createAssessmentAction`, and format deadlines clearly in UI. |
+| Non-PDF/DOCX spoofed MIME extensions bypassing `file.type` check | High | Rely on Phase 0 `validateUploadFile`, which validates both extension/MIME and PDF (`%PDF-`) / DOCX (`PK\x03\x04`) magic bytes + byte size cap. |
 
 ## Open Questions / Confirmed Defaults
 
-- **Programme fee uniqueness key:** Modeled as `(programmeId, academicYear)` rather than `programmeId` alone so fee amounts and due dates can adjust cleanly per intake year alongside Phase 1's `Student.academicYear`.
-- **Resyncing edited `ProgrammeFee` to already-assigned students:** Changing a `ProgrammeFee` updates future assignments immediately and provides an explicit `[Re-sync Unpaid]` option without silently overwriting students who have custom/partially-paid ledgers.
-- **Currency display:** Formatted in USD (`$X,XXX.XX`) via `Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })` in UI while keeping integer cents in the database.
+- **`ADMIN` access to `/assessments`:** Kept restricted to `STAFF` (creation/review) and `STUDENT` (upload/resubmit), matching `STAFF / STUDENT` in [page.tsx](../src/app/(app)/page.tsx) and [capability-map.md](../spec/capability-map.md).
+- **Eligibility of non-`ENROLLED` students (`DEFERRED` / `WITHDRAWN` / `COMPLETED`):** Require an `ENROLLED` student record to upload submissions so withdrawn/completed accounts cannot submit new coursework.
+- **Resubmission late behavior:** First-time late submissions are accepted and flagged (`isLate = true`); replacing an already-submitted file after the deadline passes is blocked per [student-registry-system.md](../docs/intent/student-registry-system.md).
