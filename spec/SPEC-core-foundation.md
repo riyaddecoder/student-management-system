@@ -1,7 +1,7 @@
 # Spec: Core Foundation (`core-foundation`) — V1
 
 - **Module ID:** `core-foundation` (Phase 0 in [capability-map.md](./capability-map.md))
-- **Status:** Draft (awaiting human approval)
+- **Status:** Implemented (V1)
 - **Source Intent:** [student-registry-system.md](../docs/intent/student-registry-system.md)
 
 ## Assumptions

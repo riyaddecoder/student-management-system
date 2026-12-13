@@ -1,6 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { db } from '@/lib/db';
+import { getEnv } from '@/lib/env';
 import { generateOpaqueToken, hashToken } from './crypto-tokens';
 import { SESSION_COOKIE_NAME, SESSION_TTL_MS } from './session-constants';
 
@@ -47,7 +48,7 @@ export async function setSessionCookie(rawToken: string, expiresAt: Date): Promi
   cookieStore.set(SESSION_COOKIE_NAME, rawToken, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: getEnv().APP_URL.startsWith('https://'),
     path: '/',
     expires: expiresAt,
   });

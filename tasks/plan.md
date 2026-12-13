@@ -39,48 +39,48 @@ Implement Phase 0 (`core-foundation`) of the Student Management Registry applica
 ## Task List
 
 ### Slice 1: Project Baseline & Database
-- [ ] Task 1: Refactor Next.js entry into `src/app/` and update `.gitignore` / `.env.example`
-- [ ] Task 2: Install Phase 0 dependencies, configure Vitest, and create `src/lib/env.ts` & `src/lib/errors.ts`
-- [ ] Task 3: Configure Docker PostgreSQL, Phase 0 `prisma/schema.prisma`, `src/lib/db.ts`, and `prisma/seed.ts`
+- [x] Task 1: Refactor Next.js entry into `src/app/` and update `.gitignore` / `.env.example`
+- [x] Task 2: Install Phase 0 dependencies, configure Vitest, and create `src/lib/env.ts` & `src/lib/errors.ts`
+- [x] Task 3: Configure Docker PostgreSQL, Phase 0 `prisma/schema.prisma`, `src/lib/db.ts`, and `prisma/seed.ts`
 
 ### Checkpoint: Baseline & Database
-- [ ] `docker compose up -d postgres`, `pnpm db:migrate`, and `pnpm db:seed` succeed cleanly
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` pass
+- [x] `docker compose up -d postgres`, `pnpm db:migrate`, and `pnpm db:seed` succeed cleanly
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` pass
 
 ### Slice 2: Authentication, Sessions & `AuditLog`
-- [ ] Task 4: Implement `scrypt` password hashing, session token lifecycle, and `AuditLog` service
-- [ ] Task 5: Implement DAL auth guards (`contracts.ts`, `auth/dal.ts`) and `src/proxy.ts`
-- [ ] Task 6: Build login, logout, and readiness slice (`/login`, `/api/auth/logout`, `/api/health`)
+- [x] Task 4: Implement `scrypt` password hashing, session token lifecycle, and `AuditLog` service
+- [x] Task 5: Implement DAL auth guards (`contracts.ts`, `auth/dal.ts`) and `src/proxy.ts`
+- [x] Task 6: Build login, logout, and readiness slice (`/login`, `/api/auth/logout`, `/api/health`)
 
 ### Checkpoint: Authentication & Sessions
-- [ ] Unit and Postgres integration tests for password, session revocation, and RBAC pass
-- [ ] Seeded `ADMIN`, `STAFF`, and `STUDENT` users can log in and out against real PostgreSQL
+- [x] Unit and Postgres integration tests for password, session revocation, and RBAC pass
+- [x] Seeded `ADMIN`, `STAFF`, and `STUDENT` users can log in and out against real PostgreSQL
 
 ### Slice 3: Pluggable `MailProvider` & Account Onboarding
-- [ ] Task 7: Implement `.env`-switchable `MailProvider` (`console` / `smtp` / `resend`) and `AuthToken` service
-- [ ] Task 8: Implement `UserProvisioningContract` and Admin onboarding/recovery actions
-- [ ] Task 9: Build self-service auth UI pages (`/setup`, `/forgot-password`, `/reset-password`, `/change-password`)
+- [x] Task 7: Implement `.env`-switchable `MailProvider` (`console` / `smtp` / `resend`) and `AuthToken` service
+- [x] Task 8: Implement `UserProvisioningContract` and Admin onboarding/recovery actions
+- [x] Task 9: Build self-service auth UI pages (`/setup`, `/forgot-password`, `/reset-password`, `/change-password`)
 
 ### Checkpoint: Onboarding & Recovery
-- [ ] Integration tests verify single-use invite/reset links, session revocation on reset, and forced temp-password rotation
-- [ ] Full Next.js build succeeds with `<Suspense>` session boundaries
+- [x] Integration tests verify single-use invite/reset links, session revocation on reset, and forced temp-password rotation
+- [x] Full Next.js build succeeds with `<Suspense>` session boundaries
 
 ### Slice 4: Pluggable File Handler (`StorageProvider`) & Secure Downloads
-- [ ] Task 10: Implement file validation (size, MIME, magic bytes) and `.env`-switchable `StorageProvider` (`local` & `s3`/R2)
-- [ ] Task 11: Implement authenticated file download handler (`/api/files/[...key]`)
+- [x] Task 10: Implement file validation (size, MIME, magic bytes) and `.env`-switchable `StorageProvider` (`local` & `s3`/R2)
+- [x] Task 11: Implement authenticated file download handler (`/api/files/[...key]`)
 
 ### Checkpoint: File Handler
-- [ ] Unit and integration tests verify max size rejection, spoofed MIME rejection, path traversal prevention, and `401` unauthenticated rejection
+- [x] Unit and integration tests verify max size rejection, spoofed MIME rejection, path traversal prevention, and `401` unauthenticated rejection
 
 ### Slice 5: UI Shell, Admin Users Console & E2E Verification
-- [ ] Task 12: Initialize Shadcn UI primitives and `src/lib/utils.ts`
-- [ ] Task 13: Build role-aware authenticated `AppShell`, `(app)/layout.tsx`, and `/dashboard`
-- [ ] Task 14: Build Admin user management UI (`/admin/users`)
-- [ ] Task 15: Add Playwright E2E suite, `README.md` runbook, and verify full Phase 0 Definition of Done
+- [x] Task 12: Initialize Shadcn UI primitives and `src/lib/utils.ts`
+- [x] Task 13: Build role-aware authenticated `AppShell`, `(app)/layout.tsx`, and `/dashboard`
+- [x] Task 14: Build Admin user management UI (`/admin/users`)
+- [x] Task 15: Add Playwright E2E suite, `README.md` runbook, and verify full Phase 0 Definition of Done
 
 ### Checkpoint: Phase 0 Complete
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, and `pnpm test:e2e` all pass
-- [ ] Ready for human review before specifying Phase 1 (`student-enrolment`)
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, and `pnpm test:e2e` all pass
+- [x] Ready for human review before specifying Phase 1 (`student-enrolment`)
 
 ## Parallelization Opportunities
 

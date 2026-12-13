@@ -37,6 +37,10 @@ yarn-error.log*
 # local file storage uploads
 /storage
 
+# playwright artifacts
+/test-results
+/playwright-report
+
 # vercel
 .vercel
 

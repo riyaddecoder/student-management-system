@@ -392,12 +392,12 @@
 **Description:** Configure Playwright (`playwright.config.ts`), write `e2e/core-foundation.spec.ts` covering login per role, role access isolation, invite setup flow, password reset flow, forced temporary-password rotation, and `/api/files` auth protection, and write `README.md` with setup instructions, `.env` guide (local vs. S3/R2 and console vs. SMTP/Resend), and seeded dev credentials.
 
 **Acceptance criteria:**
-- [ ] `e2e/core-foundation.spec.ts` passes cleanly against the running app + PostgreSQL.
-- [ ] `README.md` documents local Docker setup, migrations, seed accounts, and `.env` switching for mail & storage.
-- [ ] Every item in `SPEC-core-foundation.md` Section 9 (Success Criteria) passes.
+- [x] `e2e/core-foundation.spec.ts` passes cleanly against the running app + PostgreSQL.
+- [x] `README.md` documents local Docker setup, migrations, seed accounts, and `.env` switching for mail & storage.
+- [x] Every item in `SPEC-core-foundation.md` Section 9 (Success Criteria) passes.
 
 **Verification:**
-- [ ] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [x] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
 **Dependencies:** Task 11, Task 14
 
@@ -411,7 +411,7 @@
 ---
 
 ## Checkpoint: Phase 0 (`core-foundation`) Complete (After Tasks 12–15)
-- [ ] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
-- [ ] `pnpm typecheck && pnpm lint && pnpm build` pass with zero errors or suppressed checks
-- [ ] All `SPEC-core-foundation.md` Success Criteria verified against live PostgreSQL
-- [ ] Ready for human review before moving to Phase 1 (`student-enrolment`) spec/implementation
+- [x] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
+- [x] `pnpm typecheck && pnpm lint && pnpm build` pass with zero errors or suppressed checks
+- [x] All `SPEC-core-foundation.md` Success Criteria verified against live PostgreSQL
+- [x] Ready for human review before moving to Phase 1 (`student-enrolment`) spec/implementation
