@@ -91,12 +91,12 @@
 **Description:** Create `src/components/marksheets/` (`types.ts`, `staff-marksheet-view.tsx`, `student-marksheet-view.tsx`). Staff view lets Staff switch between assessments to enter numeric `0–100` grades (showing student submission timeliness + automatic classification badge) and manage publication in a Student Results Release table featuring a bulk `Publish All Results` button and per-student `Publish` / `Withhold` toggles. Student view renders a clear pending/withheld notice when unpublished, or full marksheet + overall average classification card when published.
 
 **Acceptance criteria:**
-- [ ] Staff can enter numeric grades (`0–100`), save per row, see `Distinction` / `Merit` / `Pass` / `Fail` badges, bulk publish all, and publish/withhold individual students.
-- [ ] Students see a clear withheld message before publication and see their full marksheet table + overall summary after publication.
-- [ ] Tables use `<TableContainer>` semantics and inputs follow interaction-deferred validation rules.
+- [x] Staff can enter numeric grades (`0–100`), save per row, see `Distinction` / `Merit` / `Pass` / `Fail` badges, bulk publish all, and publish/withhold individual students.
+- [x] Students see a clear withheld message before publication and see their full marksheet table + overall summary after publication.
+- [x] Tables use `<TableContainer>` semantics and inputs follow interaction-deferred validation rules.
 
 **Verification:**
-- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** Task 3
 
