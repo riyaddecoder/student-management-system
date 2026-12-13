@@ -342,13 +342,13 @@
 **Description:** Build the authenticated application shell (`AppShell` sidebar/topbar + `UserMenu` with sign-out), wrap session resolution cleanly behind `<Suspense>` in `src/app/(app)/layout.tsx` (`cacheComponents: true` compliant), implement `/dashboard` showing the user's role summary and ready navigation slots for Phases 1–4, and update `src/app/page.tsx` to route appropriately.
 
 **Acceptance criteria:**
-- [ ] Unauthenticated requests to `/dashboard` redirect to `/login`; authenticated users with `mustChangePassword = true` redirect to `/change-password`.
-- [ ] Navigation displays role-appropriate links (`ADMIN` sees Users & future Registry links; `STAFF`/`STUDENT` only see permitted items).
-- [ ] `pnpm build` completes with zero `cacheComponents` dynamic-access errors.
+- [x] Unauthenticated requests to `/dashboard` redirect to `/login`; authenticated users with `mustChangePassword = true` redirect to `/change-password`.
+- [x] Navigation displays role-appropriate links (`ADMIN` sees Users & future Registry links; `STAFF`/`STUDENT` only see permitted items).
+- [x] `pnpm build` completes with zero `cacheComponents` dynamic-access errors.
 
 **Verification:**
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [ ] Manual check: Sign in as `ADMIN`, `STAFF`, and `STUDENT` and verify sidebar items match each role.
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Manual check: Sign in as `ADMIN`, `STAFF`, and `STUDENT` and verify sidebar items match each role.
 
 **Dependencies:** Task 6, Task 12
 
