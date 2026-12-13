@@ -137,11 +137,11 @@
 **Description:** Create `e2e/marksheet-results.spec.ts` verifying `ADMIN` `403` isolation, Staff grading assessments (`0–100`) with automatic classifications (`Distinction`, `Merit`, `Pass`, `Fail`), Student seeing unpublished withheld message BEFORE release, Staff bulk-publishing via `Publish All Results`, Student viewing marksheet with grades & classifications after reload, and Staff withholding a student individually so grades immediately disappear from that Student's view.
 
 **Acceptance criteria:**
-- [ ] `e2e/marksheet-results.spec.ts` passes cleanly end-to-end against PostgreSQL.
-- [ ] Full system suite (`pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`) passes with zero regressions across Phase 0 and Phases 1–4.
+- [x] `e2e/marksheet-results.spec.ts` passes cleanly end-to-end against PostgreSQL.
+- [x] Full system suite (`pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`) passes with zero regressions across Phase 0 and Phases 1–4.
 
 **Verification:**
-- [ ] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [x] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
 **Dependencies:** Task 5
 
@@ -153,7 +153,7 @@
 ---
 
 ## Checkpoint 2: Phase 4 & Complete System Finished (After Tasks 4–6)
-- [ ] Staff grades `0–100` with automatic `Pass`/`Merit`/`Distinction`/`Fail` classification, bulk publish-all, and per-student publish/withhold controls
-- [ ] Students view marksheets only when published
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across all phases
-- [ ] Ready for final PR review and merge
+- [x] Staff grades `0–100` with automatic `Pass`/`Merit`/`Distinction`/`Fail` classification, bulk publish-all, and per-student publish/withhold controls
+- [x] Students view marksheets only when published
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across all phases
+- [x] Ready for final PR review and merge

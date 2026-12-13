@@ -153,45 +153,48 @@ export async function publishAllStudentResults(
   prismaClient?: PrismaClient
 ): Promise<{ publishedCount: number }> {
   const prisma = prismaClient ?? db;
-  const students = await prisma.student.findMany({
-    select: { id: true },
-  });
-
-  if (students.length === 0) {
-    return { publishedCount: 0 };
-  }
-
   const now = new Date();
 
-  await prisma.$transaction(async (tx) => {
-    for (const s of students) {
-      await tx.studentResultRelease.upsert({
-        where: { studentId: s.id },
-        update: {
-          isPublished: true,
-          publishedAt: now,
-          updatedById: actorId,
-        },
-        create: {
-          studentId: s.id,
-          isPublished: true,
-          publishedAt: now,
-          updatedById: actorId,
-        },
-      });
-    }
+  const publishedCount = await prisma.$transaction(async (tx) => {
+    const affected = await tx.$executeRaw`
+      INSERT INTO "StudentResultRelease" (
+        "id",
+        "studentId",
+        "isPublished",
+        "publishedAt",
+        "updatedById",
+        "createdAt",
+        "updatedAt"
+      )
+      SELECT
+        gen_random_uuid()::text,
+        s."id",
+        true,
+        ${now},
+        ${actorId},
+        ${now},
+        ${now}
+      FROM "Student" s
+      ON CONFLICT ("studentId") DO UPDATE SET
+        "isPublished" = true,
+        "publishedAt" = EXCLUDED."publishedAt",
+        "updatedById" = EXCLUDED."updatedById",
+        "updatedAt" = EXCLUDED."updatedAt"
+    `;
 
     await tx.auditLog.create({
       data: {
         actorId,
         action: 'RESULTS_PUBLISHED_ALL',
         targetType: 'StudentResultRelease',
-        metadata: { publishedCount: students.length },
+        metadata: { publishedCount: Number(affected) },
       },
     });
+
+    return Number(affected);
   });
 
-  return { publishedCount: students.length };
+  return { publishedCount };
 }
 
 export interface StaffMarksheetStudentRow {

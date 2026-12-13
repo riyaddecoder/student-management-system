@@ -54,11 +54,11 @@ Task 3: Grading, publish-all, per-student withhold & gated student query service
 ### Slice B: Marksheet UI, Navigation & Complete System Verification
 - [x] Task 4: Build `/marksheets` UI components (`types.ts`, `staff-marksheet-view.tsx`, `student-marksheet-view.tsx`) with grade matrix, classification badges, `Publish All Results`, and per-student `Publish`/`Withhold` controls
 - [x] Task 5: Implement `/marksheets` route (`STAFF`/`STUDENT`, `403` for `ADMIN`), wire `AppShell` sidebar (completing `UPCOMING_MODULES`), `src/proxy.ts`, and `/` overview roadmap
-- [ ] Task 6: Add `e2e/marksheet-results.spec.ts` covering role isolation, numeric grading & classification, withheld student view, bulk publish-all, per-student withhold reverting student visibility, and full end-to-end verification
+- [x] Task 6: Add `e2e/marksheet-results.spec.ts` covering role isolation, numeric grading & classification, withheld student view, bulk publish-all, per-student withhold reverting student visibility, and full end-to-end verification
 
 ### Checkpoint 2: Phase 4 & Full System Complete (After Tasks 4–6)
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across Phase 0 and Phases 1–4
-- [ ] Ready for final PR review and completion
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across Phase 0 and Phases 1–4
+- [x] Ready for final PR review and completion
 
 ## Risks and Mitigations
 
