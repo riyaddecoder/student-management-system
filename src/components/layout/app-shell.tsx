@@ -25,7 +25,7 @@ interface NavItem {
   href: string;
   label: string;
   roles: readonly Role[];
-  icon: 'overview' | 'enrolment' | 'users' | 'security';
+  icon: 'overview' | 'enrolment' | 'fees' | 'users' | 'security';
 }
 
 const PRIMARY_NAV: NavItem[] = [
@@ -42,6 +42,12 @@ const PRIMARY_NAV: NavItem[] = [
     icon: 'enrolment',
   },
   {
+    href: '/fees',
+    label: 'Fees & Payments',
+    roles: ['ADMIN'],
+    icon: 'fees',
+  },
+  {
     href: '/admin/users',
     label: 'Users & Access',
     roles: ['ADMIN'],
@@ -56,13 +62,13 @@ const PRIMARY_NAV: NavItem[] = [
 ];
 
 const UPCOMING_MODULES = [
-  { label: 'Fees & Payments', phase: 'P2', icon: CreditCard },
   { label: 'Assessments', phase: 'P3', icon: FileUp },
   { label: 'Marksheets', phase: 'P4', icon: BookOpenCheck },
 ];
 
 function NavIcon({ icon }: { icon: NavItem['icon'] }) {
   if (icon === 'enrolment') return <GraduationCap className="h-4 w-4 shrink-0" />;
+  if (icon === 'fees') return <CreditCard className="h-4 w-4 shrink-0" />;
   if (icon === 'users') return <Users className="h-4 w-4 shrink-0" />;
   if (icon === 'security') return <KeyRound className="h-4 w-4 shrink-0" />;
   return <LayoutDashboard className="h-4 w-4 shrink-0" />;
@@ -171,11 +177,13 @@ export function AppShell({
 
   const pageLabel = pathname.startsWith('/enrolment')
     ? 'Student Enrolment'
-    : pathname.startsWith('/admin/users')
-      ? 'Users & Onboarding'
-      : pathname.startsWith('/change-password')
-        ? 'Account Security'
-        : 'Registry Overview';
+    : pathname.startsWith('/fees')
+      ? 'Fees & Payments'
+      : pathname.startsWith('/admin/users')
+        ? 'Users & Onboarding'
+        : pathname.startsWith('/change-password')
+          ? 'Account Security'
+          : 'Registry Overview';
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">

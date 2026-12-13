@@ -42,22 +42,22 @@ Task 3: Transactional fee/payment service, Admin actions & PostgreSQL integratio
 ## Task List
 
 ### Slice A: Schema, Domain Math & Service
-- [ ] Task 1: Add Phase 2 Prisma models (`ProgrammeFee`, `StudentFee`, `PaymentTransaction`), migration, `contracts.ts`, and idempotent programme fee seed
-- [ ] Task 2: Implement real-time outstanding balance, UTC overdue boundary helpers, currency converters, Zod schemas, and unit tests
-- [ ] Task 3: Implement transactional fee/payment service, `ADMIN`-guarded server actions, audit logs, and PostgreSQL integration tests
+- [x] Task 1: Add Phase 2 Prisma models (`ProgrammeFee`, `StudentFee`, `PaymentTransaction`), migration, `contracts.ts`, and idempotent programme fee seed
+- [x] Task 2: Implement real-time outstanding balance, UTC overdue boundary helpers, currency converters, Zod schemas, and unit tests
+- [x] Task 3: Implement transactional fee/payment service, `ADMIN`-guarded server actions, audit logs, and PostgreSQL integration tests
 
 ### Checkpoint 1: Backend & Ledger Complete (After Tasks 1–3)
-- [ ] Prisma migration and idempotent seed apply cleanly (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
-- [ ] Phase 2 unit + PostgreSQL integration tests, `pnpm typecheck`, and `pnpm lint` pass cleanly
+- [x] Prisma migration and idempotent seed apply cleanly (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
+- [x] Phase 2 unit + PostgreSQL integration tests, `pnpm typecheck`, and `pnpm lint` pass cleanly
 
 ### Slice B: UI, Dashboard Alert & End-to-End Verification
-- [ ] Task 4: Build `/fees` Workspace UI (`ADMIN` fee schedule editor, missing-fee sync, searchable ledger, payment recording & history modal)
-- [ ] Task 5: Add `/` **Overdue Balances** alert panel for `ADMIN` and wire `/fees` into `AppShell` left sidebar + `src/proxy.ts`
-- [ ] Task 6: Add `e2e/fees-payments.spec.ts` covering role isolation, programme fee + due date assignment, `/` overdue flag, partial/full payments clearing overdue status, and reload persistence
+- [x] Task 4: Build `/fees` Workspace UI (`ADMIN` fee schedule editor, missing-fee sync, searchable ledger, payment recording & history modal)
+- [x] Task 5: Add `/` **Overdue Balances** alert panel for `ADMIN` and wire `/fees` into `AppShell` left sidebar + `src/proxy.ts`
+- [x] Task 6: Add `e2e/fees-payments.spec.ts` covering role isolation, programme fee + due date assignment, `/` overdue flag, partial/full payments clearing overdue status, and reload persistence
 
 ### Checkpoint 2: Phase 2 Complete (After Tasks 4–6)
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass cleanly with zero Phase 0/1 regressions
-- [ ] Ready for PR review and archiving before starting Phase 3 (`assessment-submission`) and Phase 4 (`marksheet-results`) per [capability-map.md](../spec/capability-map.md)
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass cleanly with zero Phase 0/1 regressions
+- [x] Ready for PR review and archiving before starting Phase 3 (`assessment-submission`) and Phase 4 (`marksheet-results`) per [capability-map.md](../spec/capability-map.md)
 
 ## Risks and Mitigations
 
