@@ -1,417 +1,521 @@
-# Tasks: Core Foundation (`core-foundation` — Phase 0)
+# Tasks: Registry Workflows (Phases 1–4)
 
 **Plan:** [plan.md](./plan.md)  
-**Spec:** [SPEC-core-foundation.md](../spec/SPEC-core-foundation.md)  
+**Capability Map:** [capability-map.md](../spec/capability-map.md)  
 **Standing Quality Gate:** Every task must satisfy both its task-level acceptance criteria and the project [Definition of Done](../.agents/skills/planning-and-task-breakdown/references/shared/definition-of-done.md).
 
 ---
 
-## Task 1: Refactor Next.js entry into `src/app/` and configure `.gitignore` / `.env.example`
+# Phase 1: Student Enrolment (`student-enrolment`)
 
-**Description:** Move the existing starter `app/` directory into `src/app/`, update TypeScript path mapping (`@/*` → `./src/*`) so all Phase 0–4 vertical modules live cleanly under `src/`, allow `.env.example` in `.gitignore` while ignoring `.env*` and `./storage/`, and commit `.env.example` documenting all Phase 0 environment variables without secrets.
+## Task 1: Add Phase 1 Prisma models, contracts, and programme seed
+
+**Description:** Extend `prisma/schema.prisma` under a `// === Phase 1: Student Enrolment ===` section with `EnrolmentStatus`, `Programme`, `StudentSequence`, and `Student` (linked 1:1 to Phase 0 `User`), generate and commit the Prisma migration, define `src/features/student-enrolment/contracts.ts` for downstream Phases 2–4, and extend `prisma/seed.ts` idempotently with starter programmes and a student record linked to `student@registry.local`.
 
 **Acceptance criteria:**
-- [x] `app/` is moved cleanly to `src/app/` and `tsconfig.json` resolves `@/*` to `./src/*`.
-- [x] `.gitignore` keeps `!.env.example`, ignores `.env*`, and ignores `/storage`.
-- [x] `.env.example` documents `DATABASE_URL`, `AUTH_SECRET`, `APP_URL`, `MAIL_PROVIDER`, `SMTP_*`, `RESEND_API_KEY`, `MAIL_FROM`, `STORAGE_PROVIDER`, `STORAGE_LOCAL_DIR`, `MAX_FILE_SIZE_MB`, and `S3_*` with safe placeholder values only.
+- [ ] `Programme`, `StudentSequence`, and `Student` models exist with unique constraints on `Programme.code`, `Student.studentId`, `Student.email`, and `Student.userId`.
+- [ ] `src/features/student-enrolment/contracts.ts` exports read-only lookup interfaces (`StudentSummary`, `getStudentByUserId`, `getStudentById`, `listActiveProgrammes`) for Phases 2–4.
+- [ ] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` runs idempotently without duplicating programmes or `SMS-2025-0001`.
 
 **Verification:**
-- [x] Build succeeds: `pnpm build`
-- [x] Lint passes: `pnpm lint`
-- [x] Manual check: `git status` shows `.env.example` tracked and zero root `app/` files remaining.
+- [ ] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
+- [ ] Typecheck passes: `pnpm typecheck`
 
-**Dependencies:** None
+**Dependencies:** Phase 0 (`core-foundation`)
 
 **Files likely touched:**
-- `src/app/{layout.tsx,globals.css,page.tsx,favicon.ico}`
-- `tsconfig.json`
-- `.gitignore`
-- `.env.example`
+- `prisma/schema.prisma`
+- `prisma/migrations/`
+- `prisma/seed.ts`
+- `src/features/student-enrolment/contracts.ts`
 
-**Estimated scope:** Medium (4–5 files)
+**Estimated scope:** Medium (4 files)
 
 ---
 
-## Task 2: Install Phase 0 dependencies, configure Vitest, and add `env.ts` & `errors.ts`
+## Task 2: Implement `SMS-YYYY-NNNN` ID formatter, Zod schemas, and unit tests
 
-**Description:** Install Phase 0 runtime and test packages (`prisma`, `@prisma/client`, `zod`, `server-only`, `nodemailer`, `@types/nodemailer`, `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, `lucide-react`, `clsx`, `tailwind-merge`, `class-variance-authority`, `vitest`, `@vitejs/plugin-react`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `vite-tsconfig-paths`, `tsx`), configure `vitest.config.mts` and `package.json` scripts, and implement Zod-validated env parsing (`src/lib/env.ts`) and unified error envelopes (`src/lib/errors.ts`).
+**Description:** Implement pure Student ID formatting (`formatStudentId(academicYear, sequenceNumber)`), atomic sequence increment helper (`allocateNextStudentId`), and Zod validation schemas for creating, updating, and filtering student records, driven by unit tests first.
 
 **Acceptance criteria:**
-- [x] `src/lib/env.ts` parses env vars once, defaults `MAIL_PROVIDER=console` and `STORAGE_PROVIDER=local`, and throws descriptive errors if `smtp`/`resend`/`s3` is selected without required credentials.
-- [x] `src/lib/errors.ts` defines `AppError`, `ErrorCode`, `APIError`, `ActionResult<T>`, and `toActionError()` mapping domain errors to HTTP statuses cleanly.
-- [x] Unit tests cover default env parsing, invalid/missing conditional env vars, and `toActionError` mapping.
+- [ ] `formatStudentId(2025, 1)` returns `SMS-2025-0001` and handles `>= 10000` sequences without truncation.
+- [ ] Zod schemas validate `fullName`, `email`, `dateOfBirth` (valid past date), `programmeId`, `academicYear` (`2000–2100`), and `EnrolmentStatus` (`ENROLLED`, `DEFERRED`, `WITHDRAWN`, `COMPLETED`).
+- [ ] Unit tests cover ID formatting, invalid DOB/year rejection, and status enum validation.
 
 **Verification:**
-- [x] Tests pass: `pnpm test -- tests/unit/core-foundation/env.test.ts`
-- [x] Typecheck passes: `pnpm typecheck`
+- [ ] Tests pass: `pnpm test tests/unit/student-enrolment/enrolment.test.ts`
+- [ ] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 1
 
 **Files likely touched:**
-- `package.json`
-- `vitest.config.mts`
-- `src/lib/env.ts`
-- `src/lib/errors.ts`
-- `tests/unit/core-foundation/env.test.ts`
+- `src/features/student-enrolment/id-generator.ts`
+- `src/features/student-enrolment/schemas.ts`
+- `tests/unit/student-enrolment/enrolment.test.ts`
 
-**Estimated scope:** Medium (5 files)
+**Estimated scope:** Small (3 files)
 
 ---
 
-## Task 3: Set up Docker PostgreSQL, Prisma Phase 0 schema, `src/lib/db.ts`, and seed script
+## Task 3: Implement student enrolment service, Admin actions, and DB integration tests
 
-**Description:** Add `docker-compose.yml` running PostgreSQL 16, initialize `prisma/schema.prisma` with the `// === Phase 0: Core Foundation ===` models (`Role`, `AuthTokenPurpose`, `User`, `Session`, `AuthToken`, `AuditLog`), create the initial migration, add the singleton Prisma client (`src/lib/db.ts`), and implement an idempotent `prisma/seed.ts` creating one `ADMIN`, one `STAFF`, and one `STUDENT` development user.
+**Description:** Build `service.ts` and `actions.ts` enforcing `requireRole(['ADMIN'])` for creating students (auto-generating `SMS-YYYY-NNNN` transactionally, provisioning a linked `STUDENT` user via `UserProvisioningContract`, and writing `AuditLog`), updating student details/status, and paginated search/filtering by name, student ID, programme, or status.
 
 **Acceptance criteria:**
-- [x] `docker compose up -d postgres` starts a healthy PostgreSQL 16 container matching `.env.example`.
-- [x] `prisma/schema.prisma` defines `User`, `Session`, `AuthToken`, and `AuditLog` with appropriate indexes and cascade deletes, and initial migration is committed.
-- [x] `pnpm db:seed` runs idempotently multiple times without duplicating seeded users.
+- [ ] Creating a student generates a collision-safe `SMS-YYYY-NNNN` ID, links a `STUDENT` account (returning invite URL or temp password), and rejects duplicate email with `CONFLICT`.
+- [ ] `searchStudents` filters accurately by partial `fullName` / `studentId` / `email`, `programmeId`, and `status` against PostgreSQL.
+- [ ] Integration tests verify transactional ID increments across academic years, status transitions, duplicate conflict, and `FORBIDDEN` for non-Admins.
 
 **Verification:**
-- [x] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
-- [x] Typecheck passes: `pnpm typecheck`
-- [x] Manual check: Inspect seeded users in Postgres (`ADMIN`, `STAFF`, `STUDENT` present with hashed passwords).
+- [ ] Tests pass: `pnpm test tests/integration/student-enrolment/enrolment.test.ts`
+- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** Task 2
 
 **Files likely touched:**
-- `docker-compose.yml`
-- `prisma/schema.prisma`
-- `prisma/migrations/`
-- `src/lib/db.ts`
-- `prisma/seed.ts`
+- `src/features/student-enrolment/service.ts`
+- `src/features/student-enrolment/actions.ts`
+- `tests/integration/student-enrolment/enrolment.test.ts`
+
+**Estimated scope:** Medium (3 files)
+
+---
+
+## Task 4: Build `/enrolment` Registry UI and wire left-sidebar / proxy guard
+
+**Description:** Implement `/enrolment` behind `<Suspense>` and `requirePageUser()` (`ADMIN` only; `STAFF`/`STUDENT` get a clean 403 card), featuring search + programme/status filter controls, semantic student directory table, Create/Edit Student modal dialog (displaying generated `SMS-YYYY-NNNN` and onboarding link), and register `/enrolment` in `AppShell` and `src/proxy.ts`.
+
+**Acceptance criteria:**
+- [ ] `ADMIN` sees `Student Enrolment` in the left sidebar and can search, filter, create, and edit student records with immediate persistence across page reloads.
+- [ ] `STAFF` and `STUDENT` do not see the `/enrolment` nav link and receive `403 — Access Denied` if navigating directly.
+- [ ] Validation follows interaction-deferred `:user-invalid` rules and tables use accessible `<TableContainer>` semantics.
+
+**Verification:**
+- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [ ] Manual check: Create a student, filter by generated `SMS-YYYY-NNNN` ID and status, then reload to confirm DB persistence.
+
+**Dependencies:** Task 3
+
+**Files likely touched:**
+- `src/app/(app)/enrolment/page.tsx`
+- `src/components/enrolment/enrolment-workspace.tsx`
+- `src/components/enrolment/student-form-dialog.tsx`
+- `src/components/layout/app-shell.tsx`
+- `src/proxy.ts`
 
 **Estimated scope:** Medium (5 files)
 
 ---
 
-## Checkpoint: Baseline & Database (After Tasks 1–3)
-- [x] `docker compose up -d postgres && pnpm db:migrate && pnpm db:seed` passes
-- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass cleanly
-- [x] `.env.example` contains no real secrets and `git status` ignores `.env`
+## Task 5: Update `/` overview card and add Phase 1 Playwright E2E suite
 
----
-
-## Task 4: Implement password hashing, opaque DB session helpers, and `AuditLog` writer
-
-**Description:** Implement `scrypt` password hashing with per-user 16-byte random salt and `timingSafeEqual` verification, password policy validation (min 8 chars, at least 1 letter and 1 number), DB-backed opaque session lifecycle (`SHA-256` token hashing, expiry, cookie helpers, revocation), and `recordAuditEvent()` writing to `AuditLog`.
+**Description:** Mark Phase 1 active on `/` (`src/app/(app)/page.tsx`) with a quick link for Admins, and add `e2e/student-enrolment.spec.ts` verifying student creation with auto-generated `SMS-YYYY-NNNN`, search/filtering, status updates, and role restriction.
 
 **Acceptance criteria:**
-- [x] `hashPassword` / `verifyPassword` reject wrong passwords and handle malformed hashes safely without timing leaks.
-- [x] `createSession`, `validateSessionToken`, `revokeSession`, and `revokeAllUserSessions` never store plaintext session tokens in PostgreSQL.
-- [x] `recordAuditEvent` persists actor, action, target type/id, and structured metadata.
+- [ ] `e2e/student-enrolment.spec.ts` passes end-to-end against PostgreSQL.
+- [ ] Full Phase 1 check suite passes with zero regressions in Phase 0.
 
 **Verification:**
-- [x] Tests pass: `pnpm test -- tests/unit/core-foundation/password.test.ts`
-- [x] Typecheck passes: `pnpm typecheck`
-
-**Dependencies:** Task 3
-
-**Files likely touched:**
-- `src/features/core-foundation/auth/password.ts`
-- `src/features/core-foundation/auth/session.ts`
-- `src/features/core-foundation/audit/service.ts`
-- `tests/unit/core-foundation/password.test.ts`
-
-**Estimated scope:** Medium (4 files)
-
----
-
-## Task 5: Define `contracts.ts`, DAL auth guards (`dal.ts`), and Next.js 16 `src/proxy.ts`
-
-**Description:** Create `src/features/core-foundation/contracts.ts` exporting stable boundary interfaces (`Role`, `AuthUser`, `AuthGuard`, `UserProvisioningContract`, `MailProvider`, `StorageProvider`, `UploadPolicy`) for Phases 1–4, implement `getCurrentUser()` (`'use cache: private'`), `requireUser()`, and `requireRole()` in `auth/dal.ts`, and add `src/proxy.ts` for optimistic cookie-presence routing on protected prefixes.
-
-**Acceptance criteria:**
-- [x] `requireUser()` and `requireRole(allowed)` reject missing/expired/inactive sessions with `UNAUTHENTICATED`/`FORBIDDEN` (or UI redirect) and enforce `mustChangePassword` redirects.
-- [x] `src/proxy.ts` excludes `_next/static`, `_next/image`, `/api/health`, `/login`, `/setup`, `/forgot-password`, and `/reset-password` cleanly.
-- [x] Integration tests against PostgreSQL verify active session, expired session, deactivated user rejection, and role enforcement.
-
-**Verification:**
-- [x] Tests pass: `pnpm test -- tests/integration/core-foundation/auth-session.test.ts`
-- [x] Typecheck passes: `pnpm typecheck`
+- [ ] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
 **Dependencies:** Task 4
 
 **Files likely touched:**
-- `src/features/core-foundation/contracts.ts`
-- `src/features/core-foundation/auth/dal.ts`
-- `src/proxy.ts`
-- `tests/integration/core-foundation/auth-session.test.ts`
+- `src/app/(app)/page.tsx`
+- `e2e/student-enrolment.spec.ts`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Checkpoint: Phase 1 Complete (After Tasks 1–5)
+- [ ] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
+- [ ] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
+- [ ] Ready for review before starting Phase 2
+
+---
+
+# Phase 2: Fees & Payments (`fees-payments`)
+
+## Task 6: Add Phase 2 Prisma models, contracts, and programme fee seed
+
+**Description:** Extend `prisma/schema.prisma` under `// === Phase 2: Fees & Payments ===` with `ProgrammeFee` (amount in cents + due date per programme/academic year), `StudentFee` (assigned obligation per student), and `PaymentTransaction` (amount in cents, payment date, unique reference number), commit migration, export `src/features/fees-payments/contracts.ts`, and seed initial programme fee schedules.
+
+**Acceptance criteria:**
+- [ ] `ProgrammeFee`, `StudentFee`, and `PaymentTransaction` enforce `@@unique([programmeId, academicYear])`, unique `StudentFee.studentId`, and unique `PaymentTransaction.referenceNumber`.
+- [ ] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` runs idempotently.
+
+**Verification:**
+- [ ] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
+- [ ] Typecheck passes: `pnpm typecheck`
+
+**Dependencies:** Phase 1 Complete
+
+**Files likely touched:**
+- `prisma/schema.prisma`
+- `prisma/migrations/`
+- `prisma/seed.ts`
+- `src/features/fees-payments/contracts.ts`
 
 **Estimated scope:** Medium (4 files)
 
 ---
 
-## Task 6: Build Login, Logout, and Health Check vertical slice
+## Task 7: Implement fee balance, overdue calculation, schemas, and unit tests
 
-**Description:** Implement `loginAction` (Zod validation, `verifyPassword`, `Session` creation, `LOGIN_FAILED` audit logging, role or `/change-password` redirect), the `/login` page and client form (`useActionState`), `POST /api/auth/logout`, and `GET /api/health` checking database readiness.
-
-**Acceptance criteria:**
-- [x] Valid credentials set the `HttpOnly`, `SameSite=Lax` cookie and redirect to `/dashboard` (or `/change-password` when `mustChangePassword = true`).
-- [x] Invalid email/password returns a uniform error message (`Invalid email or password`) without leaking user existence and records `LOGIN_FAILED` in `AuditLog`.
-- [x] `POST /api/auth/logout` deletes the DB session row and clears the cookie; `GET /api/health` returns `200` with DB status.
-
-**Verification:**
-- [x] Build succeeds: `pnpm build`
-- [x] Lint & typecheck pass: `pnpm typecheck && pnpm lint`
-- [x] Manual check: Log in as seeded `ADMIN` at `/login`, hit `/api/health`, and log out.
-
-**Dependencies:** Task 5
-
-**Files likely touched:**
-- `src/features/core-foundation/auth/actions.ts`
-- `src/app/(auth)/login/page.tsx`
-- `src/components/auth/login-form.tsx`
-- `src/app/api/auth/logout/route.ts`
-- `src/app/api/health/route.ts`
-
-**Estimated scope:** Medium (5 files)
-
----
-
-## Checkpoint: Authentication & Sessions (After Tasks 4–6)
-- [x] All unit and integration auth tests pass
-- [x] Application builds cleanly with `cacheComponents: true`
-- [x] Sign-in, session cookie persistence, health check, and logout work end-to-end
-
----
-
-## Task 7: Implement `.env`-switchable `MailProvider` and `AuthToken` service
-
-**Description:** Implement `MailProvider` (`console` structured logger default, `smtp` via `nodemailer`, `resend` via HTTPS `fetch`) selected via `MAIL_PROVIDER`, transactional email templates for setup/reset/temp-password, and `AuthToken` create/consume logic (`SHA-256` hashed tokens, `48h` invite / `1h` reset TTL, atomic single-use `usedAt` update).
+**Description:** Implement pure financial helpers (`computeFeeSummary`, `isBalanceOverdue`, `formatCurrencyCents`, `parseAmountToCents`) and Zod schemas for setting programme fees/due dates, assigning student fees, and recording payment transactions.
 
 **Acceptance criteria:**
-- [x] `getMailProvider()` returns `ConsoleMailProvider`, `SmtpMailProvider`, or `ResendMailProvider` solely from `.env` configuration.
-- [x] `consumeAuthToken()` rejects expired, wrong-purpose, or already-used tokens atomically inside a transaction.
-- [x] Unit tests verify token hashing, expiry, single-use replay rejection, and mail provider switching.
+- [ ] `computeFeeSummary` calculates real-time `outstandingCents`, payment status (`PAID`, `PARTIAL`, `UNPAID`, `OVERDUE`), and flags overdue only when `outstandingCents > 0` and current date is past `dueDate`.
+- [ ] Zod validates positive payment amounts, valid dates, and non-empty reference numbers.
+- [ ] Unit tests cover boundary dates (on due date vs. 1 day past due date), full payment clearing overdue flag, and invalid amounts.
 
 **Verification:**
-- [x] Tests pass: `pnpm test -- tests/unit/core-foundation/mail-and-tokens.test.ts`
-- [x] Typecheck passes: `pnpm typecheck`
+- [ ] Tests pass: `pnpm test tests/unit/fees-payments/fees.test.ts`
+- [ ] Typecheck passes: `pnpm typecheck`
 
-**Dependencies:** Task 3
+**Dependencies:** Task 6
 
 **Files likely touched:**
-- `src/features/core-foundation/mail/provider.ts`
-- `src/features/core-foundation/auth/tokens.ts`
-- `src/features/core-foundation/auth/email-templates.ts`
-- `tests/unit/core-foundation/mail-and-tokens.test.ts`
+- `src/features/fees-payments/domain.ts`
+- `src/features/fees-payments/schemas.ts`
+- `tests/unit/fees-payments/fees.test.ts`
 
-**Estimated scope:** Medium (4 files)
+**Estimated scope:** Small (3 files)
 
 ---
 
-## Task 8: Implement `UserProvisioningContract` and Admin user onboarding actions
+## Task 8: Implement fees & payments service, Admin actions, and DB integration tests
 
-**Description:** Implement `users/service.ts`, Zod schemas (`users/schemas.ts`), and Admin-only Server Actions (`users/actions.ts`) covering `provisionUserWithInvite` (for Phase 1 reuse), creating `ADMIN`/`STAFF` accounts, issuing one-time setup links, issuing password-reset links, generating/emailing forced-change temporary passwords (`mustChangePassword = true`), toggling `isActive`, and writing `AuditLog` entries.
+**Description:** Implement `service.ts` and `actions.ts` (`requireRole(['ADMIN'])`) for configuring programme fee + due dates, assigning programme fees to students, recording payments transactionally (rejecting duplicate reference numbers or overpayments), querying real-time ledger summaries, and listing overdue students for the Registry `/` dashboard.
 
 **Acceptance criteria:**
-- [x] Only `ADMIN` can invoke user-management actions; `STAFF` and `STUDENT` calls fail with `FORBIDDEN`.
-- [x] Issuing a reset link revokes previous unused reset tokens for that user; issuing a temporary password revokes active `Session` rows and sets `mustChangePassword = true`.
-- [x] Integration tests verify invite creation, reset issuance, temp-password session revocation, and `AuditLog` persistence.
+- [ ] Recording a payment decreases real-time `outstandingCents` immediately and rejects duplicate `referenceNumber` (`CONFLICT`) or amounts exceeding `outstandingCents` (`VALIDATION_ERROR`).
+- [ ] `listOverdueStudents` returns accurate overdue balances and days overdue based on live PostgreSQL transactions.
+- [ ] Integration tests verify programme fee assignment, multi-payment balance updates, overpayment rejection, and overdue flagging.
 
 **Verification:**
-- [x] Tests pass: `pnpm test -- tests/integration/core-foundation/onboarding.test.ts`
-- [x] Typecheck passes: `pnpm typecheck`
+- [ ] Tests pass: `pnpm test tests/integration/fees-payments/fees.test.ts`
+- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
-**Dependencies:** Task 5, Task 7
-
-**Files likely touched:**
-- `src/features/core-foundation/users/schemas.ts`
-- `src/features/core-foundation/users/service.ts`
-- `src/features/core-foundation/users/actions.ts`
-- `tests/integration/core-foundation/onboarding.test.ts`
-
-**Estimated scope:** Medium (4 files)
-
----
-
-## Task 9: Build self-service auth UI pages (`/setup`, `/forgot-password`, `/reset-password`, `/change-password`)
-
-**Description:** Implement the password setup, forgot-password, reset-password, and forced change-password pages plus their shared form component and Server Actions so users can complete onboarding invites, recover passwords, and rotate temporary passwords.
-
-**Acceptance criteria:**
-- [x] `/setup?token=...` and `/reset-password?token=...` validate password policy, consume the token atomically, clear `mustChangePassword`, revoke prior sessions, and redirect to `/login`.
-- [x] `/forgot-password` accepts any email and displays a uniform confirmation message regardless of whether an account exists.
-- [x] `/change-password` requires an active session, updates the password hash, clears `mustChangePassword`, and redirects to `/dashboard`.
-
-**Verification:**
-- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [x] Manual check: Generate an invite/reset link from tests or console mail log and complete password setup in browser.
-
-**Dependencies:** Task 6, Task 8
+**Dependencies:** Task 7
 
 **Files likely touched:**
-- `src/components/auth/password-action-form.tsx`
-- `src/app/(auth)/setup/page.tsx`
-- `src/app/(auth)/forgot-password/page.tsx`
-- `src/app/(auth)/reset-password/page.tsx`
-- `src/app/(auth)/change-password/page.tsx`
-
-**Estimated scope:** Medium (5 files)
-
----
-
-## Checkpoint: Onboarding & Recovery (After Tasks 7–9)
-- [x] Full onboarding & password lifecycle integration tests pass
-- [x] Application builds and lints cleanly with zero errors
-
----
-
-## Task 10: Implement file validation and `.env`-switchable `StorageProvider` (`local` & `s3`/R2)
-
-**Description:** Implement the common file handler under `src/features/core-foundation/storage/`: centralized upload policy validation (max size from `MAX_FILE_SIZE_MB`, extension/MIME check, and magic-byte inspection for `%PDF-` and ZIP/DOCX `PK\x03\x04`), `LocalStorageProvider` writing sanitized UUID keys under `STORAGE_LOCAL_DIR` outside `public/`, and `S3StorageProvider` using `@aws-sdk/client-s3` + presigner (`S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, credentials) for AWS S3 and Cloudflare R2.
-
-**Acceptance criteria:**
-- [x] Rejects oversized files (`PAYLOAD_TOO_LARGE`), disallowed MIME types, and files whose magic bytes do not match PDF or DOCX (`UNSUPPORTED_MEDIA_TYPE`).
-- [x] Sanitizes filenames and rejects path traversal (`..`, slashes) before building object keys.
-- [x] `getStorageProvider()` switches cleanly between `local` and `s3` via `STORAGE_PROVIDER` in `.env`.
-
-**Verification:**
-- [x] Tests pass: `pnpm test -- tests/unit/core-foundation/storage.test.ts`
-- [x] Typecheck passes: `pnpm typecheck`
-
-**Dependencies:** Task 2
-
-**Files likely touched:**
-- `src/features/core-foundation/storage/validation.ts`
-- `src/features/core-foundation/storage/local-provider.ts`
-- `src/features/core-foundation/storage/s3-provider.ts`
-- `src/features/core-foundation/storage/index.ts`
-- `tests/unit/core-foundation/storage.test.ts`
-
-**Estimated scope:** Medium (5 files)
-
----
-
-## Task 11: Implement authenticated file download handler (`/api/files/[...key]`)
-
-**Description:** Create an extensible file authorization policy registry (`storage/access.ts`, allowing Phase 3 to register ownership checks later while checking valid session + `ADMIN`/`STAFF` or scoped access in Phase 0) and wire `GET /api/files/[...key]` to stream local files or redirect to short-lived S3/R2 signed URLs.
-
-**Acceptance criteria:**
-- [x] Unauthenticated requests to `/api/files/...` return `401 UNAUTHENTICATED`.
-- [x] Keys containing traversal patterns or nonexistent files return `400`/`404` cleanly without leaking server paths.
-- [x] Local downloads return `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`; S3 downloads redirect to a short-lived signed URL.
-
-**Verification:**
-- [x] Tests pass: `pnpm test -- tests/integration/core-foundation/file-access.test.ts`
-- [x] Typecheck passes: `pnpm typecheck`
-
-**Dependencies:** Task 5, Task 10
-
-**Files likely touched:**
-- `src/features/core-foundation/storage/access.ts`
-- `src/app/api/files/[...key]/route.ts`
-- `tests/integration/core-foundation/file-access.test.ts`
+- `src/features/fees-payments/service.ts`
+- `src/features/fees-payments/actions.ts`
+- `tests/integration/fees-payments/fees.test.ts`
 
 **Estimated scope:** Medium (3 files)
 
 ---
 
-## Checkpoint: File Handler (After Tasks 10–11)
-- [x] Storage unit tests (magic bytes, size limits, local CRUD, S3 config) and `/api/files` auth tests pass
-- [x] Application builds cleanly
+## Task 9: Build `/fees` Workspace UI and `/` Registry overdue dashboard alert
 
----
-
-## Task 12: Initialize Shadcn UI primitives and styling tokens
-
-**Description:** Configure Shadcn UI (`components.json`), add `src/lib/utils.ts` (`cn()`), align `src/app/globals.css` theme tokens cleanly for Tailwind CSS v4, and install core Shadcn primitives (`button`, `card`, `input`, `label`, `badge`, `table`, `dialog`, `select`).
+**Description:** Build `/fees` (`ADMIN` only) with programme fee & due date configuration modal, student fee assignment & ledger table showing real-time outstanding balances and overdue badges, and Record Payment dialog; add an **Overdue Balances** alert table/card on `/` (`src/app/(app)/page.tsx`) visible to `ADMIN`.
 
 **Acceptance criteria:**
-- [x] `src/components/ui/*` primitives compile cleanly under TypeScript strict mode and React 19.
-- [x] `src/app/globals.css` preserves Tailwind v4 `@import "tailwindcss";` and defines clean accessible surface/foreground/border tokens.
+- [ ] Admin can configure a programme fee + due date, assign fees to students, record payment transactions, and watch outstanding balance update in real time.
+- [ ] Students with `outstandingCents > 0` past `dueDate` are visually flagged on both `/fees` and the `/` Registry overview.
+- [ ] Non-Admins receive `403 — Access Denied` on `/fees` and never see student financial data on `/`.
 
 **Verification:**
-- [x] Build & typecheck pass: `pnpm typecheck && pnpm build`
+- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [ ] Manual check: Assign a past-due programme fee, confirm overdue flag appears on `/`, record full payment, and confirm flag clears.
 
-**Dependencies:** Task 2
+**Dependencies:** Task 8
 
 **Files likely touched:**
-- `components.json`
-- `src/lib/utils.ts`
-- `src/app/globals.css`
-- `src/components/ui/` (generated Shadcn components)
+- `src/app/(app)/fees/page.tsx`
+- `src/components/fees/fees-workspace.tsx`
+- `src/components/fees/programme-fee-dialog.tsx`
+- `src/components/fees/record-payment-dialog.tsx`
+- `src/app/(app)/page.tsx`
 
-**Estimated scope:** Small (configuration + generated UI primitives)
+**Estimated scope:** Medium (5 files)
 
 ---
 
-## Task 13: Build role-aware `AppShell`, `(app)/layout.tsx`, and `/dashboard`
+## Task 10: Wire `/fees` navigation + proxy guard and add Phase 2 Playwright E2E suite
 
-**Description:** Build the authenticated application shell (`AppShell` sidebar/topbar + `UserMenu` with sign-out), wrap session resolution cleanly behind `<Suspense>` in `src/app/(app)/layout.tsx` (`cacheComponents: true` compliant), implement `/dashboard` showing the user's role summary and ready navigation slots for Phases 1–4, and update `src/app/page.tsx` to route appropriately.
+**Description:** Register `/fees` in `AppShell` left sidebar (`ADMIN` only) and `src/proxy.ts`, and add `e2e/fees-payments.spec.ts` testing programme fee setup, student fee assignment, payment recording, real-time balance update, and overdue flagging on `/`.
 
 **Acceptance criteria:**
-- [x] Unauthenticated requests to `/dashboard` redirect to `/login`; authenticated users with `mustChangePassword = true` redirect to `/change-password`.
-- [x] Navigation displays role-appropriate links (`ADMIN` sees Users & future Registry links; `STAFF`/`STUDENT` only see permitted items).
-- [x] `pnpm build` completes with zero `cacheComponents` dynamic-access errors.
+- [ ] `e2e/fees-payments.spec.ts` passes cleanly against PostgreSQL.
+- [ ] Full check suite passes without regressions.
 
 **Verification:**
-- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [x] Manual check: Sign in as `ADMIN`, `STAFF`, and `STUDENT` and verify sidebar items match each role.
+- [ ] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
-**Dependencies:** Task 6, Task 12
+**Dependencies:** Task 9
 
 **Files likely touched:**
 - `src/components/layout/app-shell.tsx`
-- `src/components/layout/user-menu.tsx`
-- `src/app/(app)/layout.tsx`
-- `src/app/(app)/dashboard/page.tsx`
-- `src/app/page.tsx`
+- `src/proxy.ts`
+- `e2e/fees-payments.spec.ts`
 
-**Estimated scope:** Medium (5 files)
+**Estimated scope:** Small (3 files)
 
 ---
 
-## Task 14: Build Admin User & Onboarding Management UI (`/admin/users`)
+## Checkpoint: Phase 2 Complete (After Tasks 6–10)
+- [ ] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
+- [ ] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
+- [ ] Ready for review before starting Phase 3
 
-**Description:** Implement `/admin/users` protected by `requireRole(['ADMIN'])` with a user directory table (status, role, last setup/must-change indicator), a Create User dialog (`ADMIN`/`STAFF` with invite or temp-password option), and row actions to send/copy invite link, send reset link, generate/email temporary password (displayed once in modal), or deactivate/reactivate an account.
+---
+
+# Phase 3: Assessment Submission (`assessment-submission`)
+
+## Task 11: Add Phase 3 Prisma models, contracts, and starter assessment seed
+
+**Description:** Extend `prisma/schema.prisma` under `// === Phase 3: Assessment Submission ===` with `Assessment` (`title`, `moduleCode`, `moduleName`, `deadline`, `createdById`) and `AssessmentSubmission` (`assessmentId`, `studentId`, `storageKey`, `originalName`, `mimeType`, `sizeBytes`, `submittedAt`, `isLate`, unique `(assessmentId, studentId)`), commit migration, export `src/features/assessment-submission/contracts.ts`, and seed a sample assessment.
 
 **Acceptance criteria:**
-- [x] `STAFF` and `STUDENT` users navigating to `/admin/users` are blocked with a clear 403/Access Denied boundary.
-- [x] Admin can create a Staff/Admin account, trigger and copy a setup link, trigger a reset link, issue a temp password (shown once), and toggle active status with immediate UI refresh.
+- [ ] `AssessmentSubmission` enforces `@@unique([assessmentId, studentId])` at the database level.
+- [ ] `contracts.ts` exports read-only assessment/submission lookup helpers consumed by Phase 4 (`marksheet-results`).
+- [ ] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` succeeds idempotently.
 
 **Verification:**
-- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [x] Manual check: Create a Staff account in `/admin/users`, copy the invite link, open it in a private window, set password, and log in.
+- [ ] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
+- [ ] Typecheck passes: `pnpm typecheck`
 
-**Dependencies:** Task 8, Task 9, Task 13
+**Dependencies:** Phase 1 Complete
 
 **Files likely touched:**
-- `src/app/(app)/admin/users/page.tsx`
-- `src/components/admin/users-table.tsx`
-- `src/components/admin/create-user-dialog.tsx`
-- `src/components/admin/user-onboarding-actions.tsx`
+- `prisma/schema.prisma`
+- `prisma/migrations/`
+- `prisma/seed.ts`
+- `src/features/assessment-submission/contracts.ts`
 
 **Estimated scope:** Medium (4 files)
 
 ---
 
-## Task 15: Add Playwright E2E suite, `README.md`, and verify Phase 0 Definition of Done
+## Task 12: Implement deadline/resubmission/late domain rules, file policy, and unit tests
 
-**Description:** Configure Playwright (`playwright.config.ts`), write `e2e/core-foundation.spec.ts` covering login per role, role access isolation, invite setup flow, password reset flow, forced temporary-password rotation, and `/api/files` auth protection, and write `README.md` with setup instructions, `.env` guide (local vs. S3/R2 and console vs. SMTP/Resend), and seeded dev credentials.
+**Description:** Implement pure submission eligibility rules (accept first submission on-time or late with `isLate = true`, allow resubmission only when `now <= deadline`, block post-deadline resubmission), Zod schemas for creating assessments, `authorizeSubmissionFileAccess` for Phase 0 `registerFileAccessPolicy`, and unit tests.
 
 **Acceptance criteria:**
-- [x] `e2e/core-foundation.spec.ts` passes cleanly against the running app + PostgreSQL.
-- [x] `README.md` documents local Docker setup, migrations, seed accounts, and `.env` switching for mail & storage.
-- [x] Every item in `SPEC-core-foundation.md` Section 9 (Success Criteria) passes.
+- [ ] Domain helper evaluates on-time upload (`isLate: false`), first-time late upload (`isLate: true`), pre-deadline resubmission (`allowed`), and post-deadline resubmission (`rejected`).
+- [ ] `authorizeSubmissionFileAccess` permits `ADMIN`/`STAFF` or the owning `STUDENT` and rejects other students.
+- [ ] Unit tests cover every deadline/resubmission boundary.
 
 **Verification:**
-- [x] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [ ] Tests pass: `pnpm test tests/unit/assessment-submission/assessments.test.ts`
+- [ ] Typecheck passes: `pnpm typecheck`
 
-**Dependencies:** Task 11, Task 14
+**Dependencies:** Task 11
 
 **Files likely touched:**
-- `playwright.config.ts`
-- `e2e/core-foundation.spec.ts`
-- `README.md`
+- `src/features/assessment-submission/domain.ts`
+- `src/features/assessment-submission/schemas.ts`
+- `src/features/assessment-submission/file-policy.ts`
+- `tests/unit/assessment-submission/assessments.test.ts`
+
+**Estimated scope:** Medium (4 files)
+
+---
+
+## Task 13: Implement assessment/submission services, upload Route Handler, and DB integration tests
+
+**Description:** Build `service.ts` and `actions.ts` (`STAFF` creates assessments & views submissions), implement `POST /api/assessments/[id]/submit` (`STUDENT` uploads PDF/DOCX via Phase 0 `StorageProvider`, cleaning up superseded local/S3 file keys after pre-deadline resubmission), wire `authorizeSubmissionFileAccess` in `/api/files/[...key]/route.ts`, and write DB integration tests.
+
+**Acceptance criteria:**
+- [ ] `POST /api/assessments/[id]/submit` enforces `STUDENT` role, validates PDF/DOCX via `StorageProvider`, persists submission metadata in PostgreSQL, removes old file on pre-deadline resubmission, and flags late first-time submissions.
+- [ ] Student cannot download another student's submission via `/api/files/...` (`403 FORBIDDEN`).
+- [ ] Integration tests verify assessment creation, upload, pre-deadline replacement, post-deadline resubmission rejection, and late flagging.
+
+**Verification:**
+- [ ] Tests pass: `pnpm test tests/integration/assessment-submission/assessments.test.ts`
+- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+
+**Dependencies:** Task 12
+
+**Files likely touched:**
+- `src/features/assessment-submission/service.ts`
+- `src/features/assessment-submission/actions.ts`
+- `src/app/api/assessments/[id]/submit/route.ts`
+- `src/app/api/files/[...key]/route.ts`
+- `tests/integration/assessment-submission/assessments.test.ts`
+
+**Estimated scope:** Medium (5 files)
+
+---
+
+## Task 14: Build `/assessments` UI for Staff and Students
+
+**Description:** Implement `/assessments` rendering role-appropriate views: Staff view with Create Assessment modal and per-assessment submissions table (download link + visual `Late` badge), and Student view listing assessments with deadlines, PDF/DOCX upload & pre-deadline resubmit modal, and current submission status/late indicator.
+
+**Acceptance criteria:**
+- [ ] Staff can create assessments and inspect/download all student submissions with clear `On time` / `Late` badges.
+- [ ] Students can upload PDF/DOCX files, see submission status, resubmit before deadline, and see clear late badge or closed-resubmission message after deadline.
+
+**Verification:**
+- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [ ] Manual check: Create an assessment as Staff, submit a PDF as Student, verify download & badge.
+
+**Dependencies:** Task 13
+
+**Files likely touched:**
+- `src/app/(app)/assessments/page.tsx`
+- `src/components/assessments/staff-assessments-view.tsx`
+- `src/components/assessments/student-assessments-view.tsx`
+- `src/components/assessments/create-assessment-dialog.tsx`
+- `src/components/assessments/submit-assessment-dialog.tsx`
+
+**Estimated scope:** Medium (5 files)
+
+---
+
+## Task 15: Wire `/assessments` navigation + proxy guard and add Phase 3 Playwright E2E suite
+
+**Description:** Register `/assessments` in `AppShell` left sidebar (`STAFF`, `STUDENT`), `src/proxy.ts`, and `/` overview roadmap, and add `e2e/assessment-submission.spec.ts` covering assessment creation, PDF upload, pre-deadline resubmission, late-submission flagging, and authenticated file download.
+
+**Acceptance criteria:**
+- [ ] `e2e/assessment-submission.spec.ts` passes cleanly against PostgreSQL and local `StorageProvider`.
+- [ ] Full check suite passes without regressions.
+
+**Verification:**
+- [ ] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+
+**Dependencies:** Task 14
+
+**Files likely touched:**
+- `src/components/layout/app-shell.tsx`
+- `src/proxy.ts`
+- `src/app/(app)/page.tsx`
+- `e2e/assessment-submission.spec.ts`
+
+**Estimated scope:** Medium (4 files)
+
+---
+
+## Checkpoint: Phase 3 Complete (After Tasks 11–15)
+- [ ] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
+- [ ] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
+- [ ] Ready for review before starting Phase 4
+
+---
+
+# Phase 4: Marksheet & Results (`marksheet-results`)
+
+## Task 16: Add Phase 4 Prisma models and contracts
+
+**Description:** Extend `prisma/schema.prisma` under `// === Phase 4: Marksheet & Results ===` with `ResultClassification` (`FAIL`, `PASS`, `MERIT`, `DISTINCTION`), `AssessmentGrade` (`studentId`, `assessmentId`, `score`, `classification`, `gradedById`, unique `(studentId, assessmentId)`), and `StudentResultRelease` (`studentId` unique, `isPublished`, `publishedAt`, `updatedById`), commit migration, and export `src/features/marksheet-results/contracts.ts`.
+
+**Acceptance criteria:**
+- [ ] `AssessmentGrade` and `StudentResultRelease` enforce unique `(studentId, assessmentId)` and `studentId` constraints with clean cascade rules.
+- [ ] `pnpm db:migrate` applies cleanly without data loss.
+
+**Verification:**
+- [ ] Migration passes: `pnpm db:migrate`
+- [ ] Typecheck passes: `pnpm typecheck`
+
+**Dependencies:** Phase 1 Complete, Phase 3 Complete
+
+**Files likely touched:**
+- `prisma/schema.prisma`
+- `prisma/migrations/`
+- `src/features/marksheet-results/contracts.ts`
+
+**Estimated scope:** Small (3 files)
+
+---
+
+## Task 17: Implement classification rules, Zod schemas, and unit tests
+
+**Description:** Implement `classifyScore(score)` (`Distinction ≥ 70`, `Merit ≥ 60`, `Pass ≥ 40`, `Fail < 40`), numeric `0–100` integer/number validation schemas, and unit tests covering every classification threshold and invalid score boundary.
+
+**Acceptance criteria:**
+- [ ] `classifyScore` returns exact classifications at boundaries (`39` → `FAIL`, `40` → `PASS`, `59` → `PASS`, `60` → `MERIT`, `69` → `MERIT`, `70` → `DISTINCTION`, `100` → `DISTINCTION`).
+- [ ] Zod rejects `< 0`, `> 100`, and non-numeric values.
+
+**Verification:**
+- [ ] Tests pass: `pnpm test tests/unit/marksheet-results/marksheet.test.ts`
+- [ ] Typecheck passes: `pnpm typecheck`
+
+**Dependencies:** Task 16
+
+**Files likely touched:**
+- `src/features/marksheet-results/domain.ts`
+- `src/features/marksheet-results/schemas.ts`
+- `tests/unit/marksheet-results/marksheet.test.ts`
+
+**Estimated scope:** Small (3 files)
+
+---
+
+## Task 18: Implement marksheet grading, publish/withhold service, actions, and DB integration tests
+
+**Description:** Implement `service.ts` and `actions.ts` (`STAFF` enters/updates `0–100` grades per student per assessment, toggles publish/withhold per student, and bulk-publishes all graded student marksheets at once; `STUDENT` fetches their own marksheet strictly gated by `isPublished === true`), plus DB integration tests verifying unpublished data isolation.
+
+**Acceptance criteria:**
+- [ ] `getStudentMarksheet` returns `{ published: false, entries: [] }` with zero grade leakage when a student's results are unpublished or withheld.
+- [ ] `publishAllStudentResults` publishes marksheets for all students while `setStudentPublishStatus` lets Staff withhold or re-publish individual students; all mutations record `AuditLog`.
+- [ ] Integration tests verify grade upsert, bulk publish-all, per-student withhold hiding results from Student, and `FORBIDDEN` if a Student attempts grading/publishing.
+
+**Verification:**
+- [ ] Tests pass: `pnpm test tests/integration/marksheet-results/marksheet.test.ts`
+- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+
+**Dependencies:** Task 17
+
+**Files likely touched:**
+- `src/features/marksheet-results/service.ts`
+- `src/features/marksheet-results/actions.ts`
+- `tests/integration/marksheet-results/marksheet.test.ts`
 
 **Estimated scope:** Medium (3 files)
 
 ---
 
-## Checkpoint: Phase 0 (`core-foundation`) Complete (After Tasks 12–15)
-- [x] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
-- [x] `pnpm typecheck && pnpm lint && pnpm build` pass with zero errors or suppressed checks
-- [x] All `SPEC-core-foundation.md` Success Criteria verified against live PostgreSQL
-- [x] Ready for human review before moving to Phase 1 (`student-enrolment`) spec/implementation
+## Task 19: Build `/marksheets` UI for Staff and Students
+
+**Description:** Implement `/marksheets` rendering Staff marksheet workbench (assessment selector or student-assessment matrix with numeric `0–100` grade entry, live classification badge, `Publish All Results` button, and per-student `Publish` / `Withhold` toggle) and Student marksheet view (clear withheld notice until published; full assessment grade + classification table once published).
+
+**Acceptance criteria:**
+- [ ] Staff can enter numeric grades (`0–100`), see automatic `Pass`/`Merit`/`Distinction`/`Fail` badges, bulk-publish all, and publish/withhold per student.
+- [ ] Students see "Results not yet published" when withheld/unpublished and see their full marksheet only after publication.
+
+**Verification:**
+- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [ ] Manual check: Enter grade as Staff, verify Student sees withheld state, publish as Staff, reload Student view to see grade & classification.
+
+**Dependencies:** Task 18
+
+**Files likely touched:**
+- `src/app/(app)/marksheets/page.tsx`
+- `src/components/marksheets/staff-marksheet-view.tsx`
+- `src/components/marksheets/student-marksheet-view.tsx`
+
+**Estimated scope:** Medium (3 files)
+
+---
+
+## Task 20: Wire `/marksheets` navigation + proxy guard and add Phase 4 Playwright E2E suite
+
+**Description:** Register `/marksheets` in `AppShell` left sidebar (`STAFF`, `STUDENT`), `src/proxy.ts`, and `/` overview roadmap (all 4 phases active), and add `e2e/marksheet-results.spec.ts` verifying grading, classification, unpublished withholding, bulk/per-student publishing, and Student marksheet visibility.
+
+**Acceptance criteria:**
+- [ ] `e2e/marksheet-results.spec.ts` passes end-to-end against PostgreSQL.
+- [ ] Complete test suite (`vitest`, `playwright`, `typecheck`, `lint`, `build`) passes across Phase 0 and Phases 1–4.
+
+**Verification:**
+- [ ] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+
+**Dependencies:** Task 19
+
+**Files likely touched:**
+- `src/components/layout/app-shell.tsx`
+- `src/proxy.ts`
+- `src/app/(app)/page.tsx`
+- `e2e/marksheet-results.spec.ts`
+
+**Estimated scope:** Medium (4 files)
+
+---
+
+## Checkpoint: Phase 4 Complete (After Tasks 16–20)
+- [ ] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
+- [ ] `pnpm typecheck && pnpm lint && pnpm build` pass with zero errors or suppressed checks
+- [ ] All 4 Registry workflows and Phase 0 Core Foundation verified end-to-end against live PostgreSQL
