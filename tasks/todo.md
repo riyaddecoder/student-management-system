@@ -97,13 +97,13 @@
 **Description:** Implement `scrypt` password hashing with per-user 16-byte random salt and `timingSafeEqual` verification, password policy validation (min 8 chars, at least 1 letter and 1 number), DB-backed opaque session lifecycle (`SHA-256` token hashing, expiry, cookie helpers, revocation), and `recordAuditEvent()` writing to `AuditLog`.
 
 **Acceptance criteria:**
-- [ ] `hashPassword` / `verifyPassword` reject wrong passwords and handle malformed hashes safely without timing leaks.
-- [ ] `createSession`, `validateSessionToken`, `revokeSession`, and `revokeAllUserSessions` never store plaintext session tokens in PostgreSQL.
-- [ ] `recordAuditEvent` persists actor, action, target type/id, and structured metadata.
+- [x] `hashPassword` / `verifyPassword` reject wrong passwords and handle malformed hashes safely without timing leaks.
+- [x] `createSession`, `validateSessionToken`, `revokeSession`, and `revokeAllUserSessions` never store plaintext session tokens in PostgreSQL.
+- [x] `recordAuditEvent` persists actor, action, target type/id, and structured metadata.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test -- tests/unit/core-foundation/password.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test -- tests/unit/core-foundation/password.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 3
 

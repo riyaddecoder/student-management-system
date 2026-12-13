@@ -1,13 +1,7 @@
-import { randomBytes, scryptSync } from 'node:crypto';
 import { PrismaClient, Role } from '@prisma/client';
+import { hashPassword } from '../src/features/core-foundation/auth/password';
 
 const prisma = new PrismaClient();
-
-function hashSeedPassword(password: string): string {
-  const salt = randomBytes(16).toString('hex');
-  const derived = scryptSync(password, salt, 64).toString('hex');
-  return `scrypt:${salt}:${derived}`;
-}
 
 interface SeedAccount {
   email: string;
@@ -59,7 +53,7 @@ async function main(): Promise<void> {
           email: account.email,
           name: account.name,
           role: account.role,
-          passwordHash: hashSeedPassword(account.password),
+          passwordHash: hashPassword(account.password),
           isActive: true,
           mustChangePassword: false,
         },
