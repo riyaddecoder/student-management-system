@@ -206,13 +206,13 @@
 **Description:** Implement `users/service.ts`, Zod schemas (`users/schemas.ts`), and Admin-only Server Actions (`users/actions.ts`) covering `provisionUserWithInvite` (for Phase 1 reuse), creating `ADMIN`/`STAFF` accounts, issuing one-time setup links, issuing password-reset links, generating/emailing forced-change temporary passwords (`mustChangePassword = true`), toggling `isActive`, and writing `AuditLog` entries.
 
 **Acceptance criteria:**
-- [ ] Only `ADMIN` can invoke user-management actions; `STAFF` and `STUDENT` calls fail with `FORBIDDEN`.
-- [ ] Issuing a reset link revokes previous unused reset tokens for that user; issuing a temporary password revokes active `Session` rows and sets `mustChangePassword = true`.
-- [ ] Integration tests verify invite creation, reset issuance, temp-password session revocation, and `AuditLog` persistence.
+- [x] Only `ADMIN` can invoke user-management actions; `STAFF` and `STUDENT` calls fail with `FORBIDDEN`.
+- [x] Issuing a reset link revokes previous unused reset tokens for that user; issuing a temporary password revokes active `Session` rows and sets `mustChangePassword = true`.
+- [x] Integration tests verify invite creation, reset issuance, temp-password session revocation, and `AuditLog` persistence.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test -- tests/integration/core-foundation/onboarding.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test -- tests/integration/core-foundation/onboarding.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 5, Task 7
 
