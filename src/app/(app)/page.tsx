@@ -60,7 +60,8 @@ const REGISTRY_MODULES: Array<{
     description: 'Enter numeric grades, classify outcomes, and publish marksheets per student.',
     roles: 'STAFF / STUDENT',
     allowedRoles: ['STAFF', 'STUDENT'],
-    active: false,
+    href: '/marksheets',
+    active: true,
   },
 ];
 
@@ -110,13 +111,22 @@ async function HomeContent() {
               </Link>
             </>
           ) : (
-            <Link
-              href="/assessments"
-              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800"
-            >
-              <span>Assessments</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <>
+              <Link
+                href="/assessments"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800"
+              >
+                <span>Assessments</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="/marksheets"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 hover:bg-slate-50"
+              >
+                <span>Marksheets</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </>
           )}
         </div>
       </div>
@@ -270,9 +280,7 @@ async function HomeContent() {
           <h2 id="modules-heading" className="text-base font-semibold text-slate-900">
             Registry Workflow Roadmap
           </h2>
-          <span className="text-xs text-slate-500">
-            Phase 3 (Assessment Submission) Active
-          </span>
+          <span className="text-xs text-slate-500">All 4 Registry Workflows Active</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {REGISTRY_MODULES.map((mod) => (

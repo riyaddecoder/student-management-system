@@ -114,11 +114,11 @@
 **Description:** Implement `src/app/(app)/marksheets/page.tsx` wrapped in `<Suspense>` + `requirePageUser()` (`STAFF` workbench for `STAFF`, gated marksheet for `STUDENT`, `403 — Access Denied` for `ADMIN`), register `/marksheets` in `src/components/layout/app-shell.tsx` (`['STAFF', 'STUDENT']` nav link, header label, empty completed `UPCOMING_MODULES`), add `'/marksheets'` to `src/proxy.ts`, and mark Phase 4 active on `src/app/(app)/page.tsx`.
 
 **Acceptance criteria:**
-- [ ] `STAFF` and `STUDENT` see `Marksheets` in the left sidebar and land on their role-appropriate view; `ADMIN` does not see the sidebar link and receives `403 — Access Denied`.
-- [ ] All 4 Registry workflow phases show `Active` on `/`, and production build passes with `cacheComponents: true`.
+- [x] `STAFF` and `STUDENT` see `Marksheets` in the left sidebar and land on their role-appropriate view; `ADMIN` does not see the sidebar link and receives `403 — Access Denied`.
+- [x] All 4 Registry workflow phases show `Active` on `/`, and production build passes with `cacheComponents: true`.
 
 **Verification:**
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
 
 **Dependencies:** Task 4
 
