@@ -11,14 +11,14 @@
 **Description:** Move the existing starter `app/` directory into `src/app/`, update TypeScript path mapping (`@/*` → `./src/*`) so all Phase 0–4 vertical modules live cleanly under `src/`, allow `.env.example` in `.gitignore` while ignoring `.env*` and `./storage/`, and commit `.env.example` documenting all Phase 0 environment variables without secrets.
 
 **Acceptance criteria:**
-- [ ] `app/` is moved cleanly to `src/app/` and `tsconfig.json` resolves `@/*` to `./src/*`.
-- [ ] `.gitignore` keeps `!.env.example`, ignores `.env*`, and ignores `/storage`.
-- [ ] `.env.example` documents `DATABASE_URL`, `AUTH_SECRET`, `APP_URL`, `MAIL_PROVIDER`, `SMTP_*`, `RESEND_API_KEY`, `MAIL_FROM`, `STORAGE_PROVIDER`, `STORAGE_LOCAL_DIR`, `MAX_FILE_SIZE_MB`, and `S3_*` with safe placeholder values only.
+- [x] `app/` is moved cleanly to `src/app/` and `tsconfig.json` resolves `@/*` to `./src/*`.
+- [x] `.gitignore` keeps `!.env.example`, ignores `.env*`, and ignores `/storage`.
+- [x] `.env.example` documents `DATABASE_URL`, `AUTH_SECRET`, `APP_URL`, `MAIL_PROVIDER`, `SMTP_*`, `RESEND_API_KEY`, `MAIL_FROM`, `STORAGE_PROVIDER`, `STORAGE_LOCAL_DIR`, `MAX_FILE_SIZE_MB`, and `S3_*` with safe placeholder values only.
 
 **Verification:**
-- [ ] Build succeeds: `pnpm build`
-- [ ] Lint passes: `pnpm lint`
-- [ ] Manual check: `git status` shows `.env.example` tracked and zero root `app/` files remaining.
+- [x] Build succeeds: `pnpm build`
+- [x] Lint passes: `pnpm lint`
+- [x] Manual check: `git status` shows `.env.example` tracked and zero root `app/` files remaining.
 
 **Dependencies:** None
 
@@ -37,13 +37,13 @@
 **Description:** Install Phase 0 runtime and test packages (`prisma`, `@prisma/client`, `zod`, `server-only`, `nodemailer`, `@types/nodemailer`, `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, `lucide-react`, `clsx`, `tailwind-merge`, `class-variance-authority`, `vitest`, `@vitejs/plugin-react`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `vite-tsconfig-paths`, `tsx`), configure `vitest.config.mts` and `package.json` scripts, and implement Zod-validated env parsing (`src/lib/env.ts`) and unified error envelopes (`src/lib/errors.ts`).
 
 **Acceptance criteria:**
-- [ ] `src/lib/env.ts` parses env vars once, defaults `MAIL_PROVIDER=console` and `STORAGE_PROVIDER=local`, and throws descriptive errors if `smtp`/`resend`/`s3` is selected without required credentials.
-- [ ] `src/lib/errors.ts` defines `AppError`, `ErrorCode`, `APIError`, `ActionResult<T>`, and `toActionError()` mapping domain errors to HTTP statuses cleanly.
-- [ ] Unit tests cover default env parsing, invalid/missing conditional env vars, and `toActionError` mapping.
+- [x] `src/lib/env.ts` parses env vars once, defaults `MAIL_PROVIDER=console` and `STORAGE_PROVIDER=local`, and throws descriptive errors if `smtp`/`resend`/`s3` is selected without required credentials.
+- [x] `src/lib/errors.ts` defines `AppError`, `ErrorCode`, `APIError`, `ActionResult<T>`, and `toActionError()` mapping domain errors to HTTP statuses cleanly.
+- [x] Unit tests cover default env parsing, invalid/missing conditional env vars, and `toActionError` mapping.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test -- tests/unit/core-foundation/env.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test -- tests/unit/core-foundation/env.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 1
 
