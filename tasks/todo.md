@@ -86,12 +86,12 @@
 **Description:** Implement `/enrolment` behind `<Suspense>` and `requirePageUser()` (`ADMIN` only; `STAFF`/`STUDENT` get a clean 403 card), featuring search + programme/status filter controls, semantic student directory table, Create/Edit Student modal dialog (displaying generated `SMS-YYYY-NNNN` and onboarding link), and register `/enrolment` in `AppShell` and `src/proxy.ts`.
 
 **Acceptance criteria:**
-- [ ] `ADMIN` sees `Student Enrolment` in the left sidebar and can search, filter, create, and edit student records with immediate persistence across page reloads.
-- [ ] `STAFF` and `STUDENT` do not see the `/enrolment` nav link and receive `403 — Access Denied` if navigating directly.
-- [ ] Validation follows interaction-deferred `:user-invalid` rules and tables use accessible `<TableContainer>` semantics.
+- [x] `ADMIN` sees `Student Enrolment` in the left sidebar and can search, filter, create, and edit student records with immediate persistence across page reloads.
+- [x] `STAFF` and `STUDENT` do not see the `/enrolment` nav link and receive `403 — Access Denied` if navigating directly.
+- [x] Validation follows interaction-deferred `:user-invalid` rules and tables use accessible `<TableContainer>` semantics.
 
 **Verification:**
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
 - [ ] Manual check: Create a student, filter by generated `SMS-YYYY-NNNN` ID and status, then reload to confirm DB persistence.
 
 **Dependencies:** Task 3

@@ -25,7 +25,7 @@ interface NavItem {
   href: string;
   label: string;
   roles: readonly Role[];
-  icon: 'overview' | 'users' | 'security';
+  icon: 'overview' | 'enrolment' | 'users' | 'security';
 }
 
 const PRIMARY_NAV: NavItem[] = [
@@ -34,6 +34,12 @@ const PRIMARY_NAV: NavItem[] = [
     label: 'Overview',
     roles: ['ADMIN', 'STAFF', 'STUDENT'],
     icon: 'overview',
+  },
+  {
+    href: '/enrolment',
+    label: 'Student Enrolment',
+    roles: ['ADMIN'],
+    icon: 'enrolment',
   },
   {
     href: '/admin/users',
@@ -50,13 +56,13 @@ const PRIMARY_NAV: NavItem[] = [
 ];
 
 const UPCOMING_MODULES = [
-  { label: 'Student Enrolment', phase: 'P1', icon: GraduationCap },
   { label: 'Fees & Payments', phase: 'P2', icon: CreditCard },
   { label: 'Assessments', phase: 'P3', icon: FileUp },
   { label: 'Marksheets', phase: 'P4', icon: BookOpenCheck },
 ];
 
 function NavIcon({ icon }: { icon: NavItem['icon'] }) {
+  if (icon === 'enrolment') return <GraduationCap className="h-4 w-4 shrink-0" />;
   if (icon === 'users') return <Users className="h-4 w-4 shrink-0" />;
   if (icon === 'security') return <KeyRound className="h-4 w-4 shrink-0" />;
   return <LayoutDashboard className="h-4 w-4 shrink-0" />;
@@ -163,9 +169,13 @@ export function AppShell({
   const pathname = usePathname();
   const drawerId = React.useId();
 
-  const pageLabel = pathname.startsWith('/admin/users')
-    ? 'Users & Onboarding'
-    : 'Registry Overview';
+  const pageLabel = pathname.startsWith('/enrolment')
+    ? 'Student Enrolment'
+    : pathname.startsWith('/admin/users')
+      ? 'Users & Onboarding'
+      : pathname.startsWith('/change-password')
+        ? 'Account Security'
+        : 'Registry Overview';
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
