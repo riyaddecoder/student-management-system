@@ -319,11 +319,11 @@
 **Description:** Configure Shadcn UI (`components.json`), add `src/lib/utils.ts` (`cn()`), align `src/app/globals.css` theme tokens cleanly for Tailwind CSS v4, and install core Shadcn primitives (`button`, `card`, `input`, `label`, `badge`, `table`, `dialog`, `select`).
 
 **Acceptance criteria:**
-- [ ] `src/components/ui/*` primitives compile cleanly under TypeScript strict mode and React 19.
-- [ ] `src/app/globals.css` preserves Tailwind v4 `@import "tailwindcss";` and defines clean accessible surface/foreground/border tokens.
+- [x] `src/components/ui/*` primitives compile cleanly under TypeScript strict mode and React 19.
+- [x] `src/app/globals.css` preserves Tailwind v4 `@import "tailwindcss";` and defines clean accessible surface/foreground/border tokens.
 
 **Verification:**
-- [ ] Build & typecheck pass: `pnpm typecheck && pnpm build`
+- [x] Build & typecheck pass: `pnpm typecheck && pnpm build`
 
 **Dependencies:** Task 2
 
