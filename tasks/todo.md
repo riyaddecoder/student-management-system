@@ -12,12 +12,12 @@
 **Description:** Extend `prisma/schema.prisma` under a `// === Phase 4: Marksheet & Results ===` section with `ResultClassification` (`FAIL`, `PASS`, `MERIT`, `DISTINCTION`), `AssessmentGrade` (`assessmentId`, `studentId`, `score`, `classification`, `gradedById`), and `StudentResultRelease` (`studentId` unique, `isPublished`, `publishedAt`, `updatedById`), generate and commit the Prisma migration, and create `src/features/marksheet-results/contracts.ts`.
 
 **Acceptance criteria:**
-- [ ] `AssessmentGrade` and `StudentResultRelease` enforce `@@unique([assessmentId, studentId])` and unique `StudentResultRelease.studentId` with clean cascade/restrict relations.
-- [ ] `src/features/marksheet-results/contracts.ts` exports read-only marksheet types (`ResultClassification`, `MarksheetEntrySummary`, `StudentMarksheetResult`).
-- [ ] `pnpm db:migrate && pnpm typecheck` succeed cleanly without affecting existing Phase 0–3 data.
+- [x] `AssessmentGrade` and `StudentResultRelease` enforce `@@unique([assessmentId, studentId])` and unique `StudentResultRelease.studentId` with clean cascade/restrict relations.
+- [x] `src/features/marksheet-results/contracts.ts` exports read-only marksheet types (`ResultClassification`, `MarksheetEntrySummary`, `StudentMarksheetResult`).
+- [x] `pnpm db:migrate && pnpm typecheck` succeed cleanly without affecting existing Phase 0–3 data.
 
 **Verification:**
-- [ ] Migration & typecheck pass: `pnpm db:migrate && pnpm typecheck`
+- [x] Migration & typecheck pass: `pnpm db:migrate && pnpm typecheck`
 
 **Dependencies:** Phase 1 (`student-enrolment`), Phase 3 (`assessment-submission`)
 

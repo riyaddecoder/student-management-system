@@ -37,6 +37,8 @@ model User {
   studentProfile     Student?
   recordedPayments   PaymentTransaction[] @relation("RecordedPayments")
   createdAssessments Assessment[]         @relation("AssessmentCreator")
+  gradedResults      AssessmentGrade[]    @relation("GradedResults")
+  publishedReleases  StudentResultRelease[] @relation("ResultPublishers")
 
   @@index([role, isActive])
 }
@@ -127,8 +129,10 @@ model Student {
 
   user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   programme   Programme              @relation(fields: [programmeId], references: [id], onDelete: Restrict)
-  studentFee  StudentFee?
-  submissions AssessmentSubmission[]
+  studentFee    StudentFee?
+  submissions   AssessmentSubmission[]
+  grades        AssessmentGrade[]
+  resultRelease StudentResultRelease?
 
   @@index([academicYear, status])
   @@index([programmeId, status])
@@ -201,6 +205,7 @@ model Assessment {
 
   createdBy   User                   @relation("AssessmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
   submissions AssessmentSubmission[]
+  grades      AssessmentGrade[]
 
   @@index([deadline, isOpen])
   @@index([moduleCode])
@@ -224,4 +229,44 @@ model AssessmentSubmission {
 
   @@unique([assessmentId, studentId])
   @@index([studentId, submittedAt])
+}
+
+// === Phase 4: Marksheet & Results ===
+
+enum ResultClassification {
+  FAIL
+  PASS
+  MERIT
+  DISTINCTION
+}
+
+model AssessmentGrade {
+  id             String               @id @default(cuid())
+  assessmentId   String
+  studentId      String
+  score          Float
+  classification ResultClassification
+  gradedById     String
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  student    Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  gradedBy   User       @relation("GradedResults", fields: [gradedById], references: [id], onDelete: Restrict)
+
+  @@unique([assessmentId, studentId])
+  @@index([studentId])
+}
+
+model StudentResultRelease {
+  id          String    @id @default(cuid())
+  studentId   String    @unique
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+  updatedById String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  updatedBy User    @relation("ResultPublishers", fields: [updatedById], references: [id], onDelete: Restrict)
 }

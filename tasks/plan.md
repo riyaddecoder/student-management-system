@@ -42,7 +42,7 @@ Task 3: Grading, publish-all, per-student withhold & gated student query service
 ## Task List
 
 ### Slice A: Schema, Classification & Marksheet Service
-- [ ] Task 1: Add Phase 4 Prisma models (`ResultClassification`, `AssessmentGrade`, `StudentResultRelease`), migration, and `src/features/marksheet-results/contracts.ts`
+- [x] Task 1: Add Phase 4 Prisma models (`ResultClassification`, `AssessmentGrade`, `StudentResultRelease`), migration, and `src/features/marksheet-results/contracts.ts`
 - [ ] Task 2: Implement classification threshold logic (`FAIL`, `PASS`, `MERIT`, `DISTINCTION`), overall average helpers, Zod schemas, and unit tests
 - [ ] Task 3: Implement marksheet grading/publishing/withholding service, `STAFF`-only actions, audit logs, RBAC tests, and PostgreSQL integration tests
 
