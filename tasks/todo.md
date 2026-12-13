@@ -368,12 +368,12 @@
 **Description:** Implement `/admin/users` protected by `requireRole(['ADMIN'])` with a user directory table (status, role, last setup/must-change indicator), a Create User dialog (`ADMIN`/`STAFF` with invite or temp-password option), and row actions to send/copy invite link, send reset link, generate/email temporary password (displayed once in modal), or deactivate/reactivate an account.
 
 **Acceptance criteria:**
-- [ ] `STAFF` and `STUDENT` users navigating to `/admin/users` are blocked with a clear 403/Access Denied boundary.
-- [ ] Admin can create a Staff/Admin account, trigger and copy a setup link, trigger a reset link, issue a temp password (shown once), and toggle active status with immediate UI refresh.
+- [x] `STAFF` and `STUDENT` users navigating to `/admin/users` are blocked with a clear 403/Access Denied boundary.
+- [x] Admin can create a Staff/Admin account, trigger and copy a setup link, trigger a reset link, issue a temp password (shown once), and toggle active status with immediate UI refresh.
 
 **Verification:**
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [ ] Manual check: Create a Staff account in `/admin/users`, copy the invite link, open it in a private window, set password, and log in.
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Manual check: Create a Staff account in `/admin/users`, copy the invite link, open it in a private window, set password, and log in.
 
 **Dependencies:** Task 8, Task 9, Task 13
 
