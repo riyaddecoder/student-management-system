@@ -1,3 +1,4 @@
+import '@/features/assessment-submission/file-policy';
 import { getCurrentUser } from '@/features/core-foundation/auth/dal';
 import { getStorageProvider } from '@/features/core-foundation/storage';
 import { handleFileDownloadRequest } from '@/features/core-foundation/storage/access';

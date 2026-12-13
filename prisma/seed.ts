@@ -58,6 +58,23 @@ const SEED_PROGRAMME_FEES = [
   },
 ];
 
+const SEED_ASSESSMENTS = [
+  {
+    moduleCode: 'CS301',
+    moduleName: 'Software Architecture',
+    title: 'Coursework 1: Domain & System Design',
+    deadline: new Date('2027-05-15T23:59:00.000Z'),
+    isOpen: true,
+  },
+  {
+    moduleCode: 'CS302',
+    moduleName: 'Distributed Systems',
+    title: 'Systems Reliability Critique',
+    deadline: new Date('2026-11-15T23:59:00.000Z'),
+    isOpen: true,
+  },
+];
+
 async function main(): Promise<void> {
   const userIdsByEmail = new Map<string, string>();
 
@@ -208,8 +225,34 @@ async function main(): Promise<void> {
     }
   }
 
+  const staffUserId = userIdsByEmail.get('staff@registry.local');
+  if (staffUserId) {
+    for (const item of SEED_ASSESSMENTS) {
+      const existing = await prisma.assessment.findFirst({
+        where: {
+          moduleCode: item.moduleCode,
+          title: item.title,
+        },
+        select: { id: true },
+      });
+
+      if (!existing) {
+        await prisma.assessment.create({
+          data: {
+            moduleCode: item.moduleCode,
+            moduleName: item.moduleName,
+            title: item.title,
+            deadline: item.deadline,
+            isOpen: item.isOpen,
+            createdById: staffUserId,
+          },
+        });
+      }
+    }
+  }
+
   console.info(
-    'Seeded Registry base accounts, programmes, demo student SMS-2025-0001, and starter programme fees:',
+    'Seeded Registry base accounts, programmes, SMS-2025-0001, starter fees, and starter assessments:',
     DEMO_ACCOUNTS.map((a) => `${a.role}:${a.email}`).join(', ')
   );
 }

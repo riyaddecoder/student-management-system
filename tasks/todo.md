@@ -1,149 +1,151 @@
-# Tasks: Phase 2 — Fees & Payments (`fees-payments`)
+# Tasks: Phase 3 — Assessment Submission (`assessment-submission`)
 
 **Plan:** [plan.md](./plan.md)  
 **Capability Map:** [capability-map.md](../spec/capability-map.md)  
-**Completed Archives:** [Phase 0](./archive/phase-0-core-foundation/todo.md) | [Phase 1](./archive/phase-1-student-enrolment/todo.md)  
+**Completed Archives:** [Phase 0](./archive/phase-0-core-foundation/todo.md) | [Phase 1](./archive/phase-1-student-enrolment/todo.md) | [Phase 2](./archive/phase-2-fees-payments/todo.md)  
 **Standing Quality Gate:** Every task must satisfy both its task-level acceptance criteria and the project [Definition of Done](../.agents/skills/planning-and-task-breakdown/references/shared/definition-of-done.md).
 
 ---
 
-## Task 1: Add Phase 2 Prisma models, contracts, and programme fee seed
+## Task 1: Add Phase 3 Prisma models, contracts, and starter assessment seed
 
-**Description:** Extend `prisma/schema.prisma` under a `// === Phase 2: Fees & Payments ===` section with `ProgrammeFee` (`programmeId`, `academicYear`, `amountCents`, `dueDate`), `StudentFee` (`studentId`, `programmeFeeId`, `assignedAmountCents`, `dueDate`), and `PaymentTransaction` (`studentFeeId`, `amountCents`, `paymentDate`, `referenceNumber`, `recordedById`, `notes`), generate and commit the Prisma migration, export read-only financial lookup contracts in `src/features/fees-payments/contracts.ts`, and extend `prisma/seed.ts` idempotently with starter programme fee schedules and an initial fee record for `SMS-2025-0001`.
+**Description:** Extend `prisma/schema.prisma` under a `// === Phase 3: Assessment Submission ===` section with `Assessment` (`title`, `moduleCode`, `moduleName`, `deadline`, `isOpen`, `createdById`) and `AssessmentSubmission` (`assessmentId`, `studentId`, `storageKey`, `originalName`, `mimeType`, `sizeBytes`, `submittedAt`, `isLate`), commit the Prisma migration, create `src/features/assessment-submission/contracts.ts` for Phase 4 (`marksheet-results`), and extend `prisma/seed.ts` idempotently with two starter assessments (one upcoming deadline, one past deadline for testing late flags).
 
 **Acceptance criteria:**
-- [x] `ProgrammeFee`, `StudentFee`, and `PaymentTransaction` enforce `@@unique([programmeId, academicYear])`, unique `StudentFee.studentId`, and unique `PaymentTransaction.referenceNumber`.
-- [x] `src/features/fees-payments/contracts.ts` exports read-only summary interfaces (`StudentFeeSummary`, `OverdueStudentSummary`, `FeeStatus`, `FeesLookupContract`) without importing downstream modules.
-- [x] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` executes idempotently without duplicating fee schedules or student fee records.
+- [x] `AssessmentSubmission` enforces `@@unique([assessmentId, studentId])` and unique `storageKey` at the database level.
+- [x] `src/features/assessment-submission/contracts.ts` exports read-only types (`AssessmentSummary`, `AssessmentSubmissionSummary`, `AssessmentLookupContract`) consumed by Phase 4 without circular dependencies.
+- [x] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` runs idempotently without duplicating starter assessments.
 
 **Verification:**
 - [x] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
 - [x] Typecheck passes: `pnpm typecheck`
 
-**Dependencies:** Phase 1 (`student-enrolment`)
+**Dependencies:** Phase 1 (`student-enrolment`), Phase 0 (`StorageProvider`)
 
 **Files likely touched:**
 - `prisma/schema.prisma`
 - `prisma/migrations/`
 - `prisma/seed.ts`
-- `src/features/fees-payments/contracts.ts`
+- `src/features/assessment-submission/contracts.ts`
 
 **Estimated scope:** Medium (4 files)
 
 ---
 
-## Task 2: Implement fee balance math, overdue helpers, Zod schemas, and unit tests
+## Task 2: Implement deadline/late rules, Zod schemas, file policy, and unit tests
 
-**Description:** Using test-driven development, implement pure domain calculations in `src/features/fees-payments/domain.ts` (`parseCurrencyToCents`, `formatCurrencyCents`, `isBalanceOverdue`, `calculateDaysOverdue`, `computeFeeSummary`) using UTC `YYYY-MM-DD` date comparisons and integer cents, plus Zod input validation schemas in `src/features/fees-payments/schemas.ts` for programme fees, student fee assignment, payment recording, and ledger filtering.
+**Description:** Using test-driven development, implement pure deadline and resubmission eligibility logic in `src/features/assessment-submission/domain.ts`, Zod validation schemas in `src/features/assessment-submission/schemas.ts` (`CreateAssessmentSchema`, `ToggleAssessmentOpenSchema`), and submission file ownership verification (`authorizeSubmissionFileAccess`) in `src/features/assessment-submission/file-policy.ts` registering with `registerFileAccessPolicy('submissions/', ...)`, backed by unit tests.
 
 **Acceptance criteria:**
-- [x] `computeFeeSummary` derives real-time `paidCents`, `outstandingCents`, `daysOverdue`, and `FeeStatus` (`PAID`, `PARTIAL`, `UNPAID`, `OVERDUE`), flagging overdue strictly when `outstandingCents > 0` and today UTC is after `dueDate` (not on the due date itself).
-- [x] `parseCurrencyToCents` parses positive decimal amounts cleanly without floating-point rounding drift, and Zod schemas reject non-positive amounts, invalid dates, and empty reference numbers.
-- [x] Unit tests verify boundary due dates (`dueDate - 1d`, `dueDate`, `dueDate + 1d`), full payments clearing overdue flags, partial payments, and validation failures.
+- [x] `evaluateSubmissionEligibility` permits on-time first upload (`isLate: false`), pre-deadline resubmission (`isResubmission: true, isLate: false`), and late first-time upload (`isLate: true`), while blocking post-deadline resubmission and closed assessments.
+- [x] `authorizeSubmissionFileAccess` allows `ADMIN`/`STAFF`, allows owning `STUDENT` (`user.id === submission.student.userId`), and denies other students or unknown keys.
+- [x] Unit tests cover every deadline boundary (`now < deadline`, `now === deadline`, `now > deadline`), closed toggle, schema rules, and ownership matrix.
 
 **Verification:**
-- [x] Tests pass: `pnpm test tests/unit/fees-payments/fees.test.ts`
+- [x] Tests pass: `pnpm test tests/unit/assessment-submission/assessments.test.ts`
 - [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 1
 
 **Files likely touched:**
-- `src/features/fees-payments/domain.ts`
-- `src/features/fees-payments/schemas.ts`
-- `tests/unit/fees-payments/fees.test.ts`
+- `src/features/assessment-submission/domain.ts`
+- `src/features/assessment-submission/schemas.ts`
+- `src/features/assessment-submission/file-policy.ts`
+- `tests/unit/assessment-submission/assessments.test.ts`
 
-**Estimated scope:** Small (3 files)
+**Estimated scope:** Medium (4 files)
 
 ---
 
-## Task 3: Implement fees & payments service, Admin actions, and DB integration tests
+## Task 3: Implement assessment service, upload Route Handler, file policy hook, and DB integration tests
 
-**Description:** Implement `src/features/fees-payments/service.ts` and `src/features/fees-payments/actions.ts` enforcing `requireRole(['ADMIN'])` for upserting programme fee schedules (`amountCents` + `dueDate`), assigning programme fees to individual students or missing cohorts, recording payment transactions atomically inside a Prisma `$transaction` (preventing duplicate `referenceNumber` and overpayments exceeding `outstandingCents`, writing `AuditLog` rows), searching student fee ledgers, and querying `listOverdueStudents` for the Registry `/` dashboard.
+**Description:** Implement `src/features/assessment-submission/service.ts` and `actions.ts` (`STAFF`-only creation, open/close toggle, Staff/Student views, and atomic `submitAssessmentFile` using Phase 0 `StorageProvider` with superseded/error file cleanup and `AuditLog`), build `POST /api/assessments/[id]/submit` (`requireRole(['STUDENT'])`), compose `@/features/assessment-submission/file-policy` in `src/app/api/files/[...key]/route.ts`, and verify against PostgreSQL + local storage in integration tests.
 
 **Acceptance criteria:**
-- [x] Recording a payment decreases real-time `outstandingCents` immediately and rejects duplicate `referenceNumber` with `CONFLICT` and overpayments with `VALIDATION_ERROR`.
-- [x] Assigning a fee looks up the matching `(programmeId, academicYear)` `ProgrammeFee` cleanly (throwing `NOT_FOUND` if unconfigured) and prevents lowering a synced fee below existing `paidCents`.
-- [x] Integration tests verify transactional payment accumulation, overdue listing removal upon full payoff, filter queries (`status`, `query`, `programmeId`), and `FORBIDDEN` errors for non-Admins.
+- [x] `POST /api/assessments/[id]/submit` enforces `STUDENT` role, validates PDF/DOCX size & magic bytes via `StorageProvider`, persists a single row per `(assessmentId, studentId)`, deletes the superseded file on pre-deadline resubmission, and flags late first-time uploads (`isLate: true`).
+- [x] Unauthenticated uploads return `401`, non-`STUDENT` uploads return `403`, invalid MIME returns `415`, oversized uploads return `413`, and post-deadline resubmissions return `409`.
+- [x] PostgreSQL integration tests prove assessment creation, upload, pre-deadline resubmission cleanup, post-deadline lock, and late flagging.
 
 **Verification:**
-- [x] Tests pass: `pnpm test tests/integration/fees-payments/fees.test.ts`
+- [x] Tests pass: `pnpm test tests/integration/assessment-submission/assessments.test.ts`
 - [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** Task 2
 
 **Files likely touched:**
-- `src/features/fees-payments/service.ts`
-- `src/features/fees-payments/actions.ts`
-- `tests/integration/fees-payments/fees.test.ts`
-
-**Estimated scope:** Medium (3 files)
-
----
-
-## Checkpoint 1: Backend & Financial Ledger Verified (After Tasks 1–3)
-- [x] Prisma migration and idempotent seed pass (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
-- [x] All unit and PostgreSQL integration tests pass (`pnpm test`)
-- [x] `pnpm typecheck && pnpm lint` pass with zero errors
-
----
-
-## Task 4: Build `/fees` Workspace UI, programme fee dialog, and payment ledger dialogs
-
-**Description:** Implement `/fees` (`src/app/(app)/fees/page.tsx`) wrapped in `<Suspense>` with `requirePageUser()` (`ADMIN` only; `STAFF` and `STUDENT` receive a clean `403 — Access Denied` card), backed by `src/components/fees/` (`types.ts`, `fees-workspace.tsx`, `programme-fee-dialog.tsx`, `record-payment-dialog.tsx`). Admins can configure programme fee amounts + due dates per academic year, assign missing fees to students in 1 click or bulk, search/filter student fee ledgers (`ALL`, `OVERDUE`, `UNPAID`, `PARTIAL`, `PAID`, `UNASSIGNED`), record payments, and inspect per-student transaction history.
-
-**Acceptance criteria:**
-- [x] Admin can configure a programme fee + due date, assign fees to students based on their programme, record payment transactions (amount, date, reference number), and see updated balances + transaction history immediately.
-- [x] `STAFF` and `STUDENT` receive `403 — Access Denied` when visiting `/fees` directly.
-- [x] Dialogs use native `ModalDialog` (`<dialog>` + light dismiss) with key-remounted state and interaction-deferred `:user-invalid` validation; tables use `<TableContainer>`.
-
-**Verification:**
-- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [x] Manual check: Configure a programme fee, assign to a student, record partial + full payments, and verify real-time balance transitions across page reloads.
-
-**Dependencies:** Task 3
-
-**Files likely touched:**
-- `src/app/(app)/fees/page.tsx`
-- `src/components/fees/types.ts`
-- `src/components/fees/fees-workspace.tsx`
-- `src/components/fees/programme-fee-dialog.tsx`
-- `src/components/fees/record-payment-dialog.tsx`
+- `src/features/assessment-submission/service.ts`
+- `src/features/assessment-submission/actions.ts`
+- `src/app/api/assessments/[id]/submit/route.ts`
+- `src/app/api/files/[...key]/route.ts`
+- `tests/integration/assessment-submission/assessments.test.ts`
 
 **Estimated scope:** Medium (5 files)
 
 ---
 
-## Task 5: Add `/` Overdue Balances alert panel and wire left-sidebar / proxy guard
+## Checkpoint 1: Backend & Storage Pipeline Verified (After Tasks 1–3)
+- [x] Prisma migration and idempotent seed pass (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
+- [x] All unit and PostgreSQL/storage integration tests pass (`pnpm test`)
+- [x] `pnpm typecheck && pnpm lint` pass with zero errors
 
-**Description:** Register `/fees` (`Fees & Payments`) in `src/components/layout/app-shell.tsx` (`ADMIN`-only primary nav link, header breadcrumb label, remove from `UPCOMING_MODULES`) and `src/proxy.ts` (`PROTECTED_PREFIXES`), and update `src/app/(app)/page.tsx` to mark Phase 2 active and render an **Overdue Balances** alert card/table exclusively for `ADMIN` users using live `listOverdueStudents()` data from PostgreSQL.
+---
+
+## Task 4: Build `/assessments` UI views and upload/create dialogs
+
+**Description:** Implement `src/components/assessments/` (`types.ts`, `create-assessment-dialog.tsx`, `submit-assessment-dialog.tsx`, `staff-assessments-view.tsx`, `student-assessments-view.tsx`). Staff can create assessments (title, module code/name, UTC-converted deadline), toggle open/closed, and review `<TableContainer>` submissions with `On time` / `Late` badges and download links. Students see deadlines, upload/resubmit PDF or DOCX files against `POST /api/assessments/[id]/submit`, see late warning/submitted badges, and can download their own uploaded files.
 
 **Acceptance criteria:**
-- [x] `ADMIN` sees `Fees & Payments` in the left sidebar and sees live overdue student flags (Student ID, name, programme, due date, days overdue, outstanding balance) on `/`.
-- [x] `STAFF` and `STUDENT` do not see the `/fees` sidebar link and never receive student overdue balance records on `/`.
-- [x] When an overdue student pays their remaining balance in full on `/fees`, their overdue flag disappears automatically on `/`.
+- [x] Staff can create assessments and inspect/download all student submissions with clear `On time` and `Late` visual indicators.
+- [x] Students can upload PDF/DOCX files, resubmit before deadline, see clear inline errors for invalid files, see visual `Late` badges for past-deadline first submissions, and see locked resubmission messaging after deadline.
+- [x] Modals use native `ModalDialog` (`<dialog>` + light dismiss) with key-remounted state and `:user-invalid` styling.
+
+**Verification:**
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+
+**Dependencies:** Task 3
+
+**Files likely touched:**
+- `src/components/assessments/types.ts`
+- `src/components/assessments/create-assessment-dialog.tsx`
+- `src/components/assessments/submit-assessment-dialog.tsx`
+- `src/components/assessments/staff-assessments-view.tsx`
+- `src/components/assessments/student-assessments-view.tsx`
+
+**Estimated scope:** Medium (5 files)
+
+---
+
+## Task 5: Create `/assessments` route and wire `/` overview, sidebar, and proxy guard
+
+**Description:** Create `src/app/(app)/assessments/page.tsx` wrapped in `<Suspense>` + `requirePageUser()` (`STAFF` view for `STAFF`, `STUDENT` view for `STUDENT`, `403 — Access Denied` for `ADMIN`), register `/assessments` in `src/components/layout/app-shell.tsx` (`['STAFF', 'STUDENT']` nav link, header breadcrumb, remove from `UPCOMING_MODULES`) and `src/proxy.ts`, and mark Phase 3 active on `src/app/(app)/page.tsx` with role-conditional quick links.
+
+**Acceptance criteria:**
+- [x] `STAFF` and `STUDENT` see `Assessments` in the left sidebar and land on their role-specific workspace; `ADMIN` does not see the sidebar link and gets `403 — Access Denied`.
+- [x] Unauthenticated requests to `/assessments` redirect cleanly to `/login`.
+- [x] Production build compiles cleanly with zero Next.js `cacheComponents` errors.
 
 **Verification:**
 - [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [x] Manual check: Verify overdue student appears on `/` when logged in as `ADMIN` and is absent for `STAFF`/`STUDENT`.
 
 **Dependencies:** Task 4
 
 **Files likely touched:**
+- `src/app/(app)/assessments/page.tsx`
 - `src/components/layout/app-shell.tsx`
 - `src/proxy.ts`
 - `src/app/(app)/page.tsx`
 
-**Estimated scope:** Small (3 files)
+**Estimated scope:** Medium (4 files)
 
 ---
 
-## Task 6: Add Phase 2 Playwright E2E suite and verify end-to-end
+## Task 6: Add Phase 3 Playwright E2E suite and verify end-to-end
 
-**Description:** Create `e2e/fees-payments.spec.ts` verifying role access control (`STAFF` and `STUDENT` denied on `/fees` and shielded from overdue flags on `/`), `ADMIN` configuring a past-due programme fee schedule, assigning fees to a student, verifying the overdue flag on `/`, recording partial then full payment transactions (`PAID`), and confirming real-time balances and overdue clearance persist across page reloads.
+**Description:** Create `e2e/assessment-submission.spec.ts` verifying role isolation (`ADMIN` denied on `/assessments`), `STAFF` creating an assessment, `STUDENT` uploading a valid PDF (within limits), resubmitting a valid DOCX before the deadline (verifying replacement + download), another student blocked from downloading someone else's file via `/api/files/...`, and first-time late submission against a past-deadline assessment being accepted, visually flagged `Late`, and locked against further resubmissions.
 
 **Acceptance criteria:**
-- [x] `e2e/fees-payments.spec.ts` passes cleanly end-to-end against PostgreSQL.
-- [x] Full test, typecheck, lint, and production build suite pass with zero regressions in Phase 0 or Phase 1.
+- [x] `e2e/assessment-submission.spec.ts` passes cleanly against PostgreSQL and local `StorageProvider`.
+- [x] Full check suite passes with zero regressions across Phase 0, Phase 1, and Phase 2.
 
 **Verification:**
 - [x] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
@@ -151,14 +153,14 @@
 **Dependencies:** Task 5
 
 **Files likely touched:**
-- `e2e/fees-payments.spec.ts`
+- `e2e/assessment-submission.spec.ts`
 
 **Estimated scope:** Small (1 file)
 
 ---
 
-## Checkpoint 2: Phase 2 Complete (After Tasks 4–6)
-- [x] Programme fees & due dates assign cleanly per programme, payments update outstanding balance in real time, and overdue balances flag accurately on `/`
+## Checkpoint 2: Phase 3 Complete (After Tasks 4–6)
+- [x] Staff creates assessments; Students upload PDF/DOCX via `StorageProvider`, resubmit before deadline, and late first-time submissions are accepted and visually flagged
 - [x] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
 - [x] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
-- [x] Ready for PR review and archiving before Phase 3 (`assessment-submission`)
+- [x] Ready for PR review and archiving before Phase 4 (`marksheet-results`)

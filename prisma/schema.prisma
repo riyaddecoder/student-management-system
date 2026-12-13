@@ -31,11 +31,12 @@ model User {
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
 
-  sessions         Session[]
-  authTokens       AuthToken[]
-  auditLogs        AuditLog[]           @relation("AuditActor")
-  studentProfile   Student?
-  recordedPayments PaymentTransaction[] @relation("RecordedPayments")
+  sessions           Session[]
+  authTokens         AuthToken[]
+  auditLogs          AuditLog[]           @relation("AuditActor")
+  studentProfile     Student?
+  recordedPayments   PaymentTransaction[] @relation("RecordedPayments")
+  createdAssessments Assessment[]         @relation("AssessmentCreator")
 
   @@index([role, isActive])
 }
@@ -124,9 +125,10 @@ model Student {
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
 
-  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  programme  Programme   @relation(fields: [programmeId], references: [id], onDelete: Restrict)
-  studentFee StudentFee?
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  programme   Programme              @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  studentFee  StudentFee?
+  submissions AssessmentSubmission[]
 
   @@index([academicYear, status])
   @@index([programmeId, status])
@@ -182,4 +184,44 @@ model PaymentTransaction {
   recordedBy User?      @relation("RecordedPayments", fields: [recordedById], references: [id], onDelete: SetNull)
 
   @@index([studentFeeId, paymentDate])
+}
+
+// === Phase 3: Assessment Submission ===
+
+model Assessment {
+  id          String   @id @default(cuid())
+  title       String
+  moduleCode  String
+  moduleName  String
+  deadline    DateTime
+  isOpen      Boolean  @default(true)
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy   User                   @relation("AssessmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  submissions AssessmentSubmission[]
+
+  @@index([deadline, isOpen])
+  @@index([moduleCode])
+}
+
+model AssessmentSubmission {
+  id           String   @id @default(cuid())
+  assessmentId String
+  studentId    String
+  storageKey   String   @unique
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  submittedAt  DateTime @default(now())
+  isLate       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  student    Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([assessmentId, studentId])
+  @@index([studentId, submittedAt])
 }
