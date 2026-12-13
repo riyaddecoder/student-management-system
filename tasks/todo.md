@@ -144,11 +144,11 @@
 **Description:** Create `e2e/assessment-submission.spec.ts` verifying role isolation (`ADMIN` denied on `/assessments`), `STAFF` creating an assessment, `STUDENT` uploading a valid PDF (within limits), resubmitting a valid DOCX before the deadline (verifying replacement + download), another student blocked from downloading someone else's file via `/api/files/...`, and first-time late submission against a past-deadline assessment being accepted, visually flagged `Late`, and locked against further resubmissions.
 
 **Acceptance criteria:**
-- [ ] `e2e/assessment-submission.spec.ts` passes cleanly against PostgreSQL and local `StorageProvider`.
-- [ ] Full check suite passes with zero regressions across Phase 0, Phase 1, and Phase 2.
+- [x] `e2e/assessment-submission.spec.ts` passes cleanly against PostgreSQL and local `StorageProvider`.
+- [x] Full check suite passes with zero regressions across Phase 0, Phase 1, and Phase 2.
 
 **Verification:**
-- [ ] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [x] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
 **Dependencies:** Task 5
 
@@ -160,7 +160,7 @@
 ---
 
 ## Checkpoint 2: Phase 3 Complete (After Tasks 4–6)
-- [ ] Staff creates assessments; Students upload PDF/DOCX via `StorageProvider`, resubmit before deadline, and late first-time submissions are accepted and visually flagged
-- [ ] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
-- [ ] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
-- [ ] Ready for PR review and archiving before Phase 4 (`marksheet-results`)
+- [x] Staff creates assessments; Students upload PDF/DOCX via `StorageProvider`, resubmit before deadline, and late first-time submissions are accepted and visually flagged
+- [x] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
+- [x] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
+- [x] Ready for PR review and archiving before Phase 4 (`marksheet-results`)
