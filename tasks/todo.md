@@ -120,12 +120,12 @@
 **Description:** Create `src/app/(app)/assessments/page.tsx` wrapped in `<Suspense>` + `requirePageUser()` (`STAFF` view for `STAFF`, `STUDENT` view for `STUDENT`, `403 — Access Denied` for `ADMIN`), register `/assessments` in `src/components/layout/app-shell.tsx` (`['STAFF', 'STUDENT']` nav link, header breadcrumb, remove from `UPCOMING_MODULES`) and `src/proxy.ts`, and mark Phase 3 active on `src/app/(app)/page.tsx` with role-conditional quick links.
 
 **Acceptance criteria:**
-- [ ] `STAFF` and `STUDENT` see `Assessments` in the left sidebar and land on their role-specific workspace; `ADMIN` does not see the sidebar link and gets `403 — Access Denied`.
-- [ ] Unauthenticated requests to `/assessments` redirect cleanly to `/login`.
-- [ ] Production build compiles cleanly with zero Next.js `cacheComponents` errors.
+- [x] `STAFF` and `STUDENT` see `Assessments` in the left sidebar and land on their role-specific workspace; `ADMIN` does not see the sidebar link and gets `403 — Access Denied`.
+- [x] Unauthenticated requests to `/assessments` redirect cleanly to `/login`.
+- [x] Production build compiles cleanly with zero Next.js `cacheComponents` errors.
 
 **Verification:**
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
 
 **Dependencies:** Task 4
 

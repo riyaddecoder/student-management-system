@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, ArrowRight, CheckCircle2, Lock, Mail, HardDrive } from 'lucide-react';
+import type { Role } from '@/features/core-foundation/contracts';
 import { requirePageUser } from '@/features/core-foundation/auth/dal';
 import { formatCurrencyCents } from '@/features/fees-payments/domain';
 import { listOverdueStudents } from '@/features/fees-payments/service';
@@ -17,12 +18,21 @@ import {
   TableRow,
 } from '@/components/ui/table';
 
-const REGISTRY_MODULES = [
+const REGISTRY_MODULES: Array<{
+  phase: string;
+  title: string;
+  description: string;
+  roles: string;
+  allowedRoles: readonly Role[];
+  href?: string;
+  active: boolean;
+}> = [
   {
     phase: 'Phase 1',
     title: 'Student Enrolment',
     description: 'Create and search student records with auto-generated SMS-YYYY-NNNN IDs.',
     roles: 'ADMIN',
+    allowedRoles: ['ADMIN'],
     href: '/enrolment',
     active: true,
   },
@@ -31,6 +41,7 @@ const REGISTRY_MODULES = [
     title: 'Fees & Payments',
     description: 'Assign programme fees with due dates, record payments, and flag overdue balances.',
     roles: 'ADMIN',
+    allowedRoles: ['ADMIN'],
     href: '/fees',
     active: true,
   },
@@ -39,13 +50,16 @@ const REGISTRY_MODULES = [
     title: 'Assessment Submission',
     description: 'Create assessments and collect PDF/DOCX submissions with late flagging.',
     roles: 'STAFF / STUDENT',
-    active: false,
+    allowedRoles: ['STAFF', 'STUDENT'],
+    href: '/assessments',
+    active: true,
   },
   {
     phase: 'Phase 4',
     title: 'Marksheet & Results',
     description: 'Enter numeric grades, classify outcomes, and publish marksheets per student.',
     roles: 'STAFF / STUDENT',
+    allowedRoles: ['STAFF', 'STUDENT'],
     active: false,
   },
 ];
@@ -95,7 +109,15 @@ async function HomeContent() {
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </>
-          ) : null}
+          ) : (
+            <Link
+              href="/assessments"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800"
+            >
+              <span>Assessments</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
         </div>
       </div>
 
@@ -248,7 +270,9 @@ async function HomeContent() {
           <h2 id="modules-heading" className="text-base font-semibold text-slate-900">
             Registry Workflow Roadmap
           </h2>
-          <span className="text-xs text-slate-500">Phase 2 (Fees &amp; Payments) Active</span>
+          <span className="text-xs text-slate-500">
+            Phase 3 (Assessment Submission) Active
+          </span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {REGISTRY_MODULES.map((mod) => (
@@ -264,7 +288,7 @@ async function HomeContent() {
                 <CardTitle className="pt-1.5 text-base">{mod.title}</CardTitle>
                 <CardDescription>{mod.description}</CardDescription>
               </CardHeader>
-              {mod.active && mod.href && user.role === 'ADMIN' ? (
+              {mod.active && mod.href && mod.allowedRoles.includes(user.role) ? (
                 <CardContent className="pt-0">
                   <Link
                     href={mod.href}

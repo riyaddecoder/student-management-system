@@ -57,7 +57,7 @@ Task 3: Assessment service, Staff actions, upload Route Handler, /api/files poli
 
 ### Slice B: Staff/Student UI, Navigation & End-to-End Verification
 - [x] Task 4: Build `/assessments` UI components (Staff Create Assessment + submissions table with `Late` badges and download links; Student upload/resubmit modal and deadline status badges)
-- [ ] Task 5: Implement `/assessments` page (`STAFF`/`STUDENT`, 403 for `ADMIN`) and wire `AppShell` sidebar, `src/proxy.ts`, and `/` roadmap card
+- [x] Task 5: Implement `/assessments` page (`STAFF`/`STUDENT`, 403 for `ADMIN`) and wire `AppShell` sidebar, `src/proxy.ts`, and `/` roadmap card
 - [ ] Task 6: Add `e2e/assessment-submission.spec.ts` covering role isolation, PDF upload, pre-deadline DOCX resubmission, late-submission flagging, post-deadline resubmission lock, and file download ownership
 
 ### Checkpoint 2: Phase 3 Complete (After Tasks 4–6)
