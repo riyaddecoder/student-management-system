@@ -13,13 +13,13 @@
 **Description:** Extend `prisma/schema.prisma` under a `// === Phase 1: Student Enrolment ===` section with `EnrolmentStatus`, `Programme`, `StudentSequence`, and `Student` (linked 1:1 to Phase 0 `User`), generate and commit the Prisma migration, define `src/features/student-enrolment/contracts.ts` for downstream Phases 2–4, and extend `prisma/seed.ts` idempotently with starter programmes and a student record linked to `student@registry.local`.
 
 **Acceptance criteria:**
-- [ ] `Programme`, `StudentSequence`, and `Student` models exist with unique constraints on `Programme.code`, `Student.studentId`, `Student.email`, and `Student.userId`.
-- [ ] `src/features/student-enrolment/contracts.ts` exports read-only lookup interfaces (`StudentSummary`, `getStudentByUserId`, `getStudentById`, `listActiveProgrammes`) for Phases 2–4.
-- [ ] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` runs idempotently without duplicating programmes or `SMS-2025-0001`.
+- [x] `Programme`, `StudentSequence`, and `Student` models exist with unique constraints on `Programme.code`, `Student.studentId`, `Student.email`, and `Student.userId`.
+- [x] `src/features/student-enrolment/contracts.ts` exports read-only lookup interfaces (`StudentSummary`, `getStudentByUserId`, `getStudentById`, `listActiveProgrammes`) for Phases 2–4.
+- [x] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` runs idempotently without duplicating programmes or `SMS-2025-0001`.
 
 **Verification:**
-- [ ] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Phase 0 (`core-foundation`)
 
