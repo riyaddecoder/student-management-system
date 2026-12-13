@@ -263,13 +263,13 @@
 **Description:** Implement the common file handler under `src/features/core-foundation/storage/`: centralized upload policy validation (max size from `MAX_FILE_SIZE_MB`, extension/MIME check, and magic-byte inspection for `%PDF-` and ZIP/DOCX `PK\x03\x04`), `LocalStorageProvider` writing sanitized UUID keys under `STORAGE_LOCAL_DIR` outside `public/`, and `S3StorageProvider` using `@aws-sdk/client-s3` + presigner (`S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, credentials) for AWS S3 and Cloudflare R2.
 
 **Acceptance criteria:**
-- [ ] Rejects oversized files (`PAYLOAD_TOO_LARGE`), disallowed MIME types, and files whose magic bytes do not match PDF or DOCX (`UNSUPPORTED_MEDIA_TYPE`).
-- [ ] Sanitizes filenames and rejects path traversal (`..`, slashes) before building object keys.
-- [ ] `getStorageProvider()` switches cleanly between `local` and `s3` via `STORAGE_PROVIDER` in `.env`.
+- [x] Rejects oversized files (`PAYLOAD_TOO_LARGE`), disallowed MIME types, and files whose magic bytes do not match PDF or DOCX (`UNSUPPORTED_MEDIA_TYPE`).
+- [x] Sanitizes filenames and rejects path traversal (`..`, slashes) before building object keys.
+- [x] `getStorageProvider()` switches cleanly between `local` and `s3` via `STORAGE_PROVIDER` in `.env`.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test -- tests/unit/core-foundation/storage.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test -- tests/unit/core-foundation/storage.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 2
 
