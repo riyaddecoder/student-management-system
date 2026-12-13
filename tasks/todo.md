@@ -289,13 +289,13 @@
 **Description:** Create an extensible file authorization policy registry (`storage/access.ts`, allowing Phase 3 to register ownership checks later while checking valid session + `ADMIN`/`STAFF` or scoped access in Phase 0) and wire `GET /api/files/[...key]` to stream local files or redirect to short-lived S3/R2 signed URLs.
 
 **Acceptance criteria:**
-- [ ] Unauthenticated requests to `/api/files/...` return `401 UNAUTHENTICATED`.
-- [ ] Keys containing traversal patterns or nonexistent files return `400`/`404` cleanly without leaking server paths.
-- [ ] Local downloads return `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`; S3 downloads redirect to a short-lived signed URL.
+- [x] Unauthenticated requests to `/api/files/...` return `401 UNAUTHENTICATED`.
+- [x] Keys containing traversal patterns or nonexistent files return `400`/`404` cleanly without leaking server paths.
+- [x] Local downloads return `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`; S3 downloads redirect to a short-lived signed URL.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test -- tests/integration/core-foundation/file-access.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test -- tests/integration/core-foundation/file-access.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 5, Task 10
 
@@ -309,8 +309,8 @@
 ---
 
 ## Checkpoint: File Handler (After Tasks 10–11)
-- [ ] Storage unit tests (magic bytes, size limits, local CRUD, S3 config) and `/api/files` auth tests pass
-- [ ] Application builds cleanly
+- [x] Storage unit tests (magic bytes, size limits, local CRUD, S3 config) and `/api/files` auth tests pass
+- [x] Application builds cleanly
 
 ---
 
