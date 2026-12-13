@@ -44,11 +44,11 @@ Task 3: Transactional fee/payment service, Admin actions & PostgreSQL integratio
 ### Slice A: Schema, Domain Math & Service
 - [x] Task 1: Add Phase 2 Prisma models (`ProgrammeFee`, `StudentFee`, `PaymentTransaction`), migration, `contracts.ts`, and idempotent programme fee seed
 - [x] Task 2: Implement real-time outstanding balance, UTC overdue boundary helpers, currency converters, Zod schemas, and unit tests
-- [ ] Task 3: Implement transactional fee/payment service, `ADMIN`-guarded server actions, audit logs, and PostgreSQL integration tests
+- [x] Task 3: Implement transactional fee/payment service, `ADMIN`-guarded server actions, audit logs, and PostgreSQL integration tests
 
 ### Checkpoint 1: Backend & Ledger Complete (After Tasks 1–3)
-- [ ] Prisma migration and idempotent seed apply cleanly (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
-- [ ] Phase 2 unit + PostgreSQL integration tests, `pnpm typecheck`, and `pnpm lint` pass cleanly
+- [x] Prisma migration and idempotent seed apply cleanly (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
+- [x] Phase 2 unit + PostgreSQL integration tests, `pnpm typecheck`, and `pnpm lint` pass cleanly
 
 ### Slice B: UI, Dashboard Alert & End-to-End Verification
 - [ ] Task 4: Build `/fees` Workspace UI (`ADMIN` fee schedule editor, missing-fee sync, searchable ledger, payment recording & history modal)

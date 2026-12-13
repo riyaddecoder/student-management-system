@@ -61,13 +61,13 @@
 **Description:** Implement `src/features/fees-payments/service.ts` and `src/features/fees-payments/actions.ts` enforcing `requireRole(['ADMIN'])` for upserting programme fee schedules (`amountCents` + `dueDate`), assigning programme fees to individual students or missing cohorts, recording payment transactions atomically inside a Prisma `$transaction` (preventing duplicate `referenceNumber` and overpayments exceeding `outstandingCents`, writing `AuditLog` rows), searching student fee ledgers, and querying `listOverdueStudents` for the Registry `/` dashboard.
 
 **Acceptance criteria:**
-- [ ] Recording a payment decreases real-time `outstandingCents` immediately and rejects duplicate `referenceNumber` with `CONFLICT` and overpayments with `VALIDATION_ERROR`.
-- [ ] Assigning a fee looks up the matching `(programmeId, academicYear)` `ProgrammeFee` cleanly (throwing `NOT_FOUND` if unconfigured) and prevents lowering a synced fee below existing `paidCents`.
-- [ ] Integration tests verify transactional payment accumulation, overdue listing removal upon full payoff, filter queries (`status`, `query`, `programmeId`), and `FORBIDDEN` errors for non-Admins.
+- [x] Recording a payment decreases real-time `outstandingCents` immediately and rejects duplicate `referenceNumber` with `CONFLICT` and overpayments with `VALIDATION_ERROR`.
+- [x] Assigning a fee looks up the matching `(programmeId, academicYear)` `ProgrammeFee` cleanly (throwing `NOT_FOUND` if unconfigured) and prevents lowering a synced fee below existing `paidCents`.
+- [x] Integration tests verify transactional payment accumulation, overdue listing removal upon full payoff, filter queries (`status`, `query`, `programmeId`), and `FORBIDDEN` errors for non-Admins.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test tests/integration/fees-payments/fees.test.ts`
-- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+- [x] Tests pass: `pnpm test tests/integration/fees-payments/fees.test.ts`
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** Task 2
 
@@ -81,9 +81,9 @@
 ---
 
 ## Checkpoint 1: Backend & Financial Ledger Verified (After Tasks 1–3)
-- [ ] Prisma migration and idempotent seed pass (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
-- [ ] All unit and PostgreSQL integration tests pass (`pnpm test`)
-- [ ] `pnpm typecheck && pnpm lint` pass with zero errors
+- [x] Prisma migration and idempotent seed pass (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
+- [x] All unit and PostgreSQL integration tests pass (`pnpm test`)
+- [x] `pnpm typecheck && pnpm lint` pass with zero errors
 
 ---
 
