@@ -41,15 +41,15 @@ Phase 2: fees-payments (Tasks 6–10)   Phase 3: assessment-submission (Tasks 11
 ## Task List
 
 ### Phase 1: Student Enrolment (`student-enrolment`)
-- [ ] Task 1: Add Phase 1 Prisma models (`Programme`, `StudentSequence`, `Student`), migration, contracts, and programme seed
-- [ ] Task 2: Implement `SMS-YYYY-NNNN` ID formatter, enrolment Zod schemas, and unit tests
-- [ ] Task 3: Implement student enrolment service (linked `UserProvisioningContract`), Admin actions, and DB integration tests
-- [ ] Task 4: Build `/enrolment` Registry UI (search/filter, create/edit student dialog, onboarding output) and sidebar/proxy wiring
-- [ ] Task 5: Update `/` overview roadmap card for Phase 1 and add Phase 1 Playwright E2E suite
+- [x] Task 1: Add Phase 1 Prisma models (`Programme`, `StudentSequence`, `Student`), migration, contracts, and programme seed
+- [x] Task 2: Implement `SMS-YYYY-NNNN` ID formatter, enrolment Zod schemas, and unit tests
+- [x] Task 3: Implement student enrolment service (linked `UserProvisioningContract`), Admin actions, and DB integration tests
+- [x] Task 4: Build `/enrolment` Registry UI (search/filter, create/edit student dialog, onboarding output) and sidebar/proxy wiring
+- [x] Task 5: Update `/` overview roadmap card for Phase 1 and add Phase 1 Playwright E2E suite
 
 ### Checkpoint: Phase 1 Complete
-- [ ] Student IDs auto-generate sequentially per year (`SMS-2025-0001`), statuses (`Enrolled`, `Deferred`, `Withdrawn`, `Completed`) update, and search/filter works against real PostgreSQL
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass
+- [x] Student IDs auto-generate sequentially per year (`SMS-2025-0001`), statuses (`Enrolled`, `Deferred`, `Withdrawn`, `Completed`) update, and search/filter works against real PostgreSQL
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass
 
 ### Phase 2: Fees & Payments (`fees-payments`)
 - [ ] Task 6: Add Phase 2 Prisma models (`ProgrammeFee`, `StudentFee`, `PaymentTransaction`), migration, contracts, and seed fees

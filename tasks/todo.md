@@ -13,13 +13,13 @@
 **Description:** Extend `prisma/schema.prisma` under a `// === Phase 1: Student Enrolment ===` section with `EnrolmentStatus`, `Programme`, `StudentSequence`, and `Student` (linked 1:1 to Phase 0 `User`), generate and commit the Prisma migration, define `src/features/student-enrolment/contracts.ts` for downstream Phases 2–4, and extend `prisma/seed.ts` idempotently with starter programmes and a student record linked to `student@registry.local`.
 
 **Acceptance criteria:**
-- [ ] `Programme`, `StudentSequence`, and `Student` models exist with unique constraints on `Programme.code`, `Student.studentId`, `Student.email`, and `Student.userId`.
-- [ ] `src/features/student-enrolment/contracts.ts` exports read-only lookup interfaces (`StudentSummary`, `getStudentByUserId`, `getStudentById`, `listActiveProgrammes`) for Phases 2–4.
-- [ ] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` runs idempotently without duplicating programmes or `SMS-2025-0001`.
+- [x] `Programme`, `StudentSequence`, and `Student` models exist with unique constraints on `Programme.code`, `Student.studentId`, `Student.email`, and `Student.userId`.
+- [x] `src/features/student-enrolment/contracts.ts` exports read-only lookup interfaces (`StudentSummary`, `getStudentByUserId`, `getStudentById`, `listActiveProgrammes`) for Phases 2–4.
+- [x] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` runs idempotently without duplicating programmes or `SMS-2025-0001`.
 
 **Verification:**
-- [ ] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Phase 0 (`core-foundation`)
 
@@ -38,13 +38,13 @@
 **Description:** Implement pure Student ID formatting (`formatStudentId(academicYear, sequenceNumber)`), atomic sequence increment helper (`allocateNextStudentId`), and Zod validation schemas for creating, updating, and filtering student records, driven by unit tests first.
 
 **Acceptance criteria:**
-- [ ] `formatStudentId(2025, 1)` returns `SMS-2025-0001` and handles `>= 10000` sequences without truncation.
-- [ ] Zod schemas validate `fullName`, `email`, `dateOfBirth` (valid past date), `programmeId`, `academicYear` (`2000–2100`), and `EnrolmentStatus` (`ENROLLED`, `DEFERRED`, `WITHDRAWN`, `COMPLETED`).
-- [ ] Unit tests cover ID formatting, invalid DOB/year rejection, and status enum validation.
+- [x] `formatStudentId(2025, 1)` returns `SMS-2025-0001` and handles `>= 10000` sequences without truncation.
+- [x] Zod schemas validate `fullName`, `email`, `dateOfBirth` (valid past date), `programmeId`, `academicYear` (`2000–2100`), and `EnrolmentStatus` (`ENROLLED`, `DEFERRED`, `WITHDRAWN`, `COMPLETED`).
+- [x] Unit tests cover ID formatting, invalid DOB/year rejection, and status enum validation.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test tests/unit/student-enrolment/enrolment.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test tests/unit/student-enrolment/enrolment.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 1
 
@@ -62,13 +62,13 @@
 **Description:** Build `service.ts` and `actions.ts` enforcing `requireRole(['ADMIN'])` for creating students (auto-generating `SMS-YYYY-NNNN` transactionally, provisioning a linked `STUDENT` user via `UserProvisioningContract`, and writing `AuditLog`), updating student details/status, and paginated search/filtering by name, student ID, programme, or status.
 
 **Acceptance criteria:**
-- [ ] Creating a student generates a collision-safe `SMS-YYYY-NNNN` ID, links a `STUDENT` account (returning invite URL or temp password), and rejects duplicate email with `CONFLICT`.
-- [ ] `searchStudents` filters accurately by partial `fullName` / `studentId` / `email`, `programmeId`, and `status` against PostgreSQL.
-- [ ] Integration tests verify transactional ID increments across academic years, status transitions, duplicate conflict, and `FORBIDDEN` for non-Admins.
+- [x] Creating a student generates a collision-safe `SMS-YYYY-NNNN` ID, links a `STUDENT` account (returning invite URL or temp password), and rejects duplicate email with `CONFLICT`.
+- [x] `searchStudents` filters accurately by partial `fullName` / `studentId` / `email`, `programmeId`, and `status` against PostgreSQL.
+- [x] Integration tests verify transactional ID increments across academic years, status transitions, duplicate conflict, and `FORBIDDEN` for non-Admins.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test tests/integration/student-enrolment/enrolment.test.ts`
-- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+- [x] Tests pass: `pnpm test tests/integration/student-enrolment/enrolment.test.ts`
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** Task 2
 
@@ -86,13 +86,13 @@
 **Description:** Implement `/enrolment` behind `<Suspense>` and `requirePageUser()` (`ADMIN` only; `STAFF`/`STUDENT` get a clean 403 card), featuring search + programme/status filter controls, semantic student directory table, Create/Edit Student modal dialog (displaying generated `SMS-YYYY-NNNN` and onboarding link), and register `/enrolment` in `AppShell` and `src/proxy.ts`.
 
 **Acceptance criteria:**
-- [ ] `ADMIN` sees `Student Enrolment` in the left sidebar and can search, filter, create, and edit student records with immediate persistence across page reloads.
-- [ ] `STAFF` and `STUDENT` do not see the `/enrolment` nav link and receive `403 — Access Denied` if navigating directly.
-- [ ] Validation follows interaction-deferred `:user-invalid` rules and tables use accessible `<TableContainer>` semantics.
+- [x] `ADMIN` sees `Student Enrolment` in the left sidebar and can search, filter, create, and edit student records with immediate persistence across page reloads.
+- [x] `STAFF` and `STUDENT` do not see the `/enrolment` nav link and receive `403 — Access Denied` if navigating directly.
+- [x] Validation follows interaction-deferred `:user-invalid` rules and tables use accessible `<TableContainer>` semantics.
 
 **Verification:**
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [ ] Manual check: Create a student, filter by generated `SMS-YYYY-NNNN` ID and status, then reload to confirm DB persistence.
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Manual check: Create a student, filter by generated `SMS-YYYY-NNNN` ID and status, then reload to confirm DB persistence.
 
 **Dependencies:** Task 3
 
@@ -112,11 +112,11 @@
 **Description:** Mark Phase 1 active on `/` (`src/app/(app)/page.tsx`) with a quick link for Admins, and add `e2e/student-enrolment.spec.ts` verifying student creation with auto-generated `SMS-YYYY-NNNN`, search/filtering, status updates, and role restriction.
 
 **Acceptance criteria:**
-- [ ] `e2e/student-enrolment.spec.ts` passes end-to-end against PostgreSQL.
-- [ ] Full Phase 1 check suite passes with zero regressions in Phase 0.
+- [x] `e2e/student-enrolment.spec.ts` passes end-to-end against PostgreSQL.
+- [x] Full Phase 1 check suite passes with zero regressions in Phase 0.
 
 **Verification:**
-- [ ] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [x] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
 **Dependencies:** Task 4
 
@@ -129,9 +129,9 @@
 ---
 
 ## Checkpoint: Phase 1 Complete (After Tasks 1–5)
-- [ ] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
-- [ ] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
-- [ ] Ready for review before starting Phase 2
+- [x] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
+- [x] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
+- [x] Ready for review before starting Phase 2
 
 ---
 

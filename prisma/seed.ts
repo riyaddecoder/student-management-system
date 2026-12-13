@@ -1,4 +1,4 @@
-import { PrismaClient, Role } from '@prisma/client';
+import { EnrolmentStatus, PrismaClient, Role } from '@prisma/client';
 import { hashPassword } from '../src/features/core-foundation/auth/password';
 
 const prisma = new PrismaClient();
@@ -31,7 +31,15 @@ const DEMO_ACCOUNTS: SeedAccount[] = [
   },
 ];
 
+const SEED_PROGRAMMES = [
+  { code: 'CS-BSC', name: 'BSc Computer Science' },
+  { code: 'BUS-BBA', name: 'BBA Business Administration' },
+  { code: 'ENG-MSC', name: 'MSc Software Engineering' },
+];
+
 async function main(): Promise<void> {
+  const userIdsByEmail = new Map<string, string>();
+
   for (const account of DEMO_ACCOUNTS) {
     const existing = await prisma.user.findUnique({
       where: { email: account.email },
@@ -47,8 +55,9 @@ async function main(): Promise<void> {
           isActive: true,
         },
       });
+      userIdsByEmail.set(account.email, existing.id);
     } else {
-      await prisma.user.create({
+      const created = await prisma.user.create({
         data: {
           email: account.email,
           name: account.name,
@@ -57,11 +66,61 @@ async function main(): Promise<void> {
           isActive: true,
           mustChangePassword: false,
         },
+        select: { id: true },
+      });
+      userIdsByEmail.set(account.email, created.id);
+    }
+  }
+
+  for (const prog of SEED_PROGRAMMES) {
+    await prisma.programme.upsert({
+      where: { code: prog.code },
+      update: { name: prog.name, isActive: true },
+      create: { code: prog.code, name: prog.name, isActive: true },
+    });
+  }
+
+  const demoStudentUserId = userIdsByEmail.get('student@registry.local');
+  const csProgramme = await prisma.programme.findUnique({
+    where: { code: 'CS-BSC' },
+    select: { id: true },
+  });
+
+  if (demoStudentUserId && csProgramme) {
+    const existingStudent = await prisma.student.findUnique({
+      where: { userId: demoStudentUserId },
+      select: { id: true },
+    });
+
+    if (!existingStudent) {
+      await prisma.$transaction(async (tx) => {
+        const seq = await tx.studentSequence.findUnique({ where: { year: 2025 } });
+        if (!seq) {
+          await tx.studentSequence.create({ data: { year: 2025, lastValue: 1 } });
+        } else if (seq.lastValue < 1) {
+          await tx.studentSequence.update({ where: { year: 2025 }, data: { lastValue: 1 } });
+        }
+
+        await tx.student.create({
+          data: {
+            studentId: 'SMS-2025-0001',
+            userId: demoStudentUserId,
+            fullName: 'Demo Student',
+            email: 'student@registry.local',
+            dateOfBirth: new Date('2003-05-14T00:00:00.000Z'),
+            programmeId: csProgramme.id,
+            academicYear: 2025,
+            status: EnrolmentStatus.ENROLLED,
+          },
+        });
       });
     }
   }
 
-  console.info('Seeded base Registry accounts:', DEMO_ACCOUNTS.map((a) => `${a.role}:${a.email}`).join(', '));
+  console.info(
+    'Seeded Registry base accounts, programmes, and demo student SMS-2025-0001:',
+    DEMO_ACCOUNTS.map((a) => `${a.role}:${a.email}`).join(', ')
+  );
 }
 
 main()
