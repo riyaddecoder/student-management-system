@@ -43,7 +43,7 @@ Task 3: Transactional fee/payment service, Admin actions & PostgreSQL integratio
 
 ### Slice A: Schema, Domain Math & Service
 - [x] Task 1: Add Phase 2 Prisma models (`ProgrammeFee`, `StudentFee`, `PaymentTransaction`), migration, `contracts.ts`, and idempotent programme fee seed
-- [ ] Task 2: Implement real-time outstanding balance, UTC overdue boundary helpers, currency converters, Zod schemas, and unit tests
+- [x] Task 2: Implement real-time outstanding balance, UTC overdue boundary helpers, currency converters, Zod schemas, and unit tests
 - [ ] Task 3: Implement transactional fee/payment service, `ADMIN`-guarded server actions, audit logs, and PostgreSQL integration tests
 
 ### Checkpoint 1: Backend & Ledger Complete (After Tasks 1–3)

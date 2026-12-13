@@ -37,13 +37,13 @@
 **Description:** Using test-driven development, implement pure domain calculations in `src/features/fees-payments/domain.ts` (`parseCurrencyToCents`, `formatCurrencyCents`, `isBalanceOverdue`, `calculateDaysOverdue`, `computeFeeSummary`) using UTC `YYYY-MM-DD` date comparisons and integer cents, plus Zod input validation schemas in `src/features/fees-payments/schemas.ts` for programme fees, student fee assignment, payment recording, and ledger filtering.
 
 **Acceptance criteria:**
-- [ ] `computeFeeSummary` derives real-time `paidCents`, `outstandingCents`, `daysOverdue`, and `FeeStatus` (`PAID`, `PARTIAL`, `UNPAID`, `OVERDUE`), flagging overdue strictly when `outstandingCents > 0` and today UTC is after `dueDate` (not on the due date itself).
-- [ ] `parseCurrencyToCents` parses positive decimal amounts cleanly without floating-point rounding drift, and Zod schemas reject non-positive amounts, invalid dates, and empty reference numbers.
-- [ ] Unit tests verify boundary due dates (`dueDate - 1d`, `dueDate`, `dueDate + 1d`), full payments clearing overdue flags, partial payments, and validation failures.
+- [x] `computeFeeSummary` derives real-time `paidCents`, `outstandingCents`, `daysOverdue`, and `FeeStatus` (`PAID`, `PARTIAL`, `UNPAID`, `OVERDUE`), flagging overdue strictly when `outstandingCents > 0` and today UTC is after `dueDate` (not on the due date itself).
+- [x] `parseCurrencyToCents` parses positive decimal amounts cleanly without floating-point rounding drift, and Zod schemas reject non-positive amounts, invalid dates, and empty reference numbers.
+- [x] Unit tests verify boundary due dates (`dueDate - 1d`, `dueDate`, `dueDate + 1d`), full payments clearing overdue flags, partial payments, and validation failures.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test tests/unit/fees-payments/fees.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test tests/unit/fees-payments/fees.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 1
 
