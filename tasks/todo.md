@@ -92,12 +92,12 @@
 **Description:** Implement `/fees` (`src/app/(app)/fees/page.tsx`) wrapped in `<Suspense>` with `requirePageUser()` (`ADMIN` only; `STAFF` and `STUDENT` receive a clean `403 — Access Denied` card), backed by `src/components/fees/` (`types.ts`, `fees-workspace.tsx`, `programme-fee-dialog.tsx`, `record-payment-dialog.tsx`). Admins can configure programme fee amounts + due dates per academic year, assign missing fees to students in 1 click or bulk, search/filter student fee ledgers (`ALL`, `OVERDUE`, `UNPAID`, `PARTIAL`, `PAID`, `UNASSIGNED`), record payments, and inspect per-student transaction history.
 
 **Acceptance criteria:**
-- [ ] Admin can configure a programme fee + due date, assign fees to students based on their programme, record payment transactions (amount, date, reference number), and see updated balances + transaction history immediately.
-- [ ] `STAFF` and `STUDENT` receive `403 — Access Denied` when visiting `/fees` directly.
-- [ ] Dialogs use native `ModalDialog` (`<dialog>` + light dismiss) with key-remounted state and interaction-deferred `:user-invalid` validation; tables use `<TableContainer>`.
+- [x] Admin can configure a programme fee + due date, assign fees to students based on their programme, record payment transactions (amount, date, reference number), and see updated balances + transaction history immediately.
+- [x] `STAFF` and `STUDENT` receive `403 — Access Denied` when visiting `/fees` directly.
+- [x] Dialogs use native `ModalDialog` (`<dialog>` + light dismiss) with key-remounted state and interaction-deferred `:user-invalid` validation; tables use `<TableContainer>`.
 
 **Verification:**
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
 - [ ] Manual check: Configure a programme fee, assign to a student, record partial + full payments, and verify real-time balance transitions across page reloads.
 
 **Dependencies:** Task 3

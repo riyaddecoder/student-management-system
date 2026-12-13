@@ -51,7 +51,7 @@ Task 3: Transactional fee/payment service, Admin actions & PostgreSQL integratio
 - [x] Phase 2 unit + PostgreSQL integration tests, `pnpm typecheck`, and `pnpm lint` pass cleanly
 
 ### Slice B: UI, Dashboard Alert & End-to-End Verification
-- [ ] Task 4: Build `/fees` Workspace UI (`ADMIN` fee schedule editor, missing-fee sync, searchable ledger, payment recording & history modal)
+- [x] Task 4: Build `/fees` Workspace UI (`ADMIN` fee schedule editor, missing-fee sync, searchable ledger, payment recording & history modal)
 - [ ] Task 5: Add `/` **Overdue Balances** alert panel for `ADMIN` and wire `/fees` into `AppShell` left sidebar + `src/proxy.ts`
 - [ ] Task 6: Add `e2e/fees-payments.spec.ts` covering role isolation, programme fee + due date assignment, `/` overdue flag, partial/full payments clearing overdue status, and reload persistence
 
