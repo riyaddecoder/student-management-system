@@ -38,13 +38,13 @@
 **Description:** Implement pure Student ID formatting (`formatStudentId(academicYear, sequenceNumber)`), atomic sequence increment helper (`allocateNextStudentId`), and Zod validation schemas for creating, updating, and filtering student records, driven by unit tests first.
 
 **Acceptance criteria:**
-- [ ] `formatStudentId(2025, 1)` returns `SMS-2025-0001` and handles `>= 10000` sequences without truncation.
-- [ ] Zod schemas validate `fullName`, `email`, `dateOfBirth` (valid past date), `programmeId`, `academicYear` (`2000–2100`), and `EnrolmentStatus` (`ENROLLED`, `DEFERRED`, `WITHDRAWN`, `COMPLETED`).
-- [ ] Unit tests cover ID formatting, invalid DOB/year rejection, and status enum validation.
+- [x] `formatStudentId(2025, 1)` returns `SMS-2025-0001` and handles `>= 10000` sequences without truncation.
+- [x] Zod schemas validate `fullName`, `email`, `dateOfBirth` (valid past date), `programmeId`, `academicYear` (`2000–2100`), and `EnrolmentStatus` (`ENROLLED`, `DEFERRED`, `WITHDRAWN`, `COMPLETED`).
+- [x] Unit tests cover ID formatting, invalid DOB/year rejection, and status enum validation.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test tests/unit/student-enrolment/enrolment.test.ts`
-- [ ] Typecheck passes: `pnpm typecheck`
+- [x] Tests pass: `pnpm test tests/unit/student-enrolment/enrolment.test.ts`
+- [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 1
 
