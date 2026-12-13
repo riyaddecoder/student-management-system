@@ -12,24 +12,29 @@ const REGISTRY_MODULES = [
     title: 'Student Enrolment',
     description: 'Create and search student records with auto-generated SMS-YYYY-NNNN IDs.',
     roles: 'ADMIN',
+    href: '/enrolment',
+    active: true,
   },
   {
     phase: 'Phase 2',
     title: 'Fees & Payments',
     description: 'Assign programme fees with due dates, record payments, and flag overdue balances.',
     roles: 'ADMIN',
+    active: false,
   },
   {
     phase: 'Phase 3',
     title: 'Assessment Submission',
     description: 'Create assessments and collect PDF/DOCX submissions with late flagging.',
     roles: 'STAFF / STUDENT',
+    active: false,
   },
   {
     phase: 'Phase 4',
     title: 'Marksheet & Results',
     description: 'Enter numeric grades, classify outcomes, and publish marksheets per student.',
     roles: 'STAFF / STUDENT',
+    active: false,
   },
 ];
 
@@ -51,16 +56,25 @@ async function HomeContent() {
             Active session for <span className="font-medium text-slate-900">{user.email}</span>
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant="default">Role: {user.role}</Badge>
           {user.role === 'ADMIN' ? (
-            <Link
-              href="/admin/users"
-              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800"
-            >
-              <span>Users &amp; Onboarding</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <>
+              <Link
+                href="/enrolment"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800"
+              >
+                <span>Student Enrolment</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="/admin/users"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 hover:bg-slate-50"
+              >
+                <span>Users &amp; Onboarding</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </>
           ) : null}
         </div>
       </div>
@@ -115,19 +129,33 @@ async function HomeContent() {
           <h2 id="modules-heading" className="text-base font-semibold text-slate-900">
             Registry Workflow Roadmap
           </h2>
-          <span className="text-xs text-slate-500">Core Foundation (Phase 0) Active</span>
+          <span className="text-xs text-slate-500">Phase 1 (Student Enrolment) Active</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {REGISTRY_MODULES.map((mod) => (
             <Card key={mod.phase}>
               <CardHeader className="pb-4">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant="secondary">{mod.phase}</Badge>
+                  <Badge variant={mod.active ? 'success' : 'secondary'}>
+                    {mod.phase}
+                    {mod.active ? ' · Active' : ''}
+                  </Badge>
                   <span className="text-xs font-medium text-slate-500">{mod.roles}</span>
                 </div>
                 <CardTitle className="pt-1.5 text-base">{mod.title}</CardTitle>
                 <CardDescription>{mod.description}</CardDescription>
               </CardHeader>
+              {mod.active && mod.href && user.role === 'ADMIN' ? (
+                <CardContent className="pt-0">
+                  <Link
+                    href={mod.href}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-900 hover:underline"
+                  >
+                    <span>Open {mod.title}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </CardContent>
+              ) : null}
             </Card>
           ))}
         </div>

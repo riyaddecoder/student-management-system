@@ -92,7 +92,7 @@
 
 **Verification:**
 - [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [ ] Manual check: Create a student, filter by generated `SMS-YYYY-NNNN` ID and status, then reload to confirm DB persistence.
+- [x] Manual check: Create a student, filter by generated `SMS-YYYY-NNNN` ID and status, then reload to confirm DB persistence.
 
 **Dependencies:** Task 3
 
@@ -112,11 +112,11 @@
 **Description:** Mark Phase 1 active on `/` (`src/app/(app)/page.tsx`) with a quick link for Admins, and add `e2e/student-enrolment.spec.ts` verifying student creation with auto-generated `SMS-YYYY-NNNN`, search/filtering, status updates, and role restriction.
 
 **Acceptance criteria:**
-- [ ] `e2e/student-enrolment.spec.ts` passes end-to-end against PostgreSQL.
-- [ ] Full Phase 1 check suite passes with zero regressions in Phase 0.
+- [x] `e2e/student-enrolment.spec.ts` passes end-to-end against PostgreSQL.
+- [x] Full Phase 1 check suite passes with zero regressions in Phase 0.
 
 **Verification:**
-- [ ] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [x] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
 **Dependencies:** Task 4
 
@@ -129,9 +129,9 @@
 ---
 
 ## Checkpoint: Phase 1 Complete (After Tasks 1–5)
-- [ ] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
-- [ ] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
-- [ ] Ready for review before starting Phase 2
+- [x] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
+- [x] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
+- [x] Ready for review before starting Phase 2
 
 ---
 
