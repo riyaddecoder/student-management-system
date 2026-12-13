@@ -49,11 +49,11 @@ Task 3: Assessment service, Staff actions, upload Route Handler, /api/files poli
 ### Slice A: Schema, Deadline Rules & File Upload Pipeline
 - [x] Task 1: Add Phase 3 Prisma models (`Assessment`, `AssessmentSubmission`), migration, `contracts.ts`, and idempotent starter assessments seed
 - [x] Task 2: Implement deadline/resubmission/late eligibility domain helpers, Zod schemas, `authorizeSubmissionFileAccess` policy, and unit tests
-- [ ] Task 3: Implement assessment/submission service, Staff actions, `POST /api/assessments/[id]/submit` upload handler, `/api/files` policy hook, and PostgreSQL/storage integration tests
+- [x] Task 3: Implement assessment/submission service, Staff actions, `POST /api/assessments/[id]/submit` upload handler, `/api/files` policy hook, and PostgreSQL/storage integration tests
 
 ### Checkpoint 1: Backend & Storage Pipeline Verified (After Tasks 1–3)
-- [ ] Prisma migration and idempotent seed apply cleanly (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
-- [ ] Phase 3 unit + PostgreSQL/storage integration tests, `pnpm typecheck`, and `pnpm lint` pass cleanly
+- [x] Prisma migration and idempotent seed apply cleanly (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
+- [x] Phase 3 unit + PostgreSQL/storage integration tests, `pnpm typecheck`, and `pnpm lint` pass cleanly
 
 ### Slice B: Staff/Student UI, Navigation & End-to-End Verification
 - [ ] Task 4: Build `/assessments` UI components (Staff Create Assessment + submissions table with `Late` badges and download links; Student upload/resubmit modal and deadline status badges)

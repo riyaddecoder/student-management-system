@@ -62,13 +62,13 @@
 **Description:** Implement `src/features/assessment-submission/service.ts` and `actions.ts` (`STAFF`-only creation, open/close toggle, Staff/Student views, and atomic `submitAssessmentFile` using Phase 0 `StorageProvider` with superseded/error file cleanup and `AuditLog`), build `POST /api/assessments/[id]/submit` (`requireRole(['STUDENT'])`), compose `@/features/assessment-submission/file-policy` in `src/app/api/files/[...key]/route.ts`, and verify against PostgreSQL + local storage in integration tests.
 
 **Acceptance criteria:**
-- [ ] `POST /api/assessments/[id]/submit` enforces `STUDENT` role, validates PDF/DOCX size & magic bytes via `StorageProvider`, persists a single row per `(assessmentId, studentId)`, deletes the superseded file on pre-deadline resubmission, and flags late first-time uploads (`isLate: true`).
-- [ ] Unauthenticated uploads return `401`, non-`STUDENT` uploads return `403`, invalid MIME returns `415`, oversized uploads return `413`, and post-deadline resubmissions return `409`.
-- [ ] PostgreSQL integration tests prove assessment creation, upload, pre-deadline resubmission cleanup, post-deadline lock, and late flagging.
+- [x] `POST /api/assessments/[id]/submit` enforces `STUDENT` role, validates PDF/DOCX size & magic bytes via `StorageProvider`, persists a single row per `(assessmentId, studentId)`, deletes the superseded file on pre-deadline resubmission, and flags late first-time uploads (`isLate: true`).
+- [x] Unauthenticated uploads return `401`, non-`STUDENT` uploads return `403`, invalid MIME returns `415`, oversized uploads return `413`, and post-deadline resubmissions return `409`.
+- [x] PostgreSQL integration tests prove assessment creation, upload, pre-deadline resubmission cleanup, post-deadline lock, and late flagging.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test tests/integration/assessment-submission/assessments.test.ts`
-- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+- [x] Tests pass: `pnpm test tests/integration/assessment-submission/assessments.test.ts`
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** Task 2
 
@@ -84,9 +84,9 @@
 ---
 
 ## Checkpoint 1: Backend & Storage Pipeline Verified (After Tasks 1–3)
-- [ ] Prisma migration and idempotent seed pass (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
-- [ ] All unit and PostgreSQL/storage integration tests pass (`pnpm test`)
-- [ ] `pnpm typecheck && pnpm lint` pass with zero errors
+- [x] Prisma migration and idempotent seed pass (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
+- [x] All unit and PostgreSQL/storage integration tests pass (`pnpm test`)
+- [x] `pnpm typecheck && pnpm lint` pass with zero errors
 
 ---
 
