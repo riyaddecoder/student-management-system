@@ -53,11 +53,11 @@ Task 3: Transactional fee/payment service, Admin actions & PostgreSQL integratio
 ### Slice B: UI, Dashboard Alert & End-to-End Verification
 - [x] Task 4: Build `/fees` Workspace UI (`ADMIN` fee schedule editor, missing-fee sync, searchable ledger, payment recording & history modal)
 - [x] Task 5: Add `/` **Overdue Balances** alert panel for `ADMIN` and wire `/fees` into `AppShell` left sidebar + `src/proxy.ts`
-- [ ] Task 6: Add `e2e/fees-payments.spec.ts` covering role isolation, programme fee + due date assignment, `/` overdue flag, partial/full payments clearing overdue status, and reload persistence
+- [x] Task 6: Add `e2e/fees-payments.spec.ts` covering role isolation, programme fee + due date assignment, `/` overdue flag, partial/full payments clearing overdue status, and reload persistence
 
 ### Checkpoint 2: Phase 2 Complete (After Tasks 4–6)
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass cleanly with zero Phase 0/1 regressions
-- [ ] Ready for PR review and archiving before starting Phase 3 (`assessment-submission`) and Phase 4 (`marksheet-results`) per [capability-map.md](../spec/capability-map.md)
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass cleanly with zero Phase 0/1 regressions
+- [x] Ready for PR review and archiving before starting Phase 3 (`assessment-submission`) and Phase 4 (`marksheet-results`) per [capability-map.md](../spec/capability-map.md)
 
 ## Risks and Mitigations
 

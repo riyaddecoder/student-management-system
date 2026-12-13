@@ -98,7 +98,7 @@
 
 **Verification:**
 - [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [ ] Manual check: Configure a programme fee, assign to a student, record partial + full payments, and verify real-time balance transitions across page reloads.
+- [x] Manual check: Configure a programme fee, assign to a student, record partial + full payments, and verify real-time balance transitions across page reloads.
 
 **Dependencies:** Task 3
 
@@ -124,7 +124,7 @@
 
 **Verification:**
 - [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
-- [ ] Manual check: Verify overdue student appears on `/` when logged in as `ADMIN` and is absent for `STAFF`/`STUDENT`.
+- [x] Manual check: Verify overdue student appears on `/` when logged in as `ADMIN` and is absent for `STAFF`/`STUDENT`.
 
 **Dependencies:** Task 4
 
@@ -142,11 +142,11 @@
 **Description:** Create `e2e/fees-payments.spec.ts` verifying role access control (`STAFF` and `STUDENT` denied on `/fees` and shielded from overdue flags on `/`), `ADMIN` configuring a past-due programme fee schedule, assigning fees to a student, verifying the overdue flag on `/`, recording partial then full payment transactions (`PAID`), and confirming real-time balances and overdue clearance persist across page reloads.
 
 **Acceptance criteria:**
-- [ ] `e2e/fees-payments.spec.ts` passes cleanly end-to-end against PostgreSQL.
-- [ ] Full test, typecheck, lint, and production build suite pass with zero regressions in Phase 0 or Phase 1.
+- [x] `e2e/fees-payments.spec.ts` passes cleanly end-to-end against PostgreSQL.
+- [x] Full test, typecheck, lint, and production build suite pass with zero regressions in Phase 0 or Phase 1.
 
 **Verification:**
-- [ ] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [x] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
 **Dependencies:** Task 5
 
@@ -158,7 +158,7 @@
 ---
 
 ## Checkpoint 2: Phase 2 Complete (After Tasks 4–6)
-- [ ] Programme fees & due dates assign cleanly per programme, payments update outstanding balance in real time, and overdue balances flag accurately on `/`
-- [ ] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
-- [ ] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
-- [ ] Ready for PR review and archiving before Phase 3 (`assessment-submission`)
+- [x] Programme fees & due dates assign cleanly per programme, payments update outstanding balance in real time, and overdue balances flag accurately on `/`
+- [x] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
+- [x] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
+- [x] Ready for PR review and archiving before Phase 3 (`assessment-submission`)
