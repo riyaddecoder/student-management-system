@@ -118,12 +118,12 @@
 **Description:** Register `/fees` (`Fees & Payments`) in `src/components/layout/app-shell.tsx` (`ADMIN`-only primary nav link, header breadcrumb label, remove from `UPCOMING_MODULES`) and `src/proxy.ts` (`PROTECTED_PREFIXES`), and update `src/app/(app)/page.tsx` to mark Phase 2 active and render an **Overdue Balances** alert card/table exclusively for `ADMIN` users using live `listOverdueStudents()` data from PostgreSQL.
 
 **Acceptance criteria:**
-- [ ] `ADMIN` sees `Fees & Payments` in the left sidebar and sees live overdue student flags (Student ID, name, programme, due date, days overdue, outstanding balance) on `/`.
-- [ ] `STAFF` and `STUDENT` do not see the `/fees` sidebar link and never receive student overdue balance records on `/`.
-- [ ] When an overdue student pays their remaining balance in full on `/fees`, their overdue flag disappears automatically on `/`.
+- [x] `ADMIN` sees `Fees & Payments` in the left sidebar and sees live overdue student flags (Student ID, name, programme, due date, days overdue, outstanding balance) on `/`.
+- [x] `STAFF` and `STUDENT` do not see the `/fees` sidebar link and never receive student overdue balance records on `/`.
+- [x] When an overdue student pays their remaining balance in full on `/fees`, their overdue flag disappears automatically on `/`.
 
 **Verification:**
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
 - [ ] Manual check: Verify overdue student appears on `/` when logged in as `ADMIN` and is absent for `STAFF`/`STUDENT`.
 
 **Dependencies:** Task 4
