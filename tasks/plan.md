@@ -44,12 +44,12 @@ Task 3: Grading, publish-all, per-student withhold & gated student query service
 ### Slice A: Schema, Classification & Marksheet Service
 - [x] Task 1: Add Phase 4 Prisma models (`ResultClassification`, `AssessmentGrade`, `StudentResultRelease`), migration, and `src/features/marksheet-results/contracts.ts`
 - [x] Task 2: Implement classification threshold logic (`FAIL`, `PASS`, `MERIT`, `DISTINCTION`), overall average helpers, Zod schemas, and unit tests
-- [ ] Task 3: Implement marksheet grading/publishing/withholding service, `STAFF`-only actions, audit logs, RBAC tests, and PostgreSQL integration tests
+- [x] Task 3: Implement marksheet grading/publishing/withholding service, `STAFF`-only actions, audit logs, RBAC tests, and PostgreSQL integration tests
 
 ### Checkpoint 1: Backend Grading & Withholding Verified (After Tasks 1–3)
-- [ ] Prisma migration applies cleanly (`pnpm db:migrate`)
-- [ ] Phase 4 unit, RBAC, and PostgreSQL integration tests pass (`pnpm test`)
-- [ ] `pnpm typecheck && pnpm lint` pass cleanly
+- [x] Prisma migration applies cleanly (`pnpm db:migrate`)
+- [x] Phase 4 unit, RBAC, and PostgreSQL integration tests pass (`pnpm test`)
+- [x] `pnpm typecheck && pnpm lint` pass cleanly
 
 ### Slice B: Marksheet UI, Navigation & Complete System Verification
 - [ ] Task 4: Build `/marksheets` UI components (`types.ts`, `staff-marksheet-view.tsx`, `student-marksheet-view.tsx`) with grade matrix, classification badges, `Publish All Results`, and per-student `Publish`/`Withhold` controls

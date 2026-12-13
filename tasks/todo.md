@@ -59,13 +59,13 @@
 **Description:** Build `src/features/marksheet-results/service.ts` and `actions.ts` (`STAFF` enters/updates numeric `0–100` grades per student per assessment, toggles `Publish` / `Withhold` per student via `setStudentPublishStatus`, and triggers bulk `publishAllStudentResults`; `STUDENT` calls `getStudentMarksheet`, returning empty withheld entries when `isPublished === false`), write audit logs for all mutations, and verify RBAC + PostgreSQL persistence in unit & integration tests.
 
 **Acceptance criteria:**
-- [ ] `getStudentMarksheet` returns `{ published: false, entries: [], averageScore: null }` with zero grade leakage when results are unpublished or withheld.
-- [ ] `publishAllStudentResults` sets `isPublished: true` across all students transactionally while `setStudentPublishStatus` withholds/re-publishes any individual student.
-- [ ] Integration and RBAC tests verify grade upsert + auto-classification, bulk publish-all, per-student withhold hiding marksheets, and `FORBIDDEN` for non-Staff callers.
+- [x] `getStudentMarksheet` returns `{ published: false, entries: [], averageScore: null }` with zero grade leakage when results are unpublished or withheld.
+- [x] `publishAllStudentResults` sets `isPublished: true` across all students transactionally while `setStudentPublishStatus` withholds/re-publishes any individual student.
+- [x] Integration and RBAC tests verify grade upsert + auto-classification, bulk publish-all, per-student withhold hiding marksheets, and `FORBIDDEN` for non-Staff callers.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test tests/integration/marksheet-results/marksheet.test.ts tests/unit/marksheet-results/`
-- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+- [x] Tests pass: `pnpm test tests/integration/marksheet-results/marksheet.test.ts tests/unit/marksheet-results/`
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** Task 2
 
@@ -80,9 +80,9 @@
 ---
 
 ## Checkpoint 1: Backend Grading & Withholding Verified (After Tasks 1–3)
-- [ ] Prisma migration applies cleanly (`pnpm db:migrate`)
-- [ ] Phase 4 unit, RBAC, and PostgreSQL integration tests pass (`pnpm test`)
-- [ ] `pnpm typecheck && pnpm lint` pass with zero errors
+- [x] Prisma migration applies cleanly (`pnpm db:migrate`)
+- [x] Phase 4 unit, RBAC, and PostgreSQL integration tests pass (`pnpm test`)
+- [x] `pnpm typecheck && pnpm lint` pass with zero errors
 
 ---
 
