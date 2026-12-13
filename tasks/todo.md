@@ -62,13 +62,13 @@
 **Description:** Build `service.ts` and `actions.ts` enforcing `requireRole(['ADMIN'])` for creating students (auto-generating `SMS-YYYY-NNNN` transactionally, provisioning a linked `STUDENT` user via `UserProvisioningContract`, and writing `AuditLog`), updating student details/status, and paginated search/filtering by name, student ID, programme, or status.
 
 **Acceptance criteria:**
-- [ ] Creating a student generates a collision-safe `SMS-YYYY-NNNN` ID, links a `STUDENT` account (returning invite URL or temp password), and rejects duplicate email with `CONFLICT`.
-- [ ] `searchStudents` filters accurately by partial `fullName` / `studentId` / `email`, `programmeId`, and `status` against PostgreSQL.
-- [ ] Integration tests verify transactional ID increments across academic years, status transitions, duplicate conflict, and `FORBIDDEN` for non-Admins.
+- [x] Creating a student generates a collision-safe `SMS-YYYY-NNNN` ID, links a `STUDENT` account (returning invite URL or temp password), and rejects duplicate email with `CONFLICT`.
+- [x] `searchStudents` filters accurately by partial `fullName` / `studentId` / `email`, `programmeId`, and `status` against PostgreSQL.
+- [x] Integration tests verify transactional ID increments across academic years, status transitions, duplicate conflict, and `FORBIDDEN` for non-Admins.
 
 **Verification:**
-- [ ] Tests pass: `pnpm test tests/integration/student-enrolment/enrolment.test.ts`
-- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+- [x] Tests pass: `pnpm test tests/integration/student-enrolment/enrolment.test.ts`
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** Task 2
 
