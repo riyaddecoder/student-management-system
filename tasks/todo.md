@@ -63,14 +63,14 @@
 **Description:** Add `docker-compose.yml` running PostgreSQL 16, initialize `prisma/schema.prisma` with the `// === Phase 0: Core Foundation ===` models (`Role`, `AuthTokenPurpose`, `User`, `Session`, `AuthToken`, `AuditLog`), create the initial migration, add the singleton Prisma client (`src/lib/db.ts`), and implement an idempotent `prisma/seed.ts` creating one `ADMIN`, one `STAFF`, and one `STUDENT` development user.
 
 **Acceptance criteria:**
-- [ ] `docker compose up -d postgres` starts a healthy PostgreSQL 16 container matching `.env.example`.
-- [ ] `prisma/schema.prisma` defines `User`, `Session`, `AuthToken`, and `AuditLog` with appropriate indexes and cascade deletes, and initial migration is committed.
-- [ ] `pnpm db:seed` runs idempotently multiple times without duplicating seeded users.
+- [x] `docker compose up -d postgres` starts a healthy PostgreSQL 16 container matching `.env.example`.
+- [x] `prisma/schema.prisma` defines `User`, `Session`, `AuthToken`, and `AuditLog` with appropriate indexes and cascade deletes, and initial migration is committed.
+- [x] `pnpm db:seed` runs idempotently multiple times without duplicating seeded users.
 
 **Verification:**
-- [ ] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
-- [ ] Typecheck passes: `pnpm typecheck`
-- [ ] Manual check: Inspect seeded users in Postgres (`ADMIN`, `STAFF`, `STUDENT` present with hashed passwords).
+- [x] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
+- [x] Typecheck passes: `pnpm typecheck`
+- [x] Manual check: Inspect seeded users in Postgres (`ADMIN`, `STAFF`, `STUDENT` present with hashed passwords).
 
 **Dependencies:** Task 2
 
@@ -86,9 +86,9 @@
 ---
 
 ## Checkpoint: Baseline & Database (After Tasks 1–3)
-- [ ] `docker compose up -d postgres && pnpm db:migrate && pnpm db:seed` passes
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass cleanly
-- [ ] `.env.example` contains no real secrets and `git status` ignores `.env`
+- [x] `docker compose up -d postgres && pnpm db:migrate && pnpm db:seed` passes
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass cleanly
+- [x] `.env.example` contains no real secrets and `git status` ignores `.env`
 
 ---
 
