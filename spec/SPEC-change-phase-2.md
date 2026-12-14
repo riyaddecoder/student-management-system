@@ -32,15 +32,14 @@
 - **So that** programme tuition configuration/assignment and payment transaction collection live in focused screens without clutter.
 - **Acceptance Criteria:**
   - Admin left sidebar displays distinct links: `Fees` (`/fees`) and `Payments` (`/payments`). Non-Admin roles see neither and receive `403 — Access Denied` on direct navigation to `/fees` or `/payments`.
-  - `/fees` renders:
+  - `/fees` renders ONLY programme fee configuration & summary information:
     - KPI summary (`Configured Schedules`, `Assigned Fees`, `Awaiting Fee Assignment`)
-    - **Programme Fee Schedules** section (`Configure Programme Fee`, `Edit`, `Assign Missing Programme Fees`)
-    - **Student Fee Assignment** table (searchable by student/programme/assignment status with per-student `Assign Fee`)
+    - **Programme Fee Schedules** section (`Configure Programme Fee`, `Edit`, `Assign Missing Programme Fees`) — without any student payment/ledger table at the bottom.
   - `/payments` renders:
-    - KPI summary (`Total Outstanding`, `Total Collected`, `Overdue Accounts`, `Paid Accounts`)
-    - **Student Fee Ledgers** table (searchable & filterable by programme and status `OVERDUE`/`UNPAID`/`PARTIAL`/`PAID`, opening `RecordPaymentDialog` for assigned accounts)
+    - KPI summary (`Total Outstanding`, `Total Collected`, `Overdue Accounts`, `Assigned Ledgers`)
+    - **Student Fee Ledgers** table (searchable & filterable by programme and status `OVERDUE`/`UNPAID`/`PARTIAL`/`PAID`/`UNASSIGNED`, assigning missing fees inline or opening `RecordPaymentDialog`)
     - **Recent Payment Transactions** ledger (`Reference`, `Payment Date`, `Student`, `Programme`, `Amount`, `Notes`, `Recorded By`) backed by PostgreSQL query `listPaymentTransactions()`
-  - Admin `/` dashboard links route overdue/payment actions (`Overdue Balance`, `Fees Remaining`, `Pay`, `Open Ledger`) to `/payments?...` and fee setup actions (`Awaiting Fees`, `Assign`, `Set Fee`) to `/fees?...`.
+  - Admin `/` dashboard links route overdue/payment/assignment actions to `/payments?...` and fee-schedule configuration (`Set Fee`) to `/fees`.
 
 ### US-CP2.2: Cohort-Scoped & Student-Targeted Assessments (`/assessments`)
 - **As an** Academic Staff member,

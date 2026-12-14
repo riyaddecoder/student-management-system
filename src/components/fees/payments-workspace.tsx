@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, CreditCard, RotateCcw, Search } from 'lucide-react';
+import { assignStudentFeeAction } from '@/features/fees-payments/actions';
 import type { FeeFilterStatus } from '@/features/fees-payments/schemas';
 import type { FeeLedgerStats } from '@/features/fees-payments/service';
 import { Badge } from '@/components/ui/badge';
@@ -65,6 +66,21 @@ export function PaymentsWorkspace({
   const status = initialFilters.status;
 
   const [activeLedger, setActiveLedger] = React.useState<SerializedLedgerRow | null>(null);
+  const [assigningId, setAssigningId] = React.useState<string | null>(null);
+  const [feedback, setFeedback] = React.useState<{ ok: boolean; text: string } | null>(null);
+
+  async function handleAssignFee(studentRecordId: string) {
+    setAssigningId(studentRecordId);
+    setFeedback(null);
+    const res = await assignStudentFeeAction({ studentRecordId });
+    setAssigningId(null);
+    if (!res.ok) {
+      setFeedback({ ok: false, text: res.error.message });
+      return;
+    }
+    setFeedback({ ok: true, text: 'Programme fee assigned to student.' });
+    router.refresh();
+  }
 
   function navigateWithFilters(next: {
     query: string;
@@ -159,9 +175,9 @@ export function PaymentsWorkspace({
               {stats.assignedCount} / {stats.totalStudents}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-slate-500">
+            <CardContent className="text-xs text-slate-500">
             {stats.unassignedCount > 0 ? (
-              <Link href="/fees?status=UNASSIGNED" className="font-medium text-slate-900 hover:underline">
+              <Link href="/payments?status=UNASSIGNED" className="font-medium text-slate-900 hover:underline">
                 {stats.unassignedCount} awaiting fee assignment
               </Link>
             ) : (
@@ -170,6 +186,19 @@ export function PaymentsWorkspace({
           </CardContent>
         </Card>
       </div>
+
+      {feedback ? (
+        <div
+          role={feedback.ok ? 'status' : 'alert'}
+          className={`rounded-lg border px-3.5 py-2.5 text-sm ${
+            feedback.ok
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              : 'border-red-200 bg-red-50 text-red-700'
+          }`}
+        >
+          {feedback.text}
+        </div>
+      ) : null}
 
       {/* Filter Toolbar */}
       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
@@ -345,12 +374,26 @@ export function PaymentsWorkspace({
                               : `Payments (${sf.payments.length})`}
                           </span>
                         </Button>
+                      ) : row.configuredProgrammeFee ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={assigningId === row.studentRecordId}
+                          onClick={() => handleAssignFee(row.studentRecordId)}
+                        >
+                          <span>
+                            {assigningId === row.studentRecordId
+                              ? 'Assigning…'
+                              : `Assign Fee (${formatCentsUsd(row.configuredProgrammeFee.amountCents)})`}
+                          </span>
+                        </Button>
                       ) : (
                         <Link
-                          href={`/fees?query=${encodeURIComponent(row.studentId)}`}
+                          href="/fees"
                           className="inline-flex h-8 items-center rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 hover:bg-slate-50"
                         >
-                          Assign Fee
+                          Set Programme Fee
                         </Link>
                       )}
                     </TableCell>

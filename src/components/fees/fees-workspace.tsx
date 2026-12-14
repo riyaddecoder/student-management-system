@@ -1,127 +1,39 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowRight,
-  CalendarClock,
-  Plus,
-  RefreshCw,
-  RotateCcw,
-  Search,
-} from 'lucide-react';
-import {
-  assignStudentFeeAction,
-  syncMissingProgrammeFeesAction,
-} from '@/features/fees-payments/actions';
-import type { FeeFilterStatus } from '@/features/fees-payments/schemas';
+import { CalendarClock, Plus, RefreshCw } from 'lucide-react';
+import { syncMissingProgrammeFeesAction } from '@/features/fees-payments/actions';
 import type { FeeLedgerStats } from '@/features/fees-payments/service';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input, Select } from '@/components/ui/input';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { ProgrammeFeeDialog, type ProgrammeFeePrefill } from './programme-fee-dialog';
 import {
   formatCentsUsd,
   type ProgrammeOption,
-  type SerializedLedgerRow,
   type SerializedProgrammeFee,
 } from './types';
 
 interface FeesWorkspaceProps {
-  ledgers: SerializedLedgerRow[];
-  pagination: {
-    page: number;
-    pageSize: number;
-    totalItems: number;
-    totalPages: number;
-  };
   stats: FeeLedgerStats;
   programmeFees: SerializedProgrammeFee[];
   programmes: ProgrammeOption[];
-  initialFilters: {
-    query: string;
-    programmeId: string;
-    status: '' | FeeFilterStatus;
-  };
 }
 
-export function FeesWorkspace({
-  ledgers,
-  pagination,
-  stats,
-  programmeFees,
-  programmes,
-  initialFilters,
-}: FeesWorkspaceProps) {
+export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspaceProps) {
   const router = useRouter();
-  const [isPending, startTransition] = React.useTransition();
-
-  const [query, setQuery] = React.useState(initialFilters.query);
-  const programmeId = initialFilters.programmeId;
-  const status = initialFilters.status;
 
   const [feeDialogOpen, setFeeDialogOpen] = React.useState(false);
   const [feePrefill, setFeePrefill] = React.useState<ProgrammeFeePrefill | null>(null);
-  const [busyKey, setBusyKey] = React.useState<string | null>(null);
+  const [syncing, setSyncing] = React.useState(false);
   const [feedback, setFeedback] = React.useState<{ ok: boolean; text: string } | null>(null);
 
-  function navigateWithFilters(next: {
-    query: string;
-    programmeId: string;
-    status: '' | FeeFilterStatus;
-    page?: number;
-  }) {
-    const params = new URLSearchParams();
-    if (next.query.trim()) params.set('query', next.query.trim());
-    if (next.programmeId) params.set('programmeId', next.programmeId);
-    if (next.status) params.set('status', next.status);
-    if (next.page && next.page > 1) params.set('page', String(next.page));
-
-    const qs = params.toString();
-    startTransition(() => {
-      router.replace(qs ? `/fees?${qs}` : '/fees');
-    });
-  }
-
-  function handleSearchSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    navigateWithFilters({ query, programmeId, status, page: 1 });
-  }
-
-  function handleClearFilters() {
-    setQuery('');
-    navigateWithFilters({ query: '', programmeId: '', status: '', page: 1 });
-  }
-
-  async function handleAssignStudentFee(studentRecordId: string) {
-    setBusyKey(studentRecordId);
-    setFeedback(null);
-    const res = await assignStudentFeeAction({ studentRecordId });
-    setBusyKey(null);
-    if (!res.ok) {
-      setFeedback({ ok: false, text: res.error.message });
-      return;
-    }
-    setFeedback({ ok: true, text: 'Programme fee assigned to student.' });
-    router.refresh();
-  }
-
   async function handleSyncMissing() {
-    setBusyKey('sync-all');
+    setSyncing(true);
     setFeedback(null);
     const res = await syncMissingProgrammeFeesAction();
-    setBusyKey(null);
+    setSyncing(false);
     if (!res.ok) {
       setFeedback({ ok: false, text: res.error.message });
       return;
@@ -137,8 +49,6 @@ export function FeesWorkspace({
     setFeePrefill(prefill);
     setFeeDialogOpen(true);
   }
-
-  const hasFilters = Boolean(query.trim() || programmeId || status);
 
   return (
     <div className="space-y-6">
@@ -183,6 +93,19 @@ export function FeesWorkspace({
         </Card>
       </div>
 
+      {feedback ? (
+        <div
+          role={feedback.ok ? 'status' : 'alert'}
+          className={`rounded-lg border px-3.5 py-2.5 text-sm ${
+            feedback.ok
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              : 'border-red-200 bg-red-50 text-red-700'
+          }`}
+        >
+          {feedback.text}
+        </div>
+      ) : null}
+
       {/* Programme Fee Schedules */}
       <section aria-labelledby="programme-fees-heading" className="space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -200,13 +123,11 @@ export function FeesWorkspace({
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={busyKey === 'sync-all'}
+                disabled={syncing}
                 onClick={handleSyncMissing}
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                <span>
-                  {busyKey === 'sync-all' ? 'Assigning…' : 'Assign Missing Programme Fees'}
-                </span>
+                <span>{syncing ? 'Assigning…' : 'Assign Missing Programme Fees'}</span>
               </Button>
             ) : null}
             <Button type="button" size="sm" onClick={() => openProgrammeFeeDialog(null)}>
@@ -265,255 +186,6 @@ export function FeesWorkspace({
           </div>
         )}
       </section>
-
-      {feedback ? (
-        <div
-          role={feedback.ok ? 'status' : 'alert'}
-          className={`rounded-lg border px-3.5 py-2.5 text-sm ${
-            feedback.ok
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-              : 'border-red-200 bg-red-50 text-red-700'
-          }`}
-        >
-          {feedback.text}
-        </div>
-      ) : null}
-
-      {/* Student Fee Assignment Filter Toolbar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
-        <form
-          onSubmit={handleSearchSubmit}
-          className="flex flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center"
-        >
-          <div className="relative flex-1 sm:min-w-60 sm:max-w-xs">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              aria-label="Search students for fee assignment"
-              placeholder="Search student name, SMS-ID…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="pl-9"
-            />
-          </div>
-
-          <Select
-            aria-label="Filter fee assignment by programme"
-            value={programmeId}
-            onChange={(e) => {
-              navigateWithFilters({ query, programmeId: e.target.value, status, page: 1 });
-            }}
-            className="sm:w-52"
-          >
-            <option value="">All programmes</option>
-            {programmes.map((prog) => (
-              <option key={prog.id} value={prog.id}>
-                {prog.code} — {prog.name}
-              </option>
-            ))}
-          </Select>
-
-          <Select
-            aria-label="Filter by fee assignment status"
-            value={status}
-            onChange={(e) => {
-              navigateWithFilters({
-                query,
-                programmeId,
-                status: e.target.value as '' | FeeFilterStatus,
-                page: 1,
-              });
-            }}
-            className="sm:w-44"
-          >
-            <option value="">All students</option>
-            <option value="UNASSIGNED">Awaiting Fee Assignment</option>
-            <option value="UNPAID">Assigned (Unpaid)</option>
-            <option value="PARTIAL">Assigned (Partial)</option>
-            <option value="OVERDUE">Assigned (Overdue)</option>
-            <option value="PAID">Assigned (Paid)</option>
-          </Select>
-
-          <div className="flex items-center gap-2">
-            <Button type="submit" variant="outline" size="sm">
-              Search
-            </Button>
-            {hasFilters ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleClearFilters}
-                aria-label="Clear filters"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset</span>
-              </Button>
-            ) : null}
-          </div>
-        </form>
-
-        <span id="fees-assignment-caption" className="text-xs text-slate-500">
-          Showing {ledgers.length} of {pagination.totalItems} students
-        </span>
-      </div>
-
-      {/* Student Fee Assignment Table */}
-      <TableContainer
-        labelledBy="fees-assignment-caption"
-        className={isPending ? 'opacity-70 transition-opacity' : undefined}
-      >
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Student</TableHead>
-              <TableHead>Programme</TableHead>
-              <TableHead className="text-right">Programme Fee</TableHead>
-              <TableHead className="text-right">Assigned Fee</TableHead>
-              <TableHead>Due Date</TableHead>
-              <TableHead>Assignment</TableHead>
-              <TableHead className="text-right">Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {ledgers.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="py-10 text-center text-sm text-slate-500">
-                  No student records match the selected filters.
-                </TableCell>
-              </TableRow>
-            ) : (
-              ledgers.map((row) => {
-                const sf = row.studentFee;
-                return (
-                  <TableRow key={row.studentRecordId}>
-                    <TableCell>
-                      <div className="font-mono text-xs font-semibold text-slate-900">
-                        {row.studentId}
-                      </div>
-                      <div className="font-medium text-slate-900">{row.fullName}</div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="font-medium text-slate-800">{row.programmeCode}</div>
-                      <div className="text-xs text-slate-500">Cohort {row.academicYear}</div>
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-xs tabular-nums text-slate-700">
-                      {row.configuredProgrammeFee
-                        ? formatCentsUsd(row.configuredProgrammeFee.amountCents)
-                        : '—'}
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-semibold tabular-nums text-slate-900">
-                      {sf ? formatCentsUsd(sf.assignedAmountCents) : '—'}
-                    </TableCell>
-                    <TableCell>
-                      {sf ? (
-                        <span className="text-xs text-slate-800">{sf.dueDate}</span>
-                      ) : row.configuredProgrammeFee ? (
-                        <span className="text-xs text-slate-500">
-                          {row.configuredProgrammeFee.dueDate}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-slate-400">Not configured</span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {sf ? (
-                        <Badge variant="success">Assigned</Badge>
-                      ) : (
-                        <Badge variant="outline">Awaiting Assignment</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {sf ? (
-                        <Link
-                          href={`/payments?query=${encodeURIComponent(row.studentId)}`}
-                          className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 hover:bg-slate-50"
-                        >
-                          <span>Payments</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                      ) : row.configuredProgrammeFee ? (
-                        <Button
-                          type="button"
-                          variant="default"
-                          size="sm"
-                          disabled={busyKey === row.studentRecordId}
-                          onClick={() => handleAssignStudentFee(row.studentRecordId)}
-                        >
-                          <span>
-                            {busyKey === row.studentRecordId
-                              ? 'Assigning…'
-                              : `Assign Fee (${formatCentsUsd(row.configuredProgrammeFee.amountCents)})`}
-                          </span>
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            openProgrammeFeeDialog({
-                              programmeId: row.programmeId,
-                              academicYear: row.academicYear,
-                            })
-                          }
-                        >
-                          Set Programme Fee
-                        </Button>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
-
-      {pagination.totalPages > 1 ? (
-        <div className="flex items-center justify-between text-xs text-slate-600">
-          <span>
-            Page {pagination.page} of {pagination.totalPages}
-          </span>
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={pagination.page <= 1}
-              onClick={() =>
-                navigateWithFilters({
-                  query,
-                  programmeId,
-                  status,
-                  page: pagination.page - 1,
-                })
-              }
-            >
-              Previous
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={pagination.page >= pagination.totalPages}
-              onClick={() =>
-                navigateWithFilters({
-                  query,
-                  programmeId,
-                  status,
-                  page: pagination.page + 1,
-                })
-              }
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      ) : null}
 
       <ProgrammeFeeDialog
         open={feeDialogOpen}

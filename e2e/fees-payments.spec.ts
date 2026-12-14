@@ -119,8 +119,9 @@ test.describe('Phase 2 & Change Phase 2: Separate Fees & Payments E2E', () => {
       .click();
     await expect(page).toHaveURL(/\/fees/);
 
-    // 1. Configure BUS-BBA fee + past due date on /fees (no payment modal here)
+    // 1. Configure BUS-BBA fee + past due date on /fees (only programme fee setup, no bottom student/payment portion)
     await expect(page.getByRole('button', { name: /Record Payment/ })).toHaveCount(0);
+    await expect(page.getByRole('table')).toHaveCount(0);
     await page.getByRole('button', { name: 'Configure Programme Fee' }).click();
     const feeDialog = page.getByRole('dialog');
     const progSelect = feeDialog.getByLabel('Programme');
@@ -131,17 +132,27 @@ test.describe('Phase 2 & Change Phase 2: Separate Fees & Payments E2E', () => {
     await feeDialog.getByRole('button', { name: 'Save Programme Fee' }).click();
     await expect(feeDialog).toBeHidden();
 
-    // 2. Search E2E student on /fees, assign fee, verify Assigned badge
-    const feeSearchInput = page.getByLabel('Search students for fee assignment');
-    await feeSearchInput.fill(e2eStudentId);
+    // 2. Open /payments, search E2E student, assign fee, verify OVERDUE status
+    await page
+      .getByRole('navigation', { name: 'Primary sidebar navigation' })
+      .getByRole('link', { name: 'Payments', exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/payments/);
+
+    const paymentSearchInput = page.getByLabel(
+      'Search payments by student name, Student ID, or reference'
+    );
+    await paymentSearchInput.fill(e2eStudentId);
     await page.getByRole('button', { name: 'Search' }).click();
 
-    const studentAssignRow = page.getByRole('row', { name: new RegExp(e2eStudentId) });
+    const studentAssignRow = page
+      .getByRole('region', { name: /Showing .* students/ })
+      .getByRole('row', { name: new RegExp(e2eStudentId) });
     await expect(studentAssignRow).toBeVisible();
     await studentAssignRow.getByRole('button', { name: /Assign Fee/ }).click();
 
-    await expect(studentAssignRow.getByText('Assigned', { exact: true })).toBeVisible();
-    await expect(studentAssignRow.getByRole('link', { name: 'Payments' })).toBeVisible();
+    await expect(studentAssignRow.getByText('Overdue', { exact: true })).toBeVisible();
+    await expect(studentAssignRow.getByText('$2,000.00').first()).toBeVisible();
 
     // 3. Verify overdue alert appears on / and links directly to /payments?query=...
     await page

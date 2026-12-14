@@ -110,7 +110,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
           <CardContent className="flex items-center justify-between text-xs text-slate-600">
             <span>Without assigned fee record</span>
             <Link
-              href="/fees?status=UNASSIGNED"
+              href="/payments?status=UNASSIGNED"
               className="font-medium text-slate-900 hover:underline"
             >
               Assign
@@ -298,7 +298,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
                 </CardDescription>
               </div>
               <Link
-                href="/fees?status=UNASSIGNED"
+                href="/payments?status=UNASSIGNED"
                 className="inline-flex items-center gap-1 text-xs font-medium text-slate-900 hover:underline"
               >
                 <span>Assign fees</span>
@@ -336,7 +336,11 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
                         </TableCell>
                         <TableCell className="text-right">
                           <Link
-                            href={`/fees?query=${encodeURIComponent(row.studentId)}`}
+                            href={
+                              row.hasProgrammeFeeConfigured
+                                ? `/payments?query=${encodeURIComponent(row.studentId)}`
+                                : '/fees'
+                            }
                             className="inline-flex h-8 items-center rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-900 hover:bg-slate-50"
                           >
                             {row.hasProgrammeFeeConfigured ? 'Assign' : 'Set Fee'}
