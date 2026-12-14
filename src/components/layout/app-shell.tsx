@@ -25,7 +25,7 @@ interface NavItem {
   href: string;
   label: string;
   roles: readonly Role[];
-  icon: 'overview' | 'enrolment' | 'fees' | 'assessments' | 'users' | 'security';
+  icon: 'overview' | 'enrolment' | 'fees' | 'assessments' | 'marksheets' | 'users' | 'security';
 }
 
 const PRIMARY_NAV: NavItem[] = [
@@ -54,6 +54,12 @@ const PRIMARY_NAV: NavItem[] = [
     icon: 'assessments',
   },
   {
+    href: '/marksheets',
+    label: 'Marksheets',
+    roles: ['STAFF', 'STUDENT'],
+    icon: 'marksheets',
+  },
+  {
     href: '/admin/users',
     label: 'Users & Access',
     roles: ['ADMIN'],
@@ -67,14 +73,11 @@ const PRIMARY_NAV: NavItem[] = [
   },
 ];
 
-const UPCOMING_MODULES = [
-  { label: 'Marksheets', phase: 'P4', icon: BookOpenCheck },
-];
-
 function NavIcon({ icon }: { icon: NavItem['icon'] }) {
   if (icon === 'enrolment') return <GraduationCap className="h-4 w-4 shrink-0" />;
   if (icon === 'fees') return <CreditCard className="h-4 w-4 shrink-0" />;
   if (icon === 'assessments') return <FileUp className="h-4 w-4 shrink-0" />;
+  if (icon === 'marksheets') return <BookOpenCheck className="h-4 w-4 shrink-0" />;
   if (icon === 'users') return <Users className="h-4 w-4 shrink-0" />;
   if (icon === 'security') return <KeyRound className="h-4 w-4 shrink-0" />;
   return <LayoutDashboard className="h-4 w-4 shrink-0" />;
@@ -122,31 +125,6 @@ function SidebarBody({
             })}
           </ul>
         </div>
-
-        <div className="space-y-1.5">
-          <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Registry Phases
-          </p>
-          <ul className="space-y-1">
-            {UPCOMING_MODULES.map((mod) => {
-              const Icon = mod.icon;
-              return (
-                <li
-                  key={mod.phase}
-                  className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-slate-500"
-                >
-                  <span className="flex items-center gap-2">
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                    <span>{mod.label}</span>
-                  </span>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
-                    {mod.phase}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
       </div>
 
       <div className="space-y-3 border-t border-slate-200 pt-4">
@@ -187,11 +165,13 @@ export function AppShell({
       ? 'Fees & Payments'
       : pathname.startsWith('/assessments')
         ? 'Assessment Submissions'
-        : pathname.startsWith('/admin/users')
-          ? 'Users & Onboarding'
-          : pathname.startsWith('/change-password')
-            ? 'Account Security'
-            : 'Registry Overview';
+        : pathname.startsWith('/marksheets')
+          ? 'Marksheet & Results'
+          : pathname.startsWith('/admin/users')
+            ? 'Users & Onboarding'
+            : pathname.startsWith('/change-password')
+              ? 'Account Security'
+              : 'Registry Overview';
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">

@@ -1,103 +1,99 @@
-# Tasks: Phase 3 — Assessment Submission (`assessment-submission`)
+# Tasks: Phase 4 — Marksheet & Results (`marksheet-results`)
 
 **Plan:** [plan.md](./plan.md)  
 **Capability Map:** [capability-map.md](../spec/capability-map.md)  
-**Completed Archives:** [Phase 0](./archive/phase-0-core-foundation/todo.md) | [Phase 1](./archive/phase-1-student-enrolment/todo.md) | [Phase 2](./archive/phase-2-fees-payments/todo.md)  
+**Completed Archives:** [Phase 0](./archive/phase-0-core-foundation/todo.md) | [Phase 1](./archive/phase-1-student-enrolment/todo.md) | [Phase 2](./archive/phase-2-fees-payments/todo.md) | [Phase 3](./archive/phase-3-assessment-submission/todo.md)  
 **Standing Quality Gate:** Every task must satisfy both its task-level acceptance criteria and the project [Definition of Done](../.agents/skills/planning-and-task-breakdown/references/shared/definition-of-done.md).
 
 ---
 
-## Task 1: Add Phase 3 Prisma models, contracts, and starter assessment seed
+## Task 1: Add Phase 4 Prisma models, migration, and contracts
 
-**Description:** Extend `prisma/schema.prisma` under a `// === Phase 3: Assessment Submission ===` section with `Assessment` (`title`, `moduleCode`, `moduleName`, `deadline`, `isOpen`, `createdById`) and `AssessmentSubmission` (`assessmentId`, `studentId`, `storageKey`, `originalName`, `mimeType`, `sizeBytes`, `submittedAt`, `isLate`), commit the Prisma migration, create `src/features/assessment-submission/contracts.ts` for Phase 4 (`marksheet-results`), and extend `prisma/seed.ts` idempotently with two starter assessments (one upcoming deadline, one past deadline for testing late flags).
+**Description:** Extend `prisma/schema.prisma` under a `// === Phase 4: Marksheet & Results ===` section with `ResultClassification` (`FAIL`, `PASS`, `MERIT`, `DISTINCTION`), `AssessmentGrade` (`assessmentId`, `studentId`, `score`, `classification`, `gradedById`), and `StudentResultRelease` (`studentId` unique, `isPublished`, `publishedAt`, `updatedById`), generate and commit the Prisma migration, and create `src/features/marksheet-results/contracts.ts`.
 
 **Acceptance criteria:**
-- [x] `AssessmentSubmission` enforces `@@unique([assessmentId, studentId])` and unique `storageKey` at the database level.
-- [x] `src/features/assessment-submission/contracts.ts` exports read-only types (`AssessmentSummary`, `AssessmentSubmissionSummary`, `AssessmentLookupContract`) consumed by Phase 4 without circular dependencies.
-- [x] `pnpm db:migrate && pnpm db:seed && pnpm db:seed` runs idempotently without duplicating starter assessments.
+- [x] `AssessmentGrade` and `StudentResultRelease` enforce `@@unique([assessmentId, studentId])` and unique `StudentResultRelease.studentId` with clean cascade/restrict relations.
+- [x] `src/features/marksheet-results/contracts.ts` exports read-only marksheet types (`ResultClassification`, `MarksheetEntrySummary`, `StudentMarksheetResult`).
+- [x] `pnpm db:migrate && pnpm typecheck` succeed cleanly without affecting existing Phase 0–3 data.
 
 **Verification:**
-- [x] Migration & seed pass: `pnpm db:migrate && pnpm db:seed && pnpm db:seed`
-- [x] Typecheck passes: `pnpm typecheck`
+- [x] Migration & typecheck pass: `pnpm db:migrate && pnpm typecheck`
 
-**Dependencies:** Phase 1 (`student-enrolment`), Phase 0 (`StorageProvider`)
+**Dependencies:** Phase 1 (`student-enrolment`), Phase 3 (`assessment-submission`)
 
 **Files likely touched:**
 - `prisma/schema.prisma`
 - `prisma/migrations/`
-- `prisma/seed.ts`
-- `src/features/assessment-submission/contracts.ts`
+- `src/features/marksheet-results/contracts.ts`
 
-**Estimated scope:** Medium (4 files)
+**Estimated scope:** Small (3 files)
 
 ---
 
-## Task 2: Implement deadline/late rules, Zod schemas, file policy, and unit tests
+## Task 2: Implement classification rules, Zod schemas, and unit tests
 
-**Description:** Using test-driven development, implement pure deadline and resubmission eligibility logic in `src/features/assessment-submission/domain.ts`, Zod validation schemas in `src/features/assessment-submission/schemas.ts` (`CreateAssessmentSchema`, `ToggleAssessmentOpenSchema`), and submission file ownership verification (`authorizeSubmissionFileAccess`) in `src/features/assessment-submission/file-policy.ts` registering with `registerFileAccessPolicy('submissions/', ...)`, backed by unit tests.
+**Description:** Using test-driven development, implement pure grade classification logic (`Distinction ≥ 70`, `Merit ≥ 60`, `Pass ≥ 40`, `Fail < 40`) and average calculation in `src/features/marksheet-results/domain.ts`, Zod schemas in `src/features/marksheet-results/schemas.ts` validating `0–100` numeric grades and publish toggles, and unit tests covering every classification threshold and invalid input.
 
 **Acceptance criteria:**
-- [x] `evaluateSubmissionEligibility` permits on-time first upload (`isLate: false`), pre-deadline resubmission (`isResubmission: true, isLate: false`), and late first-time upload (`isLate: true`), while blocking post-deadline resubmission and closed assessments.
-- [x] `authorizeSubmissionFileAccess` allows `ADMIN`/`STAFF`, allows owning `STUDENT` (`user.id === submission.student.userId`), and denies other students or unknown keys.
-- [x] Unit tests cover every deadline boundary (`now < deadline`, `now === deadline`, `now > deadline`), closed toggle, schema rules, and ownership matrix.
+- [x] `classifyScore` returns exact classifications at every boundary (`0` → `FAIL`, `39.9` → `FAIL`, `40` → `PASS`, `59.9` → `PASS`, `60` → `MERIT`, `69.9` → `MERIT`, `70` → `DISTINCTION`, `100` → `DISTINCTION`).
+- [x] `UpsertGradeSchema` accepts `0–100` numeric values rounded to 2 decimals and rejects `< 0`, `> 100`, `NaN`, or non-numeric strings.
+- [x] Unit tests cover threshold boundaries, overall marksheet average calculation, and Zod rejections.
 
 **Verification:**
-- [x] Tests pass: `pnpm test tests/unit/assessment-submission/assessments.test.ts`
+- [x] Tests pass: `pnpm test tests/unit/marksheet-results/marksheet.test.ts`
 - [x] Typecheck passes: `pnpm typecheck`
 
 **Dependencies:** Task 1
 
 **Files likely touched:**
-- `src/features/assessment-submission/domain.ts`
-- `src/features/assessment-submission/schemas.ts`
-- `src/features/assessment-submission/file-policy.ts`
-- `tests/unit/assessment-submission/assessments.test.ts`
+- `src/features/marksheet-results/domain.ts`
+- `src/features/marksheet-results/schemas.ts`
+- `tests/unit/marksheet-results/marksheet.test.ts`
 
-**Estimated scope:** Medium (4 files)
+**Estimated scope:** Small (3 files)
 
 ---
 
-## Task 3: Implement assessment service, upload Route Handler, file policy hook, and DB integration tests
+## Task 3: Implement marksheet grading, publish/withhold service, actions, and DB integration tests
 
-**Description:** Implement `src/features/assessment-submission/service.ts` and `actions.ts` (`STAFF`-only creation, open/close toggle, Staff/Student views, and atomic `submitAssessmentFile` using Phase 0 `StorageProvider` with superseded/error file cleanup and `AuditLog`), build `POST /api/assessments/[id]/submit` (`requireRole(['STUDENT'])`), compose `@/features/assessment-submission/file-policy` in `src/app/api/files/[...key]/route.ts`, and verify against PostgreSQL + local storage in integration tests.
+**Description:** Build `src/features/marksheet-results/service.ts` and `actions.ts` (`STAFF` enters/updates numeric `0–100` grades per student per assessment, toggles `Publish` / `Withhold` per student via `setStudentPublishStatus`, and triggers bulk `publishAllStudentResults`; `STUDENT` calls `getStudentMarksheet`, returning empty withheld entries when `isPublished === false`), write audit logs for all mutations, and verify RBAC + PostgreSQL persistence in unit & integration tests.
 
 **Acceptance criteria:**
-- [x] `POST /api/assessments/[id]/submit` enforces `STUDENT` role, validates PDF/DOCX size & magic bytes via `StorageProvider`, persists a single row per `(assessmentId, studentId)`, deletes the superseded file on pre-deadline resubmission, and flags late first-time uploads (`isLate: true`).
-- [x] Unauthenticated uploads return `401`, non-`STUDENT` uploads return `403`, invalid MIME returns `415`, oversized uploads return `413`, and post-deadline resubmissions return `409`.
-- [x] PostgreSQL integration tests prove assessment creation, upload, pre-deadline resubmission cleanup, post-deadline lock, and late flagging.
+- [x] `getStudentMarksheet` returns `{ published: false, entries: [], averageScore: null }` with zero grade leakage when results are unpublished or withheld.
+- [x] `publishAllStudentResults` sets `isPublished: true` across all students transactionally while `setStudentPublishStatus` withholds/re-publishes any individual student.
+- [x] Integration and RBAC tests verify grade upsert + auto-classification, bulk publish-all, per-student withhold hiding marksheets, and `FORBIDDEN` for non-Staff callers.
 
 **Verification:**
-- [x] Tests pass: `pnpm test tests/integration/assessment-submission/assessments.test.ts`
+- [x] Tests pass: `pnpm test tests/integration/marksheet-results/marksheet.test.ts tests/unit/marksheet-results/`
 - [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** Task 2
 
 **Files likely touched:**
-- `src/features/assessment-submission/service.ts`
-- `src/features/assessment-submission/actions.ts`
-- `src/app/api/assessments/[id]/submit/route.ts`
-- `src/app/api/files/[...key]/route.ts`
-- `tests/integration/assessment-submission/assessments.test.ts`
+- `src/features/marksheet-results/service.ts`
+- `src/features/marksheet-results/actions.ts`
+- `tests/integration/marksheet-results/marksheet.test.ts`
+- `tests/unit/marksheet-results/actions-rbac.test.ts`
 
-**Estimated scope:** Medium (5 files)
+**Estimated scope:** Medium (4 files)
 
 ---
 
-## Checkpoint 1: Backend & Storage Pipeline Verified (After Tasks 1–3)
-- [x] Prisma migration and idempotent seed pass (`pnpm db:migrate && pnpm db:seed && pnpm db:seed`)
-- [x] All unit and PostgreSQL/storage integration tests pass (`pnpm test`)
+## Checkpoint 1: Backend Grading & Withholding Verified (After Tasks 1–3)
+- [x] Prisma migration applies cleanly (`pnpm db:migrate`)
+- [x] Phase 4 unit, RBAC, and PostgreSQL integration tests pass (`pnpm test`)
 - [x] `pnpm typecheck && pnpm lint` pass with zero errors
 
 ---
 
-## Task 4: Build `/assessments` UI views and upload/create dialogs
+## Task 4: Build `/marksheets` Staff workbench and Student gated marksheet UI components
 
-**Description:** Implement `src/components/assessments/` (`types.ts`, `create-assessment-dialog.tsx`, `submit-assessment-dialog.tsx`, `staff-assessments-view.tsx`, `student-assessments-view.tsx`). Staff can create assessments (title, module code/name, UTC-converted deadline), toggle open/closed, and review `<TableContainer>` submissions with `On time` / `Late` badges and download links. Students see deadlines, upload/resubmit PDF or DOCX files against `POST /api/assessments/[id]/submit`, see late warning/submitted badges, and can download their own uploaded files.
+**Description:** Create `src/components/marksheets/` (`types.ts`, `staff-marksheet-view.tsx`, `student-marksheet-view.tsx`). Staff view lets Staff switch between assessments to enter numeric `0–100` grades (showing student submission timeliness + automatic classification badge) and manage publication in a Student Results Release table featuring a bulk `Publish All Results` button and per-student `Publish` / `Withhold` toggles. Student view renders a clear pending/withheld notice when unpublished, or full marksheet + overall average classification card when published.
 
 **Acceptance criteria:**
-- [x] Staff can create assessments and inspect/download all student submissions with clear `On time` and `Late` visual indicators.
-- [x] Students can upload PDF/DOCX files, resubmit before deadline, see clear inline errors for invalid files, see visual `Late` badges for past-deadline first submissions, and see locked resubmission messaging after deadline.
-- [x] Modals use native `ModalDialog` (`<dialog>` + light dismiss) with key-remounted state and `:user-invalid` styling.
+- [x] Staff can enter numeric grades (`0–100`), save per row, see `Distinction` / `Merit` / `Pass` / `Fail` badges, bulk publish all, and publish/withhold individual students.
+- [x] Students see a clear withheld message before publication and see their full marksheet table + overall summary after publication.
+- [x] Tables use `<TableContainer>` semantics and inputs follow interaction-deferred validation rules.
 
 **Verification:**
 - [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
@@ -105,24 +101,21 @@
 **Dependencies:** Task 3
 
 **Files likely touched:**
-- `src/components/assessments/types.ts`
-- `src/components/assessments/create-assessment-dialog.tsx`
-- `src/components/assessments/submit-assessment-dialog.tsx`
-- `src/components/assessments/staff-assessments-view.tsx`
-- `src/components/assessments/student-assessments-view.tsx`
+- `src/components/marksheets/types.ts`
+- `src/components/marksheets/staff-marksheet-view.tsx`
+- `src/components/marksheets/student-marksheet-view.tsx`
 
-**Estimated scope:** Medium (5 files)
+**Estimated scope:** Small (3 files)
 
 ---
 
-## Task 5: Create `/assessments` route and wire `/` overview, sidebar, and proxy guard
+## Task 5: Create `/marksheets` route and wire `/` overview, sidebar, and proxy guard
 
-**Description:** Create `src/app/(app)/assessments/page.tsx` wrapped in `<Suspense>` + `requirePageUser()` (`STAFF` view for `STAFF`, `STUDENT` view for `STUDENT`, `403 — Access Denied` for `ADMIN`), register `/assessments` in `src/components/layout/app-shell.tsx` (`['STAFF', 'STUDENT']` nav link, header breadcrumb, remove from `UPCOMING_MODULES`) and `src/proxy.ts`, and mark Phase 3 active on `src/app/(app)/page.tsx` with role-conditional quick links.
+**Description:** Implement `src/app/(app)/marksheets/page.tsx` wrapped in `<Suspense>` + `requirePageUser()` (`STAFF` workbench for `STAFF`, gated marksheet for `STUDENT`, `403 — Access Denied` for `ADMIN`), register `/marksheets` in `src/components/layout/app-shell.tsx` (`['STAFF', 'STUDENT']` nav link, header label, empty completed `UPCOMING_MODULES`), add `'/marksheets'` to `src/proxy.ts`, and mark Phase 4 active on `src/app/(app)/page.tsx`.
 
 **Acceptance criteria:**
-- [x] `STAFF` and `STUDENT` see `Assessments` in the left sidebar and land on their role-specific workspace; `ADMIN` does not see the sidebar link and gets `403 — Access Denied`.
-- [x] Unauthenticated requests to `/assessments` redirect cleanly to `/login`.
-- [x] Production build compiles cleanly with zero Next.js `cacheComponents` errors.
+- [x] `STAFF` and `STUDENT` see `Marksheets` in the left sidebar and land on their role-appropriate view; `ADMIN` does not see the sidebar link and receives `403 — Access Denied`.
+- [x] All 4 Registry workflow phases show `Active` on `/`, and production build passes with `cacheComponents: true`.
 
 **Verification:**
 - [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
@@ -130,7 +123,7 @@
 **Dependencies:** Task 4
 
 **Files likely touched:**
-- `src/app/(app)/assessments/page.tsx`
+- `src/app/(app)/marksheets/page.tsx`
 - `src/components/layout/app-shell.tsx`
 - `src/proxy.ts`
 - `src/app/(app)/page.tsx`
@@ -139,13 +132,13 @@
 
 ---
 
-## Task 6: Add Phase 3 Playwright E2E suite and verify end-to-end
+## Task 6: Add Phase 4 Playwright E2E suite and complete full system verification
 
-**Description:** Create `e2e/assessment-submission.spec.ts` verifying role isolation (`ADMIN` denied on `/assessments`), `STAFF` creating an assessment, `STUDENT` uploading a valid PDF (within limits), resubmitting a valid DOCX before the deadline (verifying replacement + download), another student blocked from downloading someone else's file via `/api/files/...`, and first-time late submission against a past-deadline assessment being accepted, visually flagged `Late`, and locked against further resubmissions.
+**Description:** Create `e2e/marksheet-results.spec.ts` verifying `ADMIN` `403` isolation, Staff grading assessments (`0–100`) with automatic classifications (`Distinction`, `Merit`, `Pass`, `Fail`), Student seeing unpublished withheld message BEFORE release, Staff bulk-publishing via `Publish All Results`, Student viewing marksheet with grades & classifications after reload, and Staff withholding a student individually so grades immediately disappear from that Student's view.
 
 **Acceptance criteria:**
-- [x] `e2e/assessment-submission.spec.ts` passes cleanly against PostgreSQL and local `StorageProvider`.
-- [x] Full check suite passes with zero regressions across Phase 0, Phase 1, and Phase 2.
+- [x] `e2e/marksheet-results.spec.ts` passes cleanly end-to-end against PostgreSQL.
+- [x] Full system suite (`pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`) passes with zero regressions across Phase 0 and Phases 1–4.
 
 **Verification:**
 - [x] Full check passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
@@ -153,14 +146,14 @@
 **Dependencies:** Task 5
 
 **Files likely touched:**
-- `e2e/assessment-submission.spec.ts`
+- `e2e/marksheet-results.spec.ts`
 
 **Estimated scope:** Small (1 file)
 
 ---
 
-## Checkpoint 2: Phase 3 Complete (After Tasks 4–6)
-- [x] Staff creates assessments; Students upload PDF/DOCX via `StorageProvider`, resubmit before deadline, and late first-time submissions are accepted and visually flagged
-- [x] All unit, integration, and Playwright E2E tests pass (`pnpm test && pnpm test:e2e`)
-- [x] `pnpm typecheck && pnpm lint && pnpm build` pass cleanly
-- [x] Ready for PR review and archiving before Phase 4 (`marksheet-results`)
+## Checkpoint 2: Phase 4 & Complete System Finished (After Tasks 4–6)
+- [x] Staff grades `0–100` with automatic `Pass`/`Merit`/`Distinction`/`Fail` classification, bulk publish-all, and per-student publish/withhold controls
+- [x] Students view marksheets only when published
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across all phases
+- [x] Ready for final PR review and merge

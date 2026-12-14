@@ -1,7 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_COOKIE_NAME } from '@/features/core-foundation/auth/session-constants';
 
-const PROTECTED_PREFIXES = ['/admin', '/enrolment', '/fees', '/assessments', '/change-password'];
+const PROTECTED_PREFIXES = [
+  '/admin',
+  '/enrolment',
+  '/fees',
+  '/assessments',
+  '/marksheets',
+  '/change-password',
+];
 
 /**
  * Optimistic cookie-presence filter (Next.js 16 Proxy convention).
