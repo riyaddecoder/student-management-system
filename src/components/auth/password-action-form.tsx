@@ -13,6 +13,7 @@ interface PasswordActionFormProps {
   submitLabel: string;
   pendingLabel: string;
   token?: string;
+  showBackToLogin?: boolean;
 }
 
 export function PasswordActionForm({
@@ -20,6 +21,7 @@ export function PasswordActionForm({
   submitLabel,
   pendingLabel,
   token,
+  showBackToLogin = true,
 }: PasswordActionFormProps) {
   const [state, formAction, isPending] = useActionState(action, INITIAL_STATE);
   const [showPassword, setShowPassword] = React.useState(false);
@@ -42,10 +44,9 @@ export function PasswordActionForm({
         <label htmlFor="newPassword" className="block text-sm font-medium text-slate-800">
           New password
         </label>
-        <ul id="password-rules" className="rules-list space-y-0.5 text-xs text-slate-500">
-          <li>At least 8 characters</li>
-          <li>Includes at least one letter and one number</li>
-        </ul>
+        <p id="password-rules" className="field-hint">
+          At least 8 characters with one letter and one number.
+        </p>
         <div className="relative">
           <input
             id="newPassword"
@@ -99,14 +100,16 @@ export function PasswordActionForm({
         {isPending ? pendingLabel : submitLabel}
       </button>
 
-      <div className="text-center">
-        <Link
-          href="/login"
-          className="text-xs font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline"
-        >
-          Back to sign in
-        </Link>
-      </div>
+      {showBackToLogin ? (
+        <div className="text-center">
+          <Link
+            href="/login"
+            className="text-xs font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline"
+          >
+            Back to sign in
+          </Link>
+        </div>
+      ) : null}
     </form>
   );
 }

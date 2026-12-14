@@ -12,11 +12,11 @@
 **Description:** Refactor `src/components/auth/auth-shell.tsx` from the two-column left promo layout into a clean centered single-column layout, remove `"Use your assigned Registry email (e.g. name@registry.local)."` and simplify helper copy in `src/components/auth/login-form.tsx` and `src/app/(auth)/login/page.tsx`, and add a `showBackToLogin` flag to `src/components/auth/password-action-form.tsx` (default `true` for unauthenticated auth pages).
 
 **Acceptance criteria:**
-- [ ] `/login` renders a clean, centered sign-in card with email/password inputs, show/hide toggle, and `Forgot password?` link — without the two-column left marketing panel or `"Use your assigned Registry email (e.g. name@registry.local)."` copy.
-- [ ] Existing auth labels (`Email address`, `Password`, `Sign in`) and `:user-invalid` accessibility behavior remain intact.
+- [x] `/login` renders a clean, centered sign-in card with email/password inputs, show/hide toggle, and `Forgot password?` link — without the two-column left marketing panel or `"Use your assigned Registry email (e.g. name@registry.local)."` copy.
+- [x] Existing auth labels (`Email address`, `Password`, `Sign in`) and `:user-invalid` accessibility behavior remain intact.
 
 **Verification:**
-- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** None
 

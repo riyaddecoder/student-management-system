@@ -41,7 +41,7 @@ Task 1: Simplify AuthShell & LoginForm (/login centered, no email hint)
 
 ## Task List
 
-- [ ] Task 1: Simplify `/login` and `AuthShell` into a centered login card without email hint text
+- [x] Task 1: Simplify `/login` and `AuthShell` into a centered login card without email hint text
 - [ ] Task 2: Move `/change-password` into `(app)` layout and simplify Account Security UI (`AppShell` forced-rotation safe)
 - [ ] Task 3: Implement `src/features/dashboard/service.ts` for Admin, Staff, and Student metrics with PostgreSQL tests
 - [ ] Task 4: Build role-specific dashboard views (`admin-dashboard.tsx`, `staff-dashboard.tsx`, `student-dashboard.tsx`) and update `src/app/(app)/page.tsx`
