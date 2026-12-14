@@ -3,7 +3,7 @@ import { AppShell } from '@/components/layout/app-shell';
 import { requirePageUser } from '@/features/core-foundation/auth/dal';
 
 async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
-  const user = await requirePageUser();
+  const user = await requirePageUser({ allowMustChangePassword: true });
   return <AppShell user={user}>{children}</AppShell>;
 }
 

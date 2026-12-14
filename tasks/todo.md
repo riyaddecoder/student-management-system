@@ -1,5 +1,6 @@
-# Tasks: Dashboard, Login & Account Security Refinement
+# Tasks: Change Phase 1 — Dashboard, Login & Account Security Refinement
 
+**Phase ID:** `change-phase-1`  
 **Plan:** [plan.md](./plan.md)  
 **Completed Archives:** [Phase 0](./archive/phase-0-core-foundation/todo.md) | [Phase 1](./archive/phase-1-student-enrolment/todo.md) | [Phase 2](./archive/phase-2-fees-payments/todo.md) | [Phase 3](./archive/phase-3-assessment-submission/todo.md) | [Phase 4](./archive/phase-4-marksheet-results/todo.md)  
 **Standing Quality Gate:** Every task must satisfy both its task-level acceptance criteria and the project [Definition of Done](../.agents/skills/planning-and-task-breakdown/references/shared/definition-of-done.md).
@@ -11,11 +12,11 @@
 **Description:** Refactor `src/components/auth/auth-shell.tsx` from the two-column left promo layout into a clean centered single-column layout, remove `"Use your assigned Registry email (e.g. name@registry.local)."` and simplify helper copy in `src/components/auth/login-form.tsx` and `src/app/(auth)/login/page.tsx`, and add a `showBackToLogin` flag to `src/components/auth/password-action-form.tsx` (default `true` for unauthenticated auth pages).
 
 **Acceptance criteria:**
-- [ ] `/login` renders a clean, centered sign-in card with email/password inputs, show/hide toggle, and `Forgot password?` link — without the two-column left marketing panel or `"Use your assigned Registry email (e.g. name@registry.local)."` copy.
-- [ ] Existing auth labels (`Email address`, `Password`, `Sign in`) and `:user-invalid` accessibility behavior remain intact.
+- [x] `/login` renders a clean, centered sign-in card with email/password inputs, show/hide toggle, and `Forgot password?` link — without the two-column left marketing panel or `"Use your assigned Registry email (e.g. name@registry.local)."` copy.
+- [x] Existing auth labels (`Email address`, `Password`, `Sign in`) and `:user-invalid` accessibility behavior remain intact.
 
 **Verification:**
-- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** None
 
@@ -34,12 +35,12 @@
 **Description:** Move `src/app/(auth)/change-password/page.tsx` to `src/app/(app)/change-password/page.tsx`, update `src/app/(app)/layout.tsx` to use `requirePageUser({ allowMustChangePassword: true })` (keeping strict `requirePageUser()` on every other `(app)` page to guard forced temp-password changes), update `src/components/layout/app-shell.tsx` to show `Account Security` safely when `mustChangePassword` is active, and render a concise Account Security form with `showBackToLogin={false}` and single-line password requirement hint.
 
 **Acceptance criteria:**
-- [ ] Visiting `/change-password` while logged in displays the left-sidebar `AppShell` workspace rather than leaving the logged-in layout, with no `"Back to sign in"` link.
-- [ ] Users logging in with a temporary password (`mustChangePassword: true`) land cleanly on `/change-password` inside `(app)` without redirect loops, remain blocked from other workspace pages until updated, and redirect to `/` after updating.
-- [ ] `pnpm build` compiles both `(auth)` and `(app)` routes cleanly with `cacheComponents: true`.
+- [x] Visiting `/change-password` while logged in displays the left-sidebar `AppShell` workspace rather than leaving the logged-in layout, with no `"Back to sign in"` link.
+- [x] Users logging in with a temporary password (`mustChangePassword: true`) land cleanly on `/change-password` inside `(app)` without redirect loops, remain blocked from other workspace pages until updated, and redirect to `/` after updating.
+- [x] `pnpm build` compiles both `(auth)` and `(app)` routes cleanly with `cacheComponents: true`.
 
 **Verification:**
-- [ ] Build & check pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Build & check pass: `pnpm typecheck && pnpm lint && pnpm build`
 
 **Dependencies:** Task 1
 
@@ -62,12 +63,12 @@
 Write `tests/integration/dashboard/dashboard.test.ts` testing all three role queries against PostgreSQL.
 
 **Acceptance criteria:**
-- [ ] `getAdminDashboardData`, `getStaffDashboardData`, and `getStudentDashboardData` return exact PostgreSQL numbers for counts, overdue balances, last 5 fees remaining, pending grading, unpublished marksheets, student due fees, total courses, and upcoming assessments.
-- [ ] `getStudentDashboardData` enforces server-side result withholding when `isPublished === false` and returns only the authenticated student's own fee obligation.
-- [ ] Integration tests pass cleanly against PostgreSQL.
+- [x] `getAdminDashboardData`, `getStaffDashboardData`, and `getStudentDashboardData` return exact PostgreSQL numbers for counts, overdue balances, last 5 fees remaining, pending grading, unpublished marksheets, student due fees, total courses, and upcoming assessments.
+- [x] `getStudentDashboardData` enforces server-side result withholding when `isPublished === false` and returns only the authenticated student's own fee obligation.
+- [x] Integration tests pass cleanly against PostgreSQL.
 
 **Verification:**
-- [ ] Tests & checks pass: `pnpm test tests/integration/dashboard/dashboard.test.ts && pnpm typecheck && pnpm lint`
+- [x] Tests & checks pass: `pnpm test tests/integration/dashboard/dashboard.test.ts && pnpm typecheck && pnpm lint`
 
 **Dependencies:** None
 
@@ -80,23 +81,24 @@ Write `tests/integration/dashboard/dashboard.test.ts` testing all three role que
 ---
 
 ## Checkpoint 1: Auth UX & Dashboard Service Verified (After Tasks 1–3)
-- [ ] `/login` simplified & centered; `/change-password` integrated into `(app)` shell
-- [ ] `src/features/dashboard/service.ts` PostgreSQL integration tests pass (`pnpm test`)
-- [ ] `pnpm typecheck && pnpm lint && pnpm build` pass
+- [x] `/login` simplified & centered; `/change-password` integrated into `(app)` shell
+- [x] `src/features/dashboard/service.ts` PostgreSQL integration tests pass (`pnpm test`)
+- [x] `pnpm typecheck && pnpm lint && pnpm build` pass
 
 ---
 
 ## Task 4: Build role-specific Dashboard UI components and update `/`
 
-**Description:** Implement `src/components/dashboard/admin-dashboard.tsx`, `src/components/dashboard/staff-dashboard.tsx`, and `src/components/dashboard/student-dashboard.tsx`, and refactor `src/app/(app)/page.tsx` to render the role-appropriate workable dashboard inside `<Suspense>` (replacing the Phase 0 dev diagnostic strip and Phase 1–4 roadmap cards).
+**Description:** Implement `src/components/dashboard/admin-dashboard.tsx`, `src/components/dashboard/staff-dashboard.tsx`, and `src/components/dashboard/student-dashboard.tsx`, and refactor `src/app/(app)/page.tsx` to render the role-appropriate workable dashboard inside `<Suspense>` (replacing the Phase 0 dev diagnostic strip, Phase 1–4 roadmap cards, and redundant header quick-nav links already in the left sidebar).
 
 **Acceptance criteria:**
-- [ ] **Admin `/`:** Displays `Total Students`, `Overdue Balance`, `Fees Remaining`, and `Awaiting Fees` KPI cards plus Overdue Balances, Fees Remaining (Last 5), and Awaiting Fee Assignment `<TableContainer>` tables with direct action links.
-- [ ] **Staff `/`:** Displays `Assessments Remaining`, `Pending Grading`, `Unpublished Marksheets`, and `Published Students` KPI cards plus Upcoming Assessments and Students Pending Release tables.
-- [ ] **Student `/`:** Displays `Due Fees`, `Total Courses`, `Upcoming Assessments`, and `Marksheet Status` KPI cards plus Upcoming Assessments list and personal Tuition Fee summary card (no peer financial alerts).
+- [x] Dashboard header omits redundant role badge and top-right navigation buttons (`Student Enrolment`, `Fees & Payments`, `Users & Access`, `Assessments`, `Marksheets`) across Admin, Staff, and Student views.
+- [x] **Admin `/`:** Displays `Total Students`, `Overdue Balance`, `Fees Remaining`, and `Awaiting Fees` KPI cards plus Overdue Balances, Fees Remaining (Last 5), and Awaiting Fee Assignment `<TableContainer>` tables with direct action links.
+- [x] **Staff `/`:** Displays `Assessments Remaining`, `Pending Grading`, `Unpublished Marksheets`, and `Published Students` KPI cards plus Upcoming Assessments and Students Pending Release tables.
+- [x] **Student `/`:** Displays `Due Fees`, `Total Courses`, `Upcoming Assessments`, and `Marksheet Status` KPI cards plus Upcoming Assessments list and personal Tuition Fee summary card (no peer financial alerts).
 
 **Verification:**
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
 
 **Dependencies:** Task 3
 
@@ -115,11 +117,11 @@ Write `tests/integration/dashboard/dashboard.test.ts` testing all three role que
 **Description:** Create `e2e/dashboard-and-auth.spec.ts` verifying centered `/login` (absent `"Use your assigned Registry email"` copy), `/change-password` rendering inside logged-in sidebar layout without `"Back to sign in"`, Admin workable dashboard cards/tables (`Total Students`, `Overdue Balance`, `Fees Remaining`, `Awaiting Fees`), Staff dashboard cards (`Assessments Remaining`, `Pending Grading`, `Unpublished Marksheets`), and Student dashboard cards (`Due Fees`, `Total Courses`, `Upcoming Assessments`). Update the 4 Phase-badge checks in `e2e/student-enrolment.spec.ts`, `e2e/fees-payments.spec.ts`, `e2e/assessment-submission.spec.ts`, and `e2e/marksheet-results.spec.ts` to verify workable dashboard headings cleanly, then run the full check suite.
 
 **Acceptance criteria:**
-- [ ] `e2e/dashboard-and-auth.spec.ts` passes and all existing E2E specs (`core-foundation`, `student-enrolment`, `fees-payments`, `assessment-submission`, `marksheet-results`) pass without regressions.
-- [ ] Full verification suite (`pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`) passes cleanly.
+- [x] `e2e/dashboard-and-auth.spec.ts` passes and all existing E2E specs (`core-foundation`, `student-enrolment`, `fees-payments`, `assessment-submission`, `marksheet-results`) pass without regressions.
+- [x] Full verification suite (`pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`) passes cleanly.
 
 **Verification:**
-- [ ] Full suite passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [x] Full suite passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
 **Dependencies:** Task 2, Task 4
 
@@ -135,6 +137,6 @@ Write `tests/integration/dashboard/dashboard.test.ts` testing all three role que
 ---
 
 ## Checkpoint 2: Refinement Complete (After Tasks 4–5)
-- [ ] Simplified `/login`, logged-in `/change-password`, and all 3 workable role dashboards verified end-to-end
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass with zero errors
-- [ ] Ready for branch PR review
+- [x] Simplified `/login`, logged-in `/change-password`, and all 3 workable role dashboards verified end-to-end
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass with zero errors
+- [x] Ready for branch PR review

@@ -90,7 +90,12 @@ function SidebarBody({
   user: AuthUser;
   pathname: string;
 }) {
-  const visibleItems = PRIMARY_NAV.filter((item) => item.roles.includes(user.role));
+  const visibleItems = PRIMARY_NAV.filter((item) => {
+    if (user.mustChangePassword) {
+      return item.href === '/change-password';
+    }
+    return item.roles.includes(user.role);
+  });
 
   return (
     <div className="flex h-full flex-col justify-between gap-6">

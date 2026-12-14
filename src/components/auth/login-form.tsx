@@ -45,9 +45,6 @@ export function LoginForm({
         <label htmlFor="email" className="block text-sm font-medium text-slate-800">
           Email address
         </label>
-        <span id="email-hint" className="field-hint">
-          Use your assigned Registry email (e.g. name@registry.local).
-        </span>
         <input
           id="email"
           name="email"
@@ -55,9 +52,8 @@ export function LoginForm({
           autoComplete="username"
           spellCheck={false}
           enterKeyHint="next"
-          aria-describedby="email-hint"
           required
-          placeholder="admin@registry.local"
+          placeholder="Enter your email"
           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs outline-none transition-colors focus:border-slate-900 focus:ring-2 focus:ring-slate-900/15"
         />
         <div id="email-error" className="error-msg">

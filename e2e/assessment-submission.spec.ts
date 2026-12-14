@@ -128,7 +128,7 @@ test.describe('Phase 3: Assessment Submission E2E', () => {
     // 1. Staff signs in and creates both a future-deadline and a past-deadline assessment
     await signIn(page, 'staff@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByText('Phase 3 · Active')).toBeVisible();
+    await expect(page.getByText('Assessments Remaining')).toBeVisible();
 
     await page
       .getByRole('navigation', { name: 'Primary sidebar navigation' })
@@ -168,13 +168,10 @@ test.describe('Phase 3: Assessment Submission E2E', () => {
       .click();
     await expect(page).toHaveURL(/\/assessments/);
 
-    const futureCard = page.locator('div').filter({ has: page.getByRole('heading', { name: futureTitle }) }).first();
-    // Locate card cleanly by CardHeader/Card wrapper via locator hasText
     const onTimeCard = page.locator('[class*="rounded-xl"][class*="border"]', {
-      hasText: futureTitle,
+      has: page.getByRole('heading', { name: futureTitle }),
     });
     await expect(onTimeCard).toBeVisible();
-    await expect(futureCard).toBeVisible();
 
     await onTimeCard.getByRole('button', { name: 'Upload Submission' }).click();
     let uploadDialog = page.getByRole('dialog');
@@ -229,7 +226,7 @@ test.describe('Phase 3: Assessment Submission E2E', () => {
 
     // 3. Past-deadline first-time submission accepted and visually flagged Late + locks resubmission
     const lateCard = page.locator('[class*="rounded-xl"][class*="border"]', {
-      hasText: pastTitle,
+      has: page.getByRole('heading', { name: pastTitle }),
     });
     await expect(lateCard.getByText('Past Due · Late Upload Accepted')).toBeVisible();
     await lateCard.getByRole('button', { name: 'Upload Late Submission' }).click();
@@ -256,13 +253,13 @@ test.describe('Phase 3: Assessment Submission E2E', () => {
       .click();
 
     const staffFutureCard = page.locator('[class*="rounded-xl"][class*="border"]', {
-      hasText: futureTitle,
+      has: page.getByRole('heading', { name: futureTitle }),
     });
     await expect(staffFutureCard.getByText('final-v2.docx')).toBeVisible();
     await expect(staffFutureCard.getByText('On Time')).toBeVisible();
 
     const staffLateCard = page.locator('[class*="rounded-xl"][class*="border"]', {
-      hasText: pastTitle,
+      has: page.getByRole('heading', { name: pastTitle }),
     });
     await expect(staffLateCard.getByText('late-essay.pdf')).toBeVisible();
     await expect(staffLateCard.getByText('Late Submission')).toBeVisible();

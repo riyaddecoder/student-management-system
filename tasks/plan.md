@@ -1,5 +1,6 @@
-# Implementation Plan: Dashboard, Login & Account Security Refinement
+# Implementation Plan: Change Phase 1 — Dashboard, Login & Account Security Refinement
 
+**Phase ID:** `change-phase-1` (follows Phases 0–4)  
 **Capability map:** [capability-map.md](../spec/capability-map.md)  
 **Statement of intent:** [student-registry-system.md](../docs/intent/student-registry-system.md)  
 **Completed archives:** [Phase 0](./archive/phase-0-core-foundation/plan.md), [Phase 1](./archive/phase-1-student-enrolment/plan.md), [Phase 2](./archive/phase-2-fees-payments/plan.md), [Phase 3](./archive/phase-3-assessment-submission/plan.md), [Phase 4](./archive/phase-4-marksheet-results/plan.md)  
@@ -7,10 +8,10 @@
 
 ## Overview
 
-Refine the Registry workspace UX on a new branch (`feat/ux-dashboard-security-refinement`) atop the merged Phase 0–4 codebase (`main`):
+Implement **Change Phase 1 (`change-phase-1`)** on a feature branch (e.g., `fix/login-dashboard-upadate` rebased/fast-forwarded onto `main`) atop the merged Phase 0–4 codebase:
 1. Simplify `/login` into a clean centered login card without the two-column left promo sidebar or the `"Use your assigned Registry email (e.g. name@registry.local)."` email hint line.
 2. Move `/change-password` into the logged-in `(app)` route group so signed-in users remain inside the persistent left-sidebar `AppShell` workspace with a simplified Account Security form (instead of redirecting to an unauthenticated card with a `"Back to sign in"` link).
-3. Replace the Phase 0/1–4 roadmap scaffold on `/` with genuinely workable, real-database role dashboards for **Admin** (Total Students, Overdue Balance, Fees Remaining Last 5, Awaiting Fees), **Staff** (Assessments Remaining, Pending Grading, Unpublished Marksheets, Published Students), and **Student** (Due Fees, Total Courses/Modules, Upcoming Assessments, Marksheet Status).
+3. Replace the Phase 0/1–4 roadmap scaffold on `/` with genuinely workable, real-database role dashboards for **Admin** (Total Students, Overdue Balance, Fees Remaining Last 5, Awaiting Fees), **Staff** (Assessments Remaining, Pending Grading, Unpublished Marksheets, Published Students), and **Student** (Due Fees, Total Courses/Modules, Upcoming Assessments, Marksheet Status), removing redundant top-right navigation links from the dashboard header since navigation is handled by the persistent left sidebar.
 
 ## Architecture Decisions
 
@@ -40,19 +41,19 @@ Task 1: Simplify AuthShell & LoginForm (/login centered, no email hint)
 
 ## Task List
 
-- [ ] Task 1: Simplify `/login` and `AuthShell` into a centered login card without email hint text
-- [ ] Task 2: Move `/change-password` into `(app)` layout and simplify Account Security UI (`AppShell` forced-rotation safe)
-- [ ] Task 3: Implement `src/features/dashboard/service.ts` for Admin, Staff, and Student metrics with PostgreSQL tests
-- [ ] Task 4: Build role-specific dashboard views (`admin-dashboard.tsx`, `staff-dashboard.tsx`, `student-dashboard.tsx`) and update `src/app/(app)/page.tsx`
-- [ ] Task 5: Update Playwright E2E assertions across phases, add `e2e/dashboard-and-auth.spec.ts`, and verify full build/test suite
+- [x] Task 1: Simplify `/login` and `AuthShell` into a centered login card without email hint text
+- [x] Task 2: Move `/change-password` into `(app)` layout and simplify Account Security UI (`AppShell` forced-rotation safe)
+- [x] Task 3: Implement `src/features/dashboard/service.ts` for Admin, Staff, and Student metrics with PostgreSQL tests
+- [x] Task 4: Build role-specific dashboard views (`admin-dashboard.tsx`, `staff-dashboard.tsx`, `student-dashboard.tsx`) and update `src/app/(app)/page.tsx`
+- [x] Task 5: Update Playwright E2E assertions across phases, add `e2e/dashboard-and-auth.spec.ts`, and verify full build/test suite
 
 ## Checkpoints
 
 ### Checkpoint 1 (After Tasks 1–3)
-- [ ] `/login` centered form & `(app)/change-password` navigation work cleanly; forced temp-password redirect still locks non-security pages
-- [ ] `src/features/dashboard/service.ts` PostgreSQL integration tests pass (`pnpm test`)
-- [ ] `pnpm typecheck && pnpm lint` pass
+- [x] `/login` centered form & `(app)/change-password` navigation work cleanly; forced temp-password redirect still locks non-security pages
+- [x] `src/features/dashboard/service.ts` PostgreSQL integration tests pass (`pnpm test`)
+- [x] `pnpm typecheck && pnpm lint` pass
 
 ### Checkpoint 2 (After Tasks 4–5)
-- [ ] Admin, Staff, and Student `/` dashboards render real live metrics cleanly
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across the entire app
+- [x] Admin, Staff, and Student `/` dashboards render real live metrics cleanly
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across the entire app

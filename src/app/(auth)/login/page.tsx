@@ -30,10 +30,7 @@ export default function LoginPage({
   searchParams: Promise<{ next?: string; setup?: string; reset?: string }>;
 }) {
   return (
-    <AuthShell
-      title="Sign in"
-      subtitle="Access Registry Administration, Academic Staff, or Student portals."
-    >
+    <AuthShell title="Sign in">
       <Suspense fallback={<div className="h-52 animate-pulse rounded-md bg-slate-100" />}>
         <LoginGate searchParams={searchParams} />
       </Suspense>

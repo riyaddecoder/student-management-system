@@ -111,7 +111,7 @@ test.describe('Phase 2: Fees & Payments E2E', () => {
 
     await signIn(page, 'admin@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByText('Phase 2 · Active')).toBeVisible();
+    await expect(page.getByText('Fees Remaining', { exact: true })).toBeVisible();
 
     await page
       .getByRole('navigation', { name: 'Primary sidebar navigation' })
@@ -149,7 +149,9 @@ test.describe('Phase 2: Fees & Payments E2E', () => {
       .click();
     await expect(page).toHaveURL(/\/$/);
 
-    const overdueRow = page.getByRole('row', { name: new RegExp(e2eStudentId) });
+    const overdueRow = page
+      .getByRole('region', { name: 'Overdue student fee balances' })
+      .getByRole('row', { name: new RegExp(e2eStudentId) });
     await expect(overdueRow).toBeVisible();
     await expect(overdueRow.getByText('$2,000.00')).toBeVisible();
     await overdueRow.getByRole('link', { name: 'Open Ledger' }).click();
