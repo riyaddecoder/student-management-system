@@ -167,6 +167,13 @@ test.describe('Phase 3: Assessment Submission E2E', () => {
       .getByLabel('Programme')
       .selectOption({ label: 'BUS-BBA — BBA Business Administration' });
     await dialog.getByLabel('Academic year').fill(String(TEST_YEAR));
+    await expect(dialog.getByText('1 enrolled in cohort')).toBeVisible();
+    await dialog
+      .getByPlaceholder('Search student by name or ID (up to 20 matches)…')
+      .fill('Other');
+    await expect(
+      dialog.locator('#assess-target-student option', { hasText: 'Other E2E Student' })
+    ).toHaveCount(1);
     await dialog.getByLabel('Module code').fill('BUS990');
     await dialog.getByLabel('Module name').fill('Cohort Isolated Business');
     await dialog.getByLabel('Assessment title').fill(otherCohortTitle);

@@ -23,15 +23,15 @@ test.describe('Change Phase 1: Login, Account Security & Role Dashboards E2E', (
     await signIn(page, 'admin@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
 
-    await page
-      .getByRole('navigation', { name: 'Primary sidebar navigation' })
-      .getByRole('link', { name: 'Account Security' })
-      .click();
+    const primaryNav = page.getByRole('navigation', { name: 'Primary sidebar navigation' });
+    await expect(primaryNav.getByRole('link', { name: 'Account Security' })).toHaveCount(0);
+    await expect(page.locator('header').getByText('ADMIN', { exact: true })).toHaveCount(0);
+    await expect(page.locator('aside').getByText('ADMIN', { exact: true })).toHaveCount(0);
+
+    await page.locator('aside').getByRole('link', { name: 'Change password' }).click();
     await expect(page).toHaveURL(/\/change-password/);
 
-    await expect(
-      page.getByRole('navigation', { name: 'Primary sidebar navigation' })
-    ).toBeVisible();
+    await expect(primaryNav).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Account Security' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Back to sign in' })).toHaveCount(0);
   });
@@ -53,6 +53,8 @@ test.describe('Change Phase 1: Login, Account Security & Role Dashboards E2E', (
     // 2. Staff dashboard
     await signIn(page, 'staff@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('header').getByText('STAFF', { exact: true })).toHaveCount(0);
+    await expect(page.locator('aside').getByText('STAFF', { exact: true })).toHaveCount(0);
     await expect(page.getByText(/^Role: /)).toHaveCount(0);
     await expect(page.getByRole('main').getByRole('link', { name: 'Assessments', exact: true })).toHaveCount(0);
     await expect(page.getByText('Assessments Remaining')).toBeVisible();

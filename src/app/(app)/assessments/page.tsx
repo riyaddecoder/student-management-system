@@ -6,10 +6,7 @@ import {
   listStaffAssessments,
   listStudentAssessments,
 } from '@/features/assessment-submission/service';
-import {
-  listActiveProgrammes,
-  listStudentsSummary,
-} from '@/features/student-enrolment/service';
+import { listActiveProgrammes } from '@/features/student-enrolment/service';
 import { getEnv } from '@/lib/env';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { StaffAssessmentsView } from '@/components/assessments/staff-assessments-view';
@@ -19,10 +16,9 @@ async function AssessmentsContent() {
   const actor = await requirePageUser();
 
   if (actor.role === 'STAFF') {
-    const [assessments, programmes, allStudents] = await Promise.all([
+    const [assessments, programmes] = await Promise.all([
       listStaffAssessments(),
       listActiveProgrammes(),
-      listStudentsSummary(),
     ]);
 
     const serialized = assessments.map((a) => ({
@@ -56,21 +52,10 @@ async function AssessmentsContent() {
       })),
     }));
 
-    const studentOptions = allStudents
-      .filter((s) => s.status === 'ENROLLED')
-      .map((s) => ({
-        id: s.id,
-        studentId: s.studentId,
-        fullName: s.fullName,
-        programmeId: s.programmeId,
-        academicYear: s.academicYear,
-      }));
-
     return (
       <StaffAssessmentsView
         assessments={serialized}
         programmes={programmes}
-        students={studentOptions}
       />
     );
   }
