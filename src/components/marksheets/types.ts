@@ -6,6 +6,11 @@ export interface SerializedMarksheetAssessment {
   moduleCode: string;
   moduleName: string;
   deadline: string;
+  programmeId: string;
+  programmeCode: string;
+  academicYear: number;
+  targetStudentId: string | null;
+  targetStudentStudentId: string | null;
 }
 
 export interface SerializedMarksheetStudentRow {
@@ -13,6 +18,7 @@ export interface SerializedMarksheetStudentRow {
   studentId: string;
   fullName: string;
   email: string;
+  programmeId: string;
   programmeCode: string;
   academicYear: number;
   enrolmentStatus: string;

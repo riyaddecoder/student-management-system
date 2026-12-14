@@ -139,8 +139,14 @@ export function StaffDashboard({ data }: { data: StaffDashboardData }) {
                     {data.upcomingAssessments.map((item) => (
                       <TableRow key={item.id}>
                         <TableCell>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <Badge variant="secondary">{item.moduleCode}</Badge>
+                            <Badge variant="outline">
+                              {item.programmeCode} · {item.academicYear}
+                            </Badge>
+                            {item.targetStudentLabel ? (
+                              <Badge variant="warning">{item.targetStudentLabel}</Badge>
+                            ) : null}
                           </div>
                           <div className="mt-1 font-medium text-slate-900">{item.title}</div>
                         </TableCell>

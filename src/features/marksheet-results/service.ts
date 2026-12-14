@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
+import { isStudentEligibleForAssessment } from '@/features/assessment-submission/domain';
 import { createAssessmentLookupContract } from '@/features/assessment-submission/service';
 import type { AssessmentSummary } from '@/features/assessment-submission/contracts';
 import { createStudentLookupContract, getStudentByUserId } from '@/features/student-enrolment/service';
@@ -23,11 +24,19 @@ export async function upsertAssessmentGrade(
   const [assessment, student] = await Promise.all([
     prisma.assessment.findUnique({
       where: { id: input.assessmentId },
-      select: { id: true, title: true, moduleCode: true, moduleName: true },
+      select: {
+        id: true,
+        title: true,
+        moduleCode: true,
+        moduleName: true,
+        programmeId: true,
+        academicYear: true,
+        targetStudentId: true,
+      },
     }),
     prisma.student.findUnique({
       where: { id: input.studentRecordId },
-      select: { id: true, studentId: true },
+      select: { id: true, studentId: true, programmeId: true, academicYear: true },
     }),
   ]);
 
@@ -36,6 +45,12 @@ export async function upsertAssessmentGrade(
   }
   if (!student) {
     throw new AppError('NOT_FOUND', 'Student record was not found.');
+  }
+  if (!isStudentEligibleForAssessment(student, assessment)) {
+    throw new AppError(
+      'FORBIDDEN',
+      'This student is outside the programme, academic year, or target restriction for this assessment.'
+    );
   }
 
   const classification = classifyScore(input.score);
@@ -202,6 +217,7 @@ export interface StaffMarksheetStudentRow {
   studentId: string;
   fullName: string;
   email: string;
+  programmeId: string;
   programmeCode: string;
   academicYear: number;
   enrolmentStatus: string;
@@ -290,6 +306,7 @@ export async function getStaffMarksheetWorkbench(
       studentId: student.studentId,
       fullName: student.fullName,
       email: student.email,
+      programmeId: student.programmeId,
       programmeCode: student.programmeCode,
       academicYear: student.academicYear,
       enrolmentStatus: student.status,

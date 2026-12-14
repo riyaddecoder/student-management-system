@@ -25,11 +25,14 @@ describe('Marksheet & Results service (PostgreSQL)', () => {
   const createdAssessmentIds: string[] = [];
   const TEST_YEAR = 2048;
 
+  let adminId: string;
   let staffId: string;
+  let progId: string;
   let student1UserId: string;
   let student1RecordId: string;
   let student2UserId: string;
   let student2RecordId: string;
+  let otherStudentRecordId: string;
   let assessment1Id: string;
   let assessment2Id: string;
 
@@ -51,12 +54,17 @@ describe('Marksheet & Results service (PostgreSQL)', () => {
       },
     });
     staffId = staff.id;
+    adminId = admin.id;
     createdUserIds.push(admin.id, staff.id);
 
     const prog = await prisma.programme.create({
       data: { code: `MK-${Date.now()}`, name: 'Test Marksheet Programme' },
     });
-    createdProgrammeIds.push(prog.id);
+    const otherProg = await prisma.programme.create({
+      data: { code: `MK-OTH-${Date.now()}`, name: 'Other Marksheet Programme' },
+    });
+    progId = prog.id;
+    createdProgrammeIds.push(prog.id, otherProg.id);
 
     const mail = new NullMailProvider();
     const s1 = await createStudentRecord(
@@ -88,11 +96,27 @@ describe('Marksheet & Results service (PostgreSQL)', () => {
       { prisma, mail, appUrl: 'http://localhost:3000' }
     );
 
+    const s3Other = await createStudentRecord(
+      adminId,
+      {
+        fullName: 'Other Cohort Student',
+        email: `mark-s3-${Date.now()}@registry.local`,
+        dateOfBirth: '2003-06-06',
+        programmeId: createdProgrammeIds[1],
+        academicYear: TEST_YEAR,
+        status: 'ENROLLED',
+        onboardingMode: 'invite',
+        sendEmail: false,
+      },
+      { prisma, mail, appUrl: 'http://localhost:3000' }
+    );
+
     student1UserId = s1.student.userId;
     student1RecordId = s1.student.id;
     student2UserId = s2.student.userId;
     student2RecordId = s2.student.id;
-    createdUserIds.push(student1UserId, student2UserId);
+    otherStudentRecordId = s3Other.student.id;
+    createdUserIds.push(student1UserId, student2UserId, s3Other.student.userId);
 
     const a1 = await createAssessment(
       staffId,
@@ -225,5 +249,16 @@ describe('Marksheet & Results service (PostgreSQL)', () => {
     expect(wbS1?.averageScore).toBe(72);
     expect(wbS2?.isPublished).toBe(false);
     expect(wbS2?.gradedCount).toBe(1);
+    expect(wbS1?.programmeId).toBe(progId);
+    expect(workbench.assessments[0]?.programmeId).toBeTruthy();
+
+    // 6. Cross-cohort grading blocked server-side
+    await expect(
+      upsertAssessmentGrade(
+        staffId,
+        { assessmentId: assessment1Id, studentRecordId: otherStudentRecordId, score: 75 },
+        prisma
+      )
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });

@@ -80,13 +80,13 @@
 **Description:** Update `src/app/(app)/assessments/page.tsx`, `StaffAssessmentsView`, `CreateAssessmentDialog`, and `StudentAssessmentsView` so Staff must select `Programme` and `Academic Year` (plus an optional Student filtered dynamically by that Programme + Year) when creating assessments, and display cohort/target badges. Update `getStaffMarksheetWorkbench`, `upsertAssessmentGrade` (server-side guard), and `StaffMarksheetView` so each assessment's grading sheet shows only eligible students. Update `getStudentDashboardData` & `getStaffDashboardData` in `src/features/dashboard/service.ts` so `Total Courses`, `Upcoming Assessments`, and `Pending Uploads` strictly reflect cohort/targeted assessments.
 
 **Acceptance criteria:**
-- [ ] `CreateAssessmentDialog` provides required `Programme` select, required `Academic Year` input, and optional `Assign to Student` select filtered to matching enrolled students (defaulting to `"All students in Programme & Year"`).
-- [ ] `/marksheets` grading table filters rows to eligible students for the selected assessment, and `upsertAssessmentGrade` rejects cross-cohort grading server-side.
-- [ ] Student `/` dashboard `Total Courses` and `Upcoming Assessments` count only eligible assessments for that student.
+- [x] `CreateAssessmentDialog` provides required `Programme` select, required `Academic Year` input, and optional `Assign to Student` select filtered to matching enrolled students (defaulting to `"All students in Programme & Year"`).
+- [x] `/marksheets` grading table filters rows to eligible students for the selected assessment, and `upsertAssessmentGrade` rejects cross-cohort grading server-side.
+- [x] Student `/` dashboard `Total Courses` and `Upcoming Assessments` count only eligible assessments for that student.
 
 **Verification:**
-- [ ] Integration tests pass: `pnpm test tests/integration/marksheet-results tests/integration/dashboard`
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Integration tests pass: `pnpm test tests/integration/marksheet-results tests/integration/dashboard`
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
 
 **Dependencies:** Task 2
 
