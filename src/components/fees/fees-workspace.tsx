@@ -1,11 +1,11 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  AlertTriangle,
+  ArrowRight,
   CalendarClock,
-  CreditCard,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -31,10 +31,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { ProgrammeFeeDialog, type ProgrammeFeePrefill } from './programme-fee-dialog';
-import { RecordPaymentDialog } from './record-payment-dialog';
 import {
-  FEE_STATUS_BADGE_VARIANT,
-  FEE_STATUS_LABELS,
   formatCentsUsd,
   type ProgrammeOption,
   type SerializedLedgerRow,
@@ -76,7 +73,6 @@ export function FeesWorkspace({
 
   const [feeDialogOpen, setFeeDialogOpen] = React.useState(false);
   const [feePrefill, setFeePrefill] = React.useState<ProgrammeFeePrefill | null>(null);
-  const [activeLedger, setActiveLedger] = React.useState<SerializedLedgerRow | null>(null);
   const [busyKey, setBusyKey] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<{ ok: boolean; text: string } | null>(null);
 
@@ -147,40 +143,16 @@ export function FeesWorkspace({
   return (
     <div className="space-y-6">
       {/* KPI Summary Strip */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
             <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
-              Total Outstanding
+              Configured Schedules
             </span>
-            <CardTitle className="text-2xl tabular-nums">
-              {formatCentsUsd(stats.totalOutstandingCents)}
-            </CardTitle>
+            <CardTitle className="text-2xl tabular-nums">{programmeFees.length}</CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-slate-500">
-            Real-time balance across {stats.assignedCount} assigned{' '}
-            {stats.assignedCount === 1 ? 'fee' : 'fees'}
-          </CardContent>
-        </Card>
-
-        <Card className={stats.overdueCount > 0 ? 'border-red-200 bg-red-50/40' : undefined}>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Overdue Accounts
-              </span>
-              {stats.overdueCount > 0 ? (
-                <AlertTriangle className="h-4 w-4 text-red-600" aria-hidden="true" />
-              ) : null}
-            </div>
-            <CardTitle
-              className={`text-2xl tabular-nums ${stats.overdueCount > 0 ? 'text-red-700' : ''}`}
-            >
-              {stats.overdueCount}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-slate-600">
-            Students with unpaid balance past due date
+            Active programme &amp; cohort fee definitions
           </CardContent>
         </Card>
 
@@ -194,7 +166,7 @@ export function FeesWorkspace({
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-slate-500">
-            Students linked to programme tuition schedule
+            Students linked to a programme tuition schedule
           </CardContent>
         </Card>
 
@@ -206,7 +178,7 @@ export function FeesWorkspace({
             <CardTitle className="text-2xl tabular-nums">{stats.unassignedCount}</CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-slate-500">
-            Enrolled students without an assigned fee record
+            Students without an assigned fee record
           </CardContent>
         </Card>
       </div>
@@ -237,11 +209,7 @@ export function FeesWorkspace({
                 </span>
               </Button>
             ) : null}
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => openProgrammeFeeDialog(null)}
-            >
+            <Button type="button" size="sm" onClick={() => openProgrammeFeeDialog(null)}>
               <Plus className="h-3.5 w-3.5" />
               <span>Configure Programme Fee</span>
             </Button>
@@ -311,7 +279,7 @@ export function FeesWorkspace({
         </div>
       ) : null}
 
-      {/* Student Fee Ledger Filter Toolbar */}
+      {/* Student Fee Assignment Filter Toolbar */}
       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
         <form
           onSubmit={handleSearchSubmit}
@@ -324,7 +292,7 @@ export function FeesWorkspace({
             />
             <Input
               type="search"
-              aria-label="Search fee ledger by name, Student ID, or email"
+              aria-label="Search students for fee assignment"
               placeholder="Search student name, SMS-ID…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -333,7 +301,7 @@ export function FeesWorkspace({
           </div>
 
           <Select
-            aria-label="Filter fee ledger by programme"
+            aria-label="Filter fee assignment by programme"
             value={programmeId}
             onChange={(e) => {
               navigateWithFilters({ query, programmeId: e.target.value, status, page: 1 });
@@ -349,7 +317,7 @@ export function FeesWorkspace({
           </Select>
 
           <Select
-            aria-label="Filter fee ledger by payment status"
+            aria-label="Filter by fee assignment status"
             value={status}
             onChange={(e) => {
               navigateWithFilters({
@@ -361,12 +329,12 @@ export function FeesWorkspace({
             }}
             className="sm:w-44"
           >
-            <option value="">All statuses</option>
-            <option value="OVERDUE">Overdue</option>
-            <option value="UNPAID">Unpaid</option>
-            <option value="PARTIAL">Partial</option>
-            <option value="PAID">Paid</option>
-            <option value="UNASSIGNED">Unassigned</option>
+            <option value="">All students</option>
+            <option value="UNASSIGNED">Awaiting Fee Assignment</option>
+            <option value="UNPAID">Assigned (Unpaid)</option>
+            <option value="PARTIAL">Assigned (Partial)</option>
+            <option value="OVERDUE">Assigned (Overdue)</option>
+            <option value="PAID">Assigned (Paid)</option>
           </Select>
 
           <div className="flex items-center gap-2">
@@ -388,14 +356,14 @@ export function FeesWorkspace({
           </div>
         </form>
 
-        <span id="fees-table-caption" className="text-xs text-slate-500">
+        <span id="fees-assignment-caption" className="text-xs text-slate-500">
           Showing {ledgers.length} of {pagination.totalItems} students
         </span>
       </div>
 
-      {/* Student Fee Ledger Table */}
+      {/* Student Fee Assignment Table */}
       <TableContainer
-        labelledBy="fees-table-caption"
+        labelledBy="fees-assignment-caption"
         className={isPending ? 'opacity-70 transition-opacity' : undefined}
       >
         <Table>
@@ -403,19 +371,18 @@ export function FeesWorkspace({
             <TableRow>
               <TableHead>Student</TableHead>
               <TableHead>Programme</TableHead>
+              <TableHead className="text-right">Programme Fee</TableHead>
               <TableHead className="text-right">Assigned Fee</TableHead>
-              <TableHead className="text-right">Paid</TableHead>
-              <TableHead className="text-right">Outstanding</TableHead>
               <TableHead>Due Date</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>Assignment</TableHead>
+              <TableHead className="text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {ledgers.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="py-10 text-center text-sm text-slate-500">
-                  No student fee records match the selected filters.
+                <TableCell colSpan={7} className="py-10 text-center text-sm text-slate-500">
+                  No student records match the selected filters.
                 </TableCell>
               </TableRow>
             ) : (
@@ -433,62 +400,45 @@ export function FeesWorkspace({
                       <div className="font-medium text-slate-800">{row.programmeCode}</div>
                       <div className="text-xs text-slate-500">Cohort {row.academicYear}</div>
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs tabular-nums">
+                    <TableCell className="text-right font-mono text-xs tabular-nums text-slate-700">
+                      {row.configuredProgrammeFee
+                        ? formatCentsUsd(row.configuredProgrammeFee.amountCents)
+                        : '—'}
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-xs font-semibold tabular-nums text-slate-900">
                       {sf ? formatCentsUsd(sf.assignedAmountCents) : '—'}
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-xs tabular-nums text-emerald-700">
-                      {sf ? formatCentsUsd(sf.paidCents) : '—'}
-                    </TableCell>
-                    <TableCell
-                      className={`text-right font-mono text-xs font-semibold tabular-nums ${
-                        sf?.status === 'OVERDUE' ? 'text-red-700' : 'text-slate-900'
-                      }`}
-                    >
-                      {sf ? formatCentsUsd(sf.outstandingCents) : '—'}
                     </TableCell>
                     <TableCell>
                       {sf ? (
-                        <div>
-                          <div className="text-xs text-slate-800">{sf.dueDate}</div>
-                          {sf.daysOverdue > 0 ? (
-                            <div className="text-[11px] font-medium text-red-700">
-                              {sf.daysOverdue}d overdue
-                            </div>
-                          ) : null}
-                        </div>
+                        <span className="text-xs text-slate-800">{sf.dueDate}</span>
+                      ) : row.configuredProgrammeFee ? (
+                        <span className="text-xs text-slate-500">
+                          {row.configuredProgrammeFee.dueDate}
+                        </span>
                       ) : (
-                        <span className="text-xs text-slate-400">Not assigned</span>
+                        <span className="text-xs text-slate-400">Not configured</span>
                       )}
                     </TableCell>
                     <TableCell>
                       {sf ? (
-                        <Badge variant={FEE_STATUS_BADGE_VARIANT[sf.status]}>
-                          {FEE_STATUS_LABELS[sf.status]}
-                        </Badge>
+                        <Badge variant="success">Assigned</Badge>
                       ) : (
-                        <Badge variant="outline">Unassigned</Badge>
+                        <Badge variant="outline">Awaiting Assignment</Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
                       {sf ? (
-                        <Button
-                          type="button"
-                          variant={sf.outstandingCents > 0 ? 'default' : 'outline'}
-                          size="sm"
-                          onClick={() => setActiveLedger(row)}
-                          aria-label={`Manage payments for ${row.studentId}`}
+                        <Link
+                          href={`/payments?query=${encodeURIComponent(row.studentId)}`}
+                          className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 hover:bg-slate-50"
                         >
-                          <CreditCard className="h-3.5 w-3.5" />
-                          <span>
-                            {sf.outstandingCents > 0
-                              ? 'Record Payment'
-                              : `Payments (${sf.payments.length})`}
-                          </span>
-                        </Button>
+                          <span>Payments</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
                       ) : row.configuredProgrammeFee ? (
                         <Button
                           type="button"
-                          variant="outline"
+                          variant="default"
                           size="sm"
                           disabled={busyKey === row.studentRecordId}
                           onClick={() => handleAssignStudentFee(row.studentRecordId)}
@@ -573,12 +523,6 @@ export function FeesWorkspace({
           setFeeDialogOpen(false);
           setFeePrefill(null);
         }}
-      />
-
-      <RecordPaymentDialog
-        open={activeLedger !== null}
-        ledger={activeLedger}
-        onClose={() => setActiveLedger(null)}
       />
     </div>
   );

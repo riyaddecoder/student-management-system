@@ -21,6 +21,16 @@ export interface PaymentTransactionSummary {
   createdAt: Date;
 }
 
+export interface PaymentTransactionLedgerRow extends PaymentTransactionSummary {
+  studentFeeId: string;
+  studentRecordId: string;
+  studentId: string;
+  fullName: string;
+  programmeCode: string;
+  academicYear: number;
+  recordedByName: string | null;
+}
+
 export interface StudentFeeSummary {
   studentFeeId: string;
   studentRecordId: string;

@@ -22,6 +22,16 @@ export interface SerializedPaymentTransaction {
   createdAt: string;
 }
 
+export interface SerializedTransactionLedgerRow extends SerializedPaymentTransaction {
+  studentFeeId: string;
+  studentRecordId: string;
+  studentId: string;
+  fullName: string;
+  programmeCode: string;
+  academicYear: number;
+  recordedByName: string | null;
+}
+
 export interface SerializedStudentFee {
   studentFeeId: string;
   assignedAmountCents: number;

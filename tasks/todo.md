@@ -11,14 +11,14 @@
 **Description:** Separate Admin Fees setup/assignment (`/fees`) and Payments collection/transaction history (`/payments`) into dedicated left-sidebar pages. Add `listPaymentTransactions()` to `src/features/fees-payments/service.ts` + schema/contracts, update `AppShell` navigation and breadcrumbs, refactor `/fees` to `FeesSetupWorkspace`, create `/payments` with `PaymentsWorkspace`, and point Admin Dashboard KPI/table links to the appropriate `/fees` or `/payments` destination.
 
 **Acceptance criteria:**
-- [ ] Admin left sidebar lists `Fees` (`/fees`) and `Payments` (`/payments`) as separate navigation links; `STAFF` and `STUDENT` see neither and receive `403` on `/fees` and `/payments`.
-- [ ] `/fees` displays Programme Fee Schedules (`Configure`/`Edit`/`Assign Missing Programme Fees`) and Student Fee Assignment table (`Assign Fee`), without payment recording UI.
-- [ ] `/payments` displays Student Fee Balances (search, programme, overdue/unpaid/partial/paid filters, `Record Payment` modal) plus a **Payment Transactions** table showing recent transactions with reference numbers, dates, amounts, and recording officer.
-- [ ] Admin Dashboard links point overdue/payment actions to `/payments?...` and awaiting-fee actions to `/fees?...`.
+- [x] Admin left sidebar lists `Fees` (`/fees`) and `Payments` (`/payments`) as separate navigation links; `STAFF` and `STUDENT` see neither and receive `403` on `/fees` and `/payments`.
+- [x] `/fees` displays Programme Fee Schedules (`Configure`/`Edit`/`Assign Missing Programme Fees`) and Student Fee Assignment table (`Assign Fee`), without payment recording UI.
+- [x] `/payments` displays Student Fee Balances (search, programme, overdue/unpaid/partial/paid filters, `Record Payment` modal) plus a **Payment Transactions** table showing recent transactions with reference numbers, dates, amounts, and recording officer.
+- [x] Admin Dashboard links point overdue/payment actions to `/payments?...` and awaiting-fee actions to `/fees?...`.
 
 **Verification:**
-- [ ] Integration tests pass: `pnpm test tests/integration/fees-payments/fees.test.ts`
-- [ ] Build & typecheck pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Integration tests pass: `pnpm test tests/integration/fees-payments/fees.test.ts`
+- [x] Build & typecheck pass: `pnpm typecheck && pnpm lint && pnpm build`
 
 **Dependencies:** None
 

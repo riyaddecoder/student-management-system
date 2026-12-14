@@ -39,7 +39,7 @@ Task 4: Update & expand Playwright E2E specs across Fees/Payments/Assessments/Ma
 
 ## Task List
 
-- [ ] Task 1: Split Admin `/fees` (Fee Schedules & Assignment) and `/payments` (Ledgers, Record Payment & Transaction History) + update sidebar & Admin Dashboard links
+- [x] Task 1: Split Admin `/fees` (Fee Schedules & Assignment) and `/payments` (Ledgers, Record Payment & Transaction History) + update sidebar & Admin Dashboard links
 - [ ] Task 2: Migrate `Assessment` schema (`programmeId`, `academicYear`, optional `targetStudentId`) and enforce eligibility in `assessment-submission` service + seed + unit/integration tests
 - [ ] Task 3: Update Staff Create Assessment UI (Programme, Year, optional Student filter), Marksheets student scoping (`service` + UI), and Student/Staff dashboard queries + integration tests
 - [ ] Task 4: Update Playwright E2E suite for `/fees` vs `/payments` and cohort-scoped assessments/marksheets, then verify full build & test suite

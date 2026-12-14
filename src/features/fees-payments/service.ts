@@ -4,12 +4,14 @@ import { AppError } from '@/lib/errors';
 import type {
   FeesLookupContract,
   OverdueStudentSummary,
+  PaymentTransactionLedgerRow,
   ProgrammeFeeSummary,
   StudentFeeSummary,
 } from './contracts';
 import { computeFeeSummary, formatCurrencyCents, toUtcDateKey } from './domain';
 import type {
   FeeFilterInput,
+  PaymentTransactionFilterInput,
   RecordPaymentInput,
   UpsertProgrammeFeeInput,
 } from './schemas';
@@ -633,6 +635,108 @@ export async function searchStudentLedgers(
       overdueCount,
       totalOutstandingCents,
     },
+  };
+}
+
+export interface ListPaymentTransactionsResult {
+  items: PaymentTransactionLedgerRow[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+  };
+  totalCollectedCents: number;
+}
+
+export async function listPaymentTransactions(
+  filters: PaymentTransactionFilterInput,
+  prismaClient?: PrismaClient
+): Promise<ListPaymentTransactionsResult> {
+  const prisma = prismaClient ?? db;
+
+  const studentWhere: Prisma.StudentWhereInput = {};
+  if (filters.programmeId) {
+    studentWhere.programmeId = filters.programmeId;
+  }
+
+  const where: Prisma.PaymentTransactionWhereInput = {};
+  if (filters.programmeId) {
+    where.studentFee = { student: studentWhere };
+  }
+  if (filters.query) {
+    where.OR = [
+      { referenceNumber: { contains: filters.query, mode: 'insensitive' } },
+      { notes: { contains: filters.query, mode: 'insensitive' } },
+      {
+        studentFee: {
+          student: {
+            OR: [
+              { fullName: { contains: filters.query, mode: 'insensitive' } },
+              { studentId: { contains: filters.query, mode: 'insensitive' } },
+              { email: { contains: filters.query, mode: 'insensitive' } },
+            ],
+          },
+        },
+      },
+    ];
+  }
+
+  const [rows, totalItems, aggregate] = await Promise.all([
+    prisma.paymentTransaction.findMany({
+      where,
+      include: {
+        recordedBy: { select: { name: true } },
+        studentFee: {
+          select: {
+            id: true,
+            student: {
+              select: {
+                id: true,
+                studentId: true,
+                fullName: true,
+                academicYear: true,
+                programme: { select: { code: true } },
+              },
+            },
+          },
+        },
+      },
+      orderBy: [{ paymentDate: 'desc' }, { createdAt: 'desc' }],
+      skip: (filters.page - 1) * filters.pageSize,
+      take: filters.pageSize,
+    }),
+    prisma.paymentTransaction.count({ where }),
+    prisma.paymentTransaction.aggregate({
+      _sum: { amountCents: true },
+    }),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / filters.pageSize));
+
+  return {
+    items: rows.map((row) => ({
+      id: row.id,
+      studentFeeId: row.studentFee.id,
+      studentRecordId: row.studentFee.student.id,
+      studentId: row.studentFee.student.studentId,
+      fullName: row.studentFee.student.fullName,
+      programmeCode: row.studentFee.student.programme.code,
+      academicYear: row.studentFee.student.academicYear,
+      amountCents: row.amountCents,
+      paymentDate: row.paymentDate,
+      referenceNumber: row.referenceNumber,
+      notes: row.notes,
+      recordedByName: row.recordedBy?.name ?? null,
+      createdAt: row.createdAt,
+    })),
+    pagination: {
+      page: filters.page,
+      pageSize: filters.pageSize,
+      totalItems,
+      totalPages,
+    },
+    totalCollectedCents: aggregate._sum.amountCents ?? 0,
   };
 }
 

@@ -37,6 +37,7 @@ export async function upsertProgrammeFeeAction(input: unknown): Promise<
 
     const saved = await upsertProgrammeFee(actor.id, parsed.data);
     revalidatePath('/fees');
+    revalidatePath('/payments');
     revalidatePath('/');
 
     return {
@@ -73,6 +74,7 @@ export async function assignStudentFeeAction(input: unknown): Promise<
 
     const assigned = await assignStudentFeeFromProgramme(actor.id, parsed.data.studentRecordId);
     revalidatePath('/fees');
+    revalidatePath('/payments');
     revalidatePath('/');
 
     return {
@@ -97,6 +99,7 @@ export async function syncMissingProgrammeFeesAction(): Promise<
     const actor = await requireRole(['ADMIN']);
     const summary = await syncMissingProgrammeFees(actor.id);
     revalidatePath('/fees');
+    revalidatePath('/payments');
     revalidatePath('/');
 
     return { ok: true, data: summary };
@@ -129,6 +132,7 @@ export async function recordPaymentAction(input: unknown): Promise<
 
     const updated = await recordPaymentTransaction(actor.id, parsed.data);
     revalidatePath('/fees');
+    revalidatePath('/payments');
     revalidatePath('/');
 
     return {
