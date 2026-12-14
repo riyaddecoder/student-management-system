@@ -1,5 +1,6 @@
-# Tasks: Dashboard, Login & Account Security Refinement
+# Tasks: Change Phase 1 — Dashboard, Login & Account Security Refinement
 
+**Phase ID:** `change-phase-1`  
 **Plan:** [plan.md](./plan.md)  
 **Completed Archives:** [Phase 0](./archive/phase-0-core-foundation/todo.md) | [Phase 1](./archive/phase-1-student-enrolment/todo.md) | [Phase 2](./archive/phase-2-fees-payments/todo.md) | [Phase 3](./archive/phase-3-assessment-submission/todo.md) | [Phase 4](./archive/phase-4-marksheet-results/todo.md)  
 **Standing Quality Gate:** Every task must satisfy both its task-level acceptance criteria and the project [Definition of Done](../.agents/skills/planning-and-task-breakdown/references/shared/definition-of-done.md).

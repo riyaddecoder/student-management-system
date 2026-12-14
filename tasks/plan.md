@@ -1,5 +1,6 @@
-# Implementation Plan: Dashboard, Login & Account Security Refinement
+# Implementation Plan: Change Phase 1 — Dashboard, Login & Account Security Refinement
 
+**Phase ID:** `change-phase-1` (follows Phases 0–4)  
 **Capability map:** [capability-map.md](../spec/capability-map.md)  
 **Statement of intent:** [student-registry-system.md](../docs/intent/student-registry-system.md)  
 **Completed archives:** [Phase 0](./archive/phase-0-core-foundation/plan.md), [Phase 1](./archive/phase-1-student-enrolment/plan.md), [Phase 2](./archive/phase-2-fees-payments/plan.md), [Phase 3](./archive/phase-3-assessment-submission/plan.md), [Phase 4](./archive/phase-4-marksheet-results/plan.md)  
@@ -7,7 +8,7 @@
 
 ## Overview
 
-Refine the Registry workspace UX on a new branch (`feat/ux-dashboard-security-refinement`) atop the merged Phase 0–4 codebase (`main`):
+Implement **Change Phase 1 (`change-phase-1`)** on a feature branch (e.g., `fix/login-dashboard-upadate` rebased/fast-forwarded onto `main`) atop the merged Phase 0–4 codebase:
 1. Simplify `/login` into a clean centered login card without the two-column left promo sidebar or the `"Use your assigned Registry email (e.g. name@registry.local)."` email hint line.
 2. Move `/change-password` into the logged-in `(app)` route group so signed-in users remain inside the persistent left-sidebar `AppShell` workspace with a simplified Account Security form (instead of redirecting to an unauthenticated card with a `"Back to sign in"` link).
 3. Replace the Phase 0/1–4 roadmap scaffold on `/` with genuinely workable, real-database role dashboards for **Admin** (Total Students, Overdue Balance, Fees Remaining Last 5, Awaiting Fees), **Staff** (Assessments Remaining, Pending Grading, Unpublished Marksheets, Published Students), and **Student** (Due Fees, Total Courses/Modules, Upcoming Assessments, Marksheet Status).
