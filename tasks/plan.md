@@ -1,75 +1,58 @@
-# Implementation Plan: Marksheet & Results (`marksheet-results` — Phase 4)
+# Implementation Plan: Dashboard, Login & Account Security Refinement
 
 **Capability map:** [capability-map.md](../spec/capability-map.md)  
 **Statement of intent:** [student-registry-system.md](../docs/intent/student-registry-system.md)  
-**Completed archives:** [Phase 0](./archive/phase-0-core-foundation/plan.md) (`core-foundation`), [Phase 1](./archive/phase-1-student-enrolment/plan.md) (`student-enrolment`), [Phase 2](./archive/phase-2-fees-payments/plan.md) (`fees-payments`), [Phase 3](./archive/phase-3-assessment-submission/plan.md) (`assessment-submission`)  
+**Completed archives:** [Phase 0](./archive/phase-0-core-foundation/plan.md), [Phase 1](./archive/phase-1-student-enrolment/plan.md), [Phase 2](./archive/phase-2-fees-payments/plan.md), [Phase 3](./archive/phase-3-assessment-submission/plan.md), [Phase 4](./archive/phase-4-marksheet-results/plan.md)  
 **Task tracker:** [todo.md](./todo.md)
 
 ## Overview
 
-Implement the final capability workflow, **Phase 4: Marksheet & Results (`marksheet-results`)**, on a dedicated feature branch (`feat/phase-4-marksheet-results`) atop `main`. Academic Staff can enter numeric grades (`0–100`) per student per assessment with automatic classification (`Distinction ≥ 70`, `Merit ≥ 60`, `Pass ≥ 40`, `Fail < 40`), publish all results at once, or explicitly publish/withhold marksheets per student. Students can view their own marksheet on `/marksheets` strictly after their results have been published, with zero server-side leakage when withheld or unpublished.
+Refine the Registry workspace UX on a new branch (`feat/ux-dashboard-security-refinement`) atop the merged Phase 0–4 codebase (`main`):
+1. Simplify `/login` into a clean centered login card without the two-column left promo sidebar or the `"Use your assigned Registry email (e.g. name@registry.local)."` email hint line.
+2. Move `/change-password` into the logged-in `(app)` route group so signed-in users remain inside the persistent left-sidebar `AppShell` workspace with a simplified Account Security form (instead of redirecting to an unauthenticated card with a `"Back to sign in"` link).
+3. Replace the Phase 0/1–4 roadmap scaffold on `/` with genuinely workable, real-database role dashboards for **Admin** (Total Students, Overdue Balance, Fees Remaining Last 5, Awaiting Fees), **Staff** (Assessments Remaining, Pending Grading, Unpublished Marksheets, Published Students), and **Student** (Due Fees, Total Courses/Modules, Upcoming Assessments, Marksheet Status).
 
 ## Architecture Decisions
 
-- **One-Way Feature Dependencies:** `src/features/marksheet-results/` consumes only `core-foundation` (`dal.ts`, `AuditLog`), `student-enrolment` (`contracts.ts` / `getStudentByUserId`), and `assessment-submission` (`contracts.ts` / `listAssessments` & `listSubmissionsForAssessment`). Upstream modules never import `marksheet-results`.
-- **Precision-Safe Numeric Scores (`0–100`):** Validate `0 <= score <= 100` rounded to at most 2 decimal places (`Math.round(n * 100) / 100`) in Zod (`UpsertGradeSchema`), store in `AssessmentGrade.score` (`Float`), and derive `ResultClassification` (`DISTINCTION ≥ 70`, `MERIT ≥ 60`, `PASS ≥ 40`, `FAIL < 40`) deterministically on write inside `domain.ts`.
-- **Server-Side Result Withholding (Zero Grade Leakage):** `getStudentMarksheet(studentUserId)` inspects `StudentResultRelease.isPublished` BEFORE querying or serializing `AssessmentGrade` rows. When `release?.isPublished !== true`, it returns `{ published: false, publishedAt: null, averageScore: null, overallClassification: null, entries: [] }` so unpublished scores never appear in React Server Component payloads, DOM, or API responses.
-- **Submission-Optional Grading with Context:** `AssessmentGrade` joins `(assessmentId, studentId)` directly rather than requiring an uploaded file FK, allowing Staff to enter `0` or practical scores even when a student did not upload, while the Staff workbench displays submission timeliness (`On Time`, `Late`, `No Submission`) next to each row.
-- **Bulk Publish-All + Per-Student Publish/Withhold:** `publishAllStudentResults(actorId)` publishes releases for all active/enrolled students inside a single `$transaction` + `AuditLog`, while `setStudentPublishStatus(actorId, { studentRecordId, isPublished })` lets Staff publish or withhold any individual student at any time.
+- **Centered Auth Layout (`AuthShell`):** Simplify `src/components/auth/auth-shell.tsx` to a centered single-column container (`flex min-h-screen items-center justify-center`), removing the two-column dark marketing aside, and strip the email hint copy from `LoginForm`. Add `showBackToLogin?: boolean` to `PasswordActionForm` (default `true` for `/setup` and `/reset-password`; `false` for signed-in `/change-password`).
+- **Signed-In `(app)/change-password` Without Redirect Loops:** Move `src/app/(auth)/change-password/page.tsx` to `src/app/(app)/change-password/page.tsx`. Update `src/app/(app)/layout.tsx` to authenticate with `requirePageUser({ allowMustChangePassword: true })` so both normal sessions and forced temporary-password rotations render inside `AppShell`, while every other `(app)` page keeps calling strict `requirePageUser()` to enforce password rotation before workspace access. Inside `AppShell`, when `user.mustChangePassword === true`, lock navigation cleanly to `Account Security` + `Sign out`.
+- **Dedicated `dashboard` Aggregation Module (`src/features/dashboard/service.ts`):** Aggregate role-specific dashboard queries cleanly in a dedicated read-only feature service (`getAdminDashboardData()`, `getStaffDashboardData()`, `getStudentDashboardData(userId)`) consuming upstream Prisma models/services (`student-enrolment`, `fees-payments`, `assessment-submission`, `marksheet-results`) so existing phase modules stay cleanly decoupled.
+- **Role-Strict Data Scoping on `/`:**
+  - `ADMIN` sees cohort totals, overdue alerts, last 5 students with remaining fees, and awaiting fee assignment records.
+  - `STAFF` sees remaining open assessments, ungraded submissions count, and unpublished/withheld student marksheet queues (zero student debt data).
+  - `STUDENT` sees only their own due fee balance (`Due Fees`), active module count (`Total Courses`), upcoming assessments with upload status, and published-only marksheet summary (zero peer financial or unpublished grade data).
 
 ## Dependency Graph
 
 ```text
-Task 1: Prisma schema (ResultClassification, AssessmentGrade, StudentResultRelease), migration & contracts
+Task 1: Simplify AuthShell & LoginForm (/login centered, no email hint)
    │
-   ▼
-Task 2: Classification rules (Pass >= 40, Merit >= 60, Distinction >= 70), Zod schemas & unit tests
+   ├──▶ Task 2: Move /change-password to (app), simplify security form, guard mustChangePassword in AppShell
    │
-   ▼
-Task 3: Grading, publish-all, per-student withhold & gated student query service, actions & DB integration tests
-   │
-   ▼
-[Checkpoint 1: Backend Grading, Withholding & RBAC Verified]
-   │
-   ├──▶ Task 4: /marksheets UI components (Staff grading + publish workbench & Student gated marksheet view)
-   │
-   └──▶ Task 5: /marksheets route, AppShell left sidebar, src/proxy.ts & / all-4-phases active overview
+   └──▶ Task 3: Create src/features/dashboard/service.ts (Admin/Staff/Student queries) + integration tests
            │
            ▼
-        Task 6: Playwright E2E suite (marksheet-results.spec.ts) & complete full-system verification
+        Task 4: Build Role Dashboards (admin/staff/student-dashboard.tsx) and replace / page.tsx
+           │
+           ▼
+        Task 5: Add E2E dashboard/auth coverage, update old Phase-badge E2E selectors & run full verification
 ```
 
 ## Task List
 
-### Slice A: Schema, Classification & Marksheet Service
-- [x] Task 1: Add Phase 4 Prisma models (`ResultClassification`, `AssessmentGrade`, `StudentResultRelease`), migration, and `src/features/marksheet-results/contracts.ts`
-- [x] Task 2: Implement classification threshold logic (`FAIL`, `PASS`, `MERIT`, `DISTINCTION`), overall average helpers, Zod schemas, and unit tests
-- [x] Task 3: Implement marksheet grading/publishing/withholding service, `STAFF`-only actions, audit logs, RBAC tests, and PostgreSQL integration tests
+- [ ] Task 1: Simplify `/login` and `AuthShell` into a centered login card without email hint text
+- [ ] Task 2: Move `/change-password` into `(app)` layout and simplify Account Security UI (`AppShell` forced-rotation safe)
+- [ ] Task 3: Implement `src/features/dashboard/service.ts` for Admin, Staff, and Student metrics with PostgreSQL tests
+- [ ] Task 4: Build role-specific dashboard views (`admin-dashboard.tsx`, `staff-dashboard.tsx`, `student-dashboard.tsx`) and update `src/app/(app)/page.tsx`
+- [ ] Task 5: Update Playwright E2E assertions across phases, add `e2e/dashboard-and-auth.spec.ts`, and verify full build/test suite
 
-### Checkpoint 1: Backend Grading & Withholding Verified (After Tasks 1–3)
-- [x] Prisma migration applies cleanly (`pnpm db:migrate`)
-- [x] Phase 4 unit, RBAC, and PostgreSQL integration tests pass (`pnpm test`)
-- [x] `pnpm typecheck && pnpm lint` pass cleanly
+## Checkpoints
 
-### Slice B: Marksheet UI, Navigation & Complete System Verification
-- [x] Task 4: Build `/marksheets` UI components (`types.ts`, `staff-marksheet-view.tsx`, `student-marksheet-view.tsx`) with grade matrix, classification badges, `Publish All Results`, and per-student `Publish`/`Withhold` controls
-- [x] Task 5: Implement `/marksheets` route (`STAFF`/`STUDENT`, `403` for `ADMIN`), wire `AppShell` sidebar (completing `UPCOMING_MODULES`), `src/proxy.ts`, and `/` overview roadmap
-- [x] Task 6: Add `e2e/marksheet-results.spec.ts` covering role isolation, numeric grading & classification, withheld student view, bulk publish-all, per-student withhold reverting student visibility, and full end-to-end verification
+### Checkpoint 1 (After Tasks 1–3)
+- [ ] `/login` centered form & `(app)/change-password` navigation work cleanly; forced temp-password redirect still locks non-security pages
+- [ ] `src/features/dashboard/service.ts` PostgreSQL integration tests pass (`pnpm test`)
+- [ ] `pnpm typecheck && pnpm lint` pass
 
-### Checkpoint 2: Phase 4 & Full System Complete (After Tasks 4–6)
-- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across Phase 0 and Phases 1–4
-- [x] Ready for final PR review and completion
-
-## Risks and Mitigations
-
-| Risk | Impact | Mitigation |
-|---|---|---|
-| Unpublished grades leaking via Next.js RSC serialization or cached prefetch | High | Gate `getStudentMarksheet()` server-side on `StudentResultRelease.isPublished === true`; return empty entries when false and call `revalidatePath('/marksheets')` on all publish/withhold mutations. |
-| Classification string mismatch between Prisma enum and UI/domain | Medium | Re-export `ResultClassification` union in `contracts.ts` and handle classification exclusively via `classifyScore(score)` on write + server render. |
-| Rounding anomalies at boundary scores (e.g. `69.995` or negative `-0`) | Medium | Normalize numeric inputs via `Math.round(score * 100) / 100` in Zod before calling `classifyScore`, enforcing `0 <= score <= 100`. |
-| Publish-All leaving newly enrolled students without `StudentResultRelease` rows | Low | Upsert `StudentResultRelease` for every student in `prisma.student.findMany()` inside `publishAllStudentResults`. |
-
-## Open Questions / Confirmed Defaults
-
-- **`ADMIN` access to `/marksheets`:** Matches `/assessments` (`STAFF / STUDENT` only; `ADMIN` sees `403 — Access Denied`) per [capability-map.md](../spec/capability-map.md).
-- **Seed behavior:** Keep starter seeded data clean with unpublished grades initially unless graded by Staff (or in E2E) so `student@registry.local` starts in the natural withheld/unpublished state until Staff publishes results.
+### Checkpoint 2 (After Tasks 4–5)
+- [ ] Admin, Staff, and Student `/` dashboards render real live metrics cleanly
+- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across the entire app
