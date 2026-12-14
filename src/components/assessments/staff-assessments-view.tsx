@@ -7,6 +7,7 @@ import {
   CalendarClock,
   CheckCircle2,
   Download,
+  FileText,
   Lock,
   Plus,
   Unlock,
@@ -232,50 +233,71 @@ export function StaffAssessmentsView({
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {assessment.submissions.map((sub) => (
-                          <TableRow key={sub.id}>
-                            <TableCell>
-                              <div className="font-mono text-xs font-semibold text-slate-900">
-                                {sub.studentId}
-                              </div>
-                              <div className="text-sm font-medium text-slate-900">
-                                {sub.studentName}
-                              </div>
-                              <div className="text-xs text-slate-500">{sub.programmeCode}</div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="font-medium text-slate-900">{sub.originalName}</div>
-                              <div className="text-xs text-slate-500">
-                                {formatFileSize(sub.sizeBytes)}
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-xs text-slate-700">
-                              {formatUtcDateTime(sub.submittedAt)}
-                            </TableCell>
-                            <TableCell>
-                              {sub.isLate ? (
-                                <Badge variant="destructive">
-                                  <AlertTriangle className="mr-1 h-3 w-3" aria-hidden="true" />
-                                  Late Submission
-                                </Badge>
-                              ) : (
-                                <Badge variant="success">
-                                  <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />
-                                  On Time
-                                </Badge>
-                              )}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <a
-                                href={`/api/files/${sub.storageKey}`}
-                                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 hover:bg-slate-50"
-                              >
-                                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>Download</span>
-                              </a>
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                        {assessment.submissions.map((sub) => {
+                          const extLabel = sub.originalName.toLowerCase().endsWith('.docx')
+                            ? 'DOCX'
+                            : 'PDF';
+                          return (
+                            <TableRow key={sub.id}>
+                              <TableCell className="whitespace-nowrap">
+                                <div className="font-mono text-xs font-semibold text-slate-900">
+                                  {sub.studentId}
+                                </div>
+                                <div className="text-sm font-medium text-slate-900">
+                                  {sub.studentName}
+                                </div>
+                                <div className="text-xs text-slate-500">{sub.programmeCode}</div>
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex max-w-[16rem] items-center gap-2.5 sm:max-w-[20rem]">
+                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-600">
+                                    <FileText className="h-4 w-4" aria-hidden="true" />
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <div
+                                      title={sub.originalName}
+                                      className="truncate text-sm font-medium text-slate-900"
+                                    >
+                                      {sub.originalName}
+                                    </div>
+                                    <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+                                      <span className="font-mono text-[10px] font-semibold uppercase text-slate-600">
+                                        {extLabel}
+                                      </span>
+                                      <span>·</span>
+                                      <span>{formatFileSize(sub.sizeBytes)}</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </TableCell>
+                              <TableCell className="whitespace-nowrap text-xs text-slate-700">
+                                {formatUtcDateTime(sub.submittedAt)}
+                              </TableCell>
+                              <TableCell className="whitespace-nowrap">
+                                {sub.isLate ? (
+                                  <Badge variant="destructive">
+                                    <AlertTriangle className="mr-1 h-3 w-3" aria-hidden="true" />
+                                    Late Submission
+                                  </Badge>
+                                ) : (
+                                  <Badge variant="success">
+                                    <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />
+                                    On Time
+                                  </Badge>
+                                )}
+                              </TableCell>
+                              <TableCell className="whitespace-nowrap text-right">
+                                <a
+                                  href={`/api/files/${sub.storageKey}`}
+                                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 hover:bg-slate-50"
+                                >
+                                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Download</span>
+                                </a>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </TableContainer>

@@ -119,10 +119,13 @@ export function StudentAssessmentsView({
                 <CardContent className="space-y-4">
                   {submission ? (
                     <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs">
-                      <div className="flex min-w-0 items-center gap-2">
+                      <div className="flex min-w-0 flex-1 items-center gap-2">
                         <FileText className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
-                        <div className="min-w-0">
-                          <div className="truncate font-medium text-slate-900">
+                        <div className="min-w-0 flex-1">
+                          <div
+                            title={submission.originalName}
+                            className="truncate font-medium text-slate-900"
+                          >
                             {submission.originalName}
                           </div>
                           <div className="text-slate-500">
