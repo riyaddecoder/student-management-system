@@ -43,13 +43,13 @@
 **Description:** Update `prisma/schema.prisma` to add required `programmeId`, required `academicYear`, and optional `targetStudentId` (`onDelete: Cascade`) to `Assessment` and run a Prisma migration. Implement `isStudentEligibleForAssessment()` in `domain.ts`, update `CreateAssessmentSchema`, `AssessmentSummary`, `createAssessment`, `listStaffAssessments`, `listStudentAssessments`, `submitAssessmentFile`, and `prisma/seed.ts`, and verify with unit & PostgreSQL integration tests.
 
 **Acceptance criteria:**
-- [ ] `Assessment` requires valid `programmeId` and `academicYear`; optional `targetStudentId` must belong to the same `(programmeId, academicYear)` or throw `VALIDATION_ERROR`.
-- [ ] `listStudentAssessments` returns only assessments matching the student's `(programmeId, academicYear)` where `targetStudentId` is `null` or equals `student.id`.
-- [ ] `submitAssessmentFile` blocks uploads (`403 FORBIDDEN`) if the student is not eligible for the target assessment's programme, year, or specific student constraint.
+- [x] `Assessment` requires valid `programmeId` and `academicYear`; optional `targetStudentId` must belong to the same `(programmeId, academicYear)` or throw `VALIDATION_ERROR`.
+- [x] `listStudentAssessments` returns only assessments matching the student's `(programmeId, academicYear)` where `targetStudentId` is `null` or equals `student.id`.
+- [x] `submitAssessmentFile` blocks uploads (`403 FORBIDDEN`) if the student is not eligible for the target assessment's programme, year, or specific student constraint.
 
 **Verification:**
-- [ ] Unit & integration tests pass: `pnpm test tests/unit/assessment-submission tests/integration/assessment-submission`
-- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+- [x] Unit & integration tests pass: `pnpm test tests/unit/assessment-submission tests/integration/assessment-submission`
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** None
 
@@ -69,9 +69,9 @@
 ---
 
 ## Checkpoint 1: Fees/Payments Split & Assessment Targeting Backend Verified (After Tasks 1–2)
-- [ ] Separate `/fees` and `/payments` Admin pages verified
-- [ ] `Assessment` migration applied and cohort/individual scoping enforced in PostgreSQL tests
-- [ ] `pnpm typecheck && pnpm lint && pnpm test` pass
+- [x] Separate `/fees` and `/payments` Admin pages verified
+- [x] `Assessment` migration applied and cohort/individual scoping enforced in PostgreSQL tests
+- [x] `pnpm typecheck && pnpm lint && pnpm test` pass
 
 ---
 

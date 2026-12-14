@@ -40,16 +40,16 @@ Task 4: Update & expand Playwright E2E specs across Fees/Payments/Assessments/Ma
 ## Task List
 
 - [x] Task 1: Split Admin `/fees` (Fee Schedules & Assignment) and `/payments` (Ledgers, Record Payment & Transaction History) + update sidebar & Admin Dashboard links
-- [ ] Task 2: Migrate `Assessment` schema (`programmeId`, `academicYear`, optional `targetStudentId`) and enforce eligibility in `assessment-submission` service + seed + unit/integration tests
+- [x] Task 2: Migrate `Assessment` schema (`programmeId`, `academicYear`, optional `targetStudentId`) and enforce eligibility in `assessment-submission` service + seed + unit/integration tests
 - [ ] Task 3: Update Staff Create Assessment UI (Programme, Year, optional Student filter), Marksheets student scoping (`service` + UI), and Student/Staff dashboard queries + integration tests
 - [ ] Task 4: Update Playwright E2E suite for `/fees` vs `/payments` and cohort-scoped assessments/marksheets, then verify full build & test suite
 
 ## Checkpoints
 
 ### Checkpoint 1 (After Tasks 1–2)
-- [ ] `/fees` and `/payments` render cleanly as separate Admin-only pages with real PostgreSQL queries
-- [ ] Prisma migration `add_assessment_programme_year_target` applied cleanly; cohort & individual eligibility enforced in service + unit/integration tests (`pnpm test`)
-- [ ] `pnpm typecheck && pnpm lint` pass
+- [x] `/fees` and `/payments` render cleanly as separate Admin-only pages with real PostgreSQL queries
+- [x] Prisma migration `add_assessment_programme_year_target` applied cleanly; cohort & individual eligibility enforced in service + unit/integration tests (`pnpm test`)
+- [x] `pnpm typecheck && pnpm lint` pass
 
 ### Checkpoint 2 (After Tasks 3–4)
 - [ ] Staff must pick `Programme` + `Academic Year` (+ optional `Student`) when creating assessments; Student views, Marksheets grading table, and Student `/` dashboard strictly scope to matching students

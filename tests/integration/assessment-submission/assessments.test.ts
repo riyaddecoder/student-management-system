@@ -13,6 +13,7 @@ import { createStudentRecord } from '@/features/student-enrolment/service';
 import {
   createAssessment,
   listStaffAssessments,
+  listStudentAssessments,
   setAssessmentOpenStatus,
   submitAssessmentFile,
 } from '@/features/assessment-submission/service';
@@ -40,12 +41,18 @@ describe('Assessment Submission service (PostgreSQL + LocalStorage)', () => {
   const createdProgrammeIds: string[] = [];
   const createdAssessmentIds: string[] = [];
   const TEST_YEAR = 2046;
+  const OTHER_YEAR = 2047;
 
   let storageRoot: string;
   let storage: LocalStorageProvider;
   let staffId: string;
+  let progId: string;
+  let otherProgId: string;
+  let studentRecordId: string;
   let studentUserId: string;
   let secondStudentUserId: string;
+  let otherProgrammeStudentUserId: string;
+  let otherYearStudentUserId: string;
 
   beforeAll(async () => {
     await prisma.$connect();
@@ -72,7 +79,12 @@ describe('Assessment Submission service (PostgreSQL + LocalStorage)', () => {
     const prog = await prisma.programme.create({
       data: { code: `ASSESS-${Date.now()}`, name: 'Test Assessment Programme' },
     });
-    createdProgrammeIds.push(prog.id);
+    const otherProg = await prisma.programme.create({
+      data: { code: `ASSESS-OTH-${Date.now()}`, name: 'Other Programme' },
+    });
+    progId = prog.id;
+    otherProgId = otherProg.id;
+    createdProgrammeIds.push(prog.id, otherProg.id);
 
     const mail = new NullMailProvider();
     const s1 = await createStudentRecord(
@@ -103,10 +115,46 @@ describe('Assessment Submission service (PostgreSQL + LocalStorage)', () => {
       },
       { prisma, mail, appUrl: 'http://localhost:3000' }
     );
+    const sOtherProg = await createStudentRecord(
+      admin.id,
+      {
+        fullName: 'Other Prog Student',
+        email: `other-prog-assess-${Date.now()}@registry.local`,
+        dateOfBirth: '2003-03-11',
+        programmeId: otherProg.id,
+        academicYear: TEST_YEAR,
+        status: 'ENROLLED',
+        onboardingMode: 'invite',
+        sendEmail: false,
+      },
+      { prisma, mail, appUrl: 'http://localhost:3000' }
+    );
+    const sOtherYear = await createStudentRecord(
+      admin.id,
+      {
+        fullName: 'Other Year Student',
+        email: `other-year-assess-${Date.now()}@registry.local`,
+        dateOfBirth: '2004-04-15',
+        programmeId: prog.id,
+        academicYear: OTHER_YEAR,
+        status: 'ENROLLED',
+        onboardingMode: 'invite',
+        sendEmail: false,
+      },
+      { prisma, mail, appUrl: 'http://localhost:3000' }
+    );
 
+    studentRecordId = s1.student.id;
     studentUserId = s1.student.userId;
     secondStudentUserId = s2.student.userId;
-    createdUserIds.push(studentUserId, secondStudentUserId);
+    otherProgrammeStudentUserId = sOtherProg.student.userId;
+    otherYearStudentUserId = sOtherYear.student.userId;
+    createdUserIds.push(
+      studentUserId,
+      secondStudentUserId,
+      otherProgrammeStudentUserId,
+      otherYearStudentUserId
+    );
   });
 
   afterAll(async () => {
@@ -115,7 +163,7 @@ describe('Assessment Submission service (PostgreSQL + LocalStorage)', () => {
         where: { id: { in: createdAssessmentIds } },
       });
     }
-    await prisma.studentSequence.deleteMany({ where: { year: TEST_YEAR } });
+    await prisma.studentSequence.deleteMany({ where: { year: { in: [TEST_YEAR, OTHER_YEAR] } } });
     if (createdUserIds.length > 0) {
       await prisma.user.deleteMany({ where: { id: { in: createdUserIds } } });
     }
@@ -134,6 +182,9 @@ describe('Assessment Submission service (PostgreSQL + LocalStorage)', () => {
         title: 'Midterm Coursework',
         moduleCode: 'CS401',
         moduleName: 'Compilers',
+        programmeId: progId,
+        academicYear: TEST_YEAR,
+        targetStudentId: null,
         deadline,
         isOpen: true,
       },
@@ -203,5 +254,96 @@ describe('Assessment Submission service (PostgreSQL + LocalStorage)', () => {
         now: new Date('2027-02-20T10:00:00.000Z'),
       })
     ).rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+
+  it('scopes assessments by Programme, Academic Year, and optional Specific Student', async () => {
+    const deadline = new Date('2027-04-01T12:00:00.000Z');
+    const cohortAssessment = await createAssessment(
+      staffId,
+      {
+        title: 'Cohort Coursework',
+        moduleCode: 'CS402',
+        moduleName: 'Systems',
+        programmeId: progId,
+        academicYear: TEST_YEAR,
+        targetStudentId: null,
+        deadline,
+        isOpen: true,
+      },
+      prisma
+    );
+    const individualAssessment = await createAssessment(
+      staffId,
+      {
+        title: 'Tim Individual Resit',
+        moduleCode: 'CS403',
+        moduleName: 'Resit Project',
+        programmeId: progId,
+        academicYear: TEST_YEAR,
+        targetStudentId: studentRecordId,
+        deadline,
+        isOpen: true,
+      },
+      prisma
+    );
+    createdAssessmentIds.push(cohortAssessment.id, individualAssessment.id);
+
+    // Mismatched targetStudentId rejected on create
+    await expect(
+      createAssessment(
+        staffId,
+        {
+          title: 'Invalid Target',
+          moduleCode: 'CS404',
+          moduleName: 'Bad',
+          programmeId: otherProgId,
+          academicYear: TEST_YEAR,
+          targetStudentId: studentRecordId,
+          deadline,
+          isOpen: true,
+        },
+        prisma
+      )
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+
+    // Eligible student Tim sees both cohort & targeted assessment
+    const timList = await listStudentAssessments(studentUserId, prisma);
+    expect(timList.items.some((i) => i.assessment.id === cohortAssessment.id)).toBe(true);
+    expect(timList.items.some((i) => i.assessment.id === individualAssessment.id)).toBe(true);
+
+    // Peer Ada in same cohort sees cohortAssessment, NOT Tim's individual assessment
+    const adaList = await listStudentAssessments(secondStudentUserId, prisma);
+    expect(adaList.items.some((i) => i.assessment.id === cohortAssessment.id)).toBe(true);
+    expect(adaList.items.some((i) => i.assessment.id === individualAssessment.id)).toBe(false);
+    await expect(
+      submitAssessmentFile(secondStudentUserId, individualAssessment.id, makePdfFile('ada.pdf'), {
+        prisma,
+        storage,
+        now: new Date('2027-03-01T10:00:00.000Z'),
+      })
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    // Other programme / other year students see neither and cannot upload
+    const otherProgList = await listStudentAssessments(otherProgrammeStudentUserId, prisma);
+    expect(otherProgList.items.some((i) => i.assessment.id === cohortAssessment.id)).toBe(false);
+    await expect(
+      submitAssessmentFile(
+        otherProgrammeStudentUserId,
+        cohortAssessment.id,
+        makePdfFile('other-prog.pdf'),
+        { prisma, storage, now: new Date('2027-03-01T10:00:00.000Z') }
+      )
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    const otherYearList = await listStudentAssessments(otherYearStudentUserId, prisma);
+    expect(otherYearList.items.some((i) => i.assessment.id === cohortAssessment.id)).toBe(false);
+    await expect(
+      submitAssessmentFile(
+        otherYearStudentUserId,
+        cohortAssessment.id,
+        makePdfFile('other-year.pdf'),
+        { prisma, storage, now: new Date('2027-03-01T10:00:00.000Z') }
+      )
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });

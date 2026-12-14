@@ -105,6 +105,7 @@ model Programme {
 
   students      Student[]
   programmeFees ProgrammeFee[]
+  assessments   Assessment[]
 
   @@index([isActive, name])
 }
@@ -129,10 +130,11 @@ model Student {
 
   user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   programme   Programme              @relation(fields: [programmeId], references: [id], onDelete: Restrict)
-  studentFee    StudentFee?
-  submissions   AssessmentSubmission[]
-  grades        AssessmentGrade[]
-  resultRelease StudentResultRelease?
+  studentFee          StudentFee?
+  submissions         AssessmentSubmission[]
+  grades              AssessmentGrade[]
+  resultRelease       StudentResultRelease?
+  targetedAssessments Assessment[]           @relation("TargetedAssessments")
 
   @@index([academicYear, status])
   @@index([programmeId, status])
@@ -193,21 +195,27 @@ model PaymentTransaction {
 // === Phase 3: Assessment Submission ===
 
 model Assessment {
-  id          String   @id @default(cuid())
-  title       String
-  moduleCode  String
-  moduleName  String
-  deadline    DateTime
-  isOpen      Boolean  @default(true)
-  createdById String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(cuid())
+  title           String
+  moduleCode      String
+  moduleName      String
+  deadline        DateTime
+  isOpen          Boolean  @default(true)
+  programmeId     String
+  academicYear    Int
+  targetStudentId String?
+  createdById     String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
-  createdBy   User                   @relation("AssessmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  submissions AssessmentSubmission[]
-  grades      AssessmentGrade[]
+  programme     Programme              @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  targetStudent Student?               @relation("TargetedAssessments", fields: [targetStudentId], references: [id], onDelete: Cascade)
+  createdBy     User                   @relation("AssessmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  submissions   AssessmentSubmission[]
+  grades        AssessmentGrade[]
 
-  @@index([deadline, isOpen])
+  @@index([programmeId, academicYear, deadline, isOpen])
+  @@index([targetStudentId])
   @@index([moduleCode])
 }
 

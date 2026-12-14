@@ -11,10 +11,20 @@ import type {
   AssessmentSubmissionSummary,
   AssessmentSummary,
 } from './contracts';
-import { evaluateSubmissionEligibility, type SubmissionEligibilityResult } from './domain';
+import {
+  evaluateSubmissionEligibility,
+  isStudentEligibleForAssessment,
+  type SubmissionEligibilityResult,
+} from './domain';
 import type { CreateAssessmentInput, ToggleAssessmentOpenInput } from './schemas';
 
 const ASSESSMENT_INCLUDE = {
+  programme: {
+    select: { id: true, code: true, name: true },
+  },
+  targetStudent: {
+    select: { id: true, studentId: true, fullName: true },
+  },
   createdBy: {
     select: { id: true, name: true },
   },
@@ -44,6 +54,13 @@ function mapAssessment(row: AssessmentRow): AssessmentSummary {
     moduleName: row.moduleName,
     deadline: row.deadline,
     isOpen: row.isOpen,
+    programmeId: row.programme.id,
+    programmeCode: row.programme.code,
+    programmeName: row.programme.name,
+    academicYear: row.academicYear,
+    targetStudentId: row.targetStudent?.id ?? null,
+    targetStudentStudentId: row.targetStudent?.studentId ?? null,
+    targetStudentName: row.targetStudent?.fullName ?? null,
     createdById: row.createdById,
     createdByName: row.createdBy.name,
     createdAt: row.createdAt,
@@ -74,6 +91,33 @@ export async function createAssessment(
 ): Promise<AssessmentSummary> {
   const prisma = prismaClient ?? db;
 
+  const programme = await prisma.programme.findFirst({
+    where: { id: input.programmeId, isActive: true },
+    select: { id: true },
+  });
+  if (!programme) {
+    throw new AppError('NOT_FOUND', 'Selected programme was not found.');
+  }
+
+  if (input.targetStudentId) {
+    const targetStudent = await prisma.student.findUnique({
+      where: { id: input.targetStudentId },
+      select: { id: true, programmeId: true, academicYear: true },
+    });
+    if (!targetStudent) {
+      throw new AppError('NOT_FOUND', 'Selected student record was not found.');
+    }
+    if (
+      targetStudent.programmeId !== input.programmeId ||
+      targetStudent.academicYear !== input.academicYear
+    ) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        'Target student must belong to the selected programme and academic year.'
+      );
+    }
+  }
+
   const created = await prisma.$transaction(async (tx) => {
     const assessment = await tx.assessment.create({
       data: {
@@ -82,6 +126,9 @@ export async function createAssessment(
         moduleName: input.moduleName,
         deadline: input.deadline,
         isOpen: input.isOpen,
+        programmeId: input.programmeId,
+        academicYear: input.academicYear,
+        targetStudentId: input.targetStudentId ?? null,
         createdById: actorId,
       },
       include: ASSESSMENT_INCLUDE,
@@ -96,6 +143,9 @@ export async function createAssessment(
         metadata: {
           title: assessment.title,
           moduleCode: assessment.moduleCode,
+          programmeId: assessment.programmeId,
+          academicYear: assessment.academicYear,
+          targetStudentId: assessment.targetStudentId,
           deadline: assessment.deadline.toISOString(),
         },
       },
@@ -188,6 +238,11 @@ export async function listStudentAssessments(
   }
 
   const assessments = await prisma.assessment.findMany({
+    where: {
+      programmeId: student.programmeId,
+      academicYear: student.academicYear,
+      OR: [{ targetStudentId: null }, { targetStudentId: student.id }],
+    },
     include: {
       ...ASSESSMENT_INCLUDE,
       submissions: {
@@ -243,10 +298,24 @@ export async function submitAssessmentFile(
 
   const assessment = await prisma.assessment.findUnique({
     where: { id: assessmentId },
-    select: { id: true, title: true, deadline: true, isOpen: true },
+    select: {
+      id: true,
+      title: true,
+      deadline: true,
+      isOpen: true,
+      programmeId: true,
+      academicYear: true,
+      targetStudentId: true,
+    },
   });
   if (!assessment) {
     throw new AppError('NOT_FOUND', 'Assessment was not found.');
+  }
+  if (!isStudentEligibleForAssessment(student, assessment)) {
+    throw new AppError(
+      'FORBIDDEN',
+      'This assessment is not assigned to your programme or academic cohort.'
+    );
   }
 
   const existingBeforeUpload = await prisma.assessmentSubmission.findUnique({

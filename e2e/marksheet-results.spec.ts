@@ -24,7 +24,7 @@ test.beforeAll(async () => {
 
   const demoStudent = await prisma.student.findUniqueOrThrow({
     where: { studentId: 'SMS-2025-0001' },
-    select: { id: true },
+    select: { id: true, programmeId: true, academicYear: true },
   });
 
   // Ensure demo student starts unpublished/withheld for clean E2E verification
@@ -41,6 +41,8 @@ test.beforeAll(async () => {
       moduleCode: 'CS610',
       moduleName: 'Machine Learning',
       title: assessmentATitle,
+      programmeId: demoStudent.programmeId,
+      academicYear: demoStudent.academicYear,
       deadline: new Date('2027-07-01T23:59:00.000Z'),
       isOpen: true,
       createdById: staffUserId,
@@ -51,6 +53,8 @@ test.beforeAll(async () => {
       moduleCode: 'CS620',
       moduleName: 'Security Engineering',
       title: assessmentBTitle,
+      programmeId: demoStudent.programmeId,
+      academicYear: demoStudent.academicYear,
       deadline: new Date('2027-07-15T23:59:00.000Z'),
       isOpen: true,
       createdById: staffUserId,

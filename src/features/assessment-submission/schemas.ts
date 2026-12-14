@@ -17,6 +17,17 @@ export const CreateAssessmentSchema = z.object({
     .trim()
     .min(2, 'Module name must be at least 2 characters.')
     .max(120, 'Module name cannot exceed 120 characters.'),
+  programmeId: z.string().trim().min(1, 'Please select a programme.'),
+  academicYear: z.coerce
+    .number()
+    .int('Academic year must be a whole number.')
+    .min(2000, 'Academic year must be 2000 or later.')
+    .max(2100, 'Academic year must be 2100 or earlier.'),
+  targetStudentId: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((val) => (val && val.length > 0 ? val : null)),
   deadline: z
     .string()
     .trim()

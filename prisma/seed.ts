@@ -226,7 +226,7 @@ async function main(): Promise<void> {
   }
 
   const staffUserId = userIdsByEmail.get('staff@registry.local');
-  if (staffUserId) {
+  if (staffUserId && csProgramme) {
     for (const item of SEED_ASSESSMENTS) {
       const existing = await prisma.assessment.findFirst({
         where: {
@@ -244,6 +244,8 @@ async function main(): Promise<void> {
             title: item.title,
             deadline: item.deadline,
             isOpen: item.isOpen,
+            programmeId: csProgramme.id,
+            academicYear: 2025,
             createdById: staffUserId,
           },
         });
