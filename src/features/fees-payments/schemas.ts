@@ -84,9 +84,19 @@ export const PaymentTransactionFilterSchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 });
 
+export const ProgrammeFeeFilterSchema = z.object({
+  programmeId: z.string().trim().default(''),
+  academicYear: z
+    .union([z.coerce.number().int().min(2000).max(2100), z.literal('')])
+    .default(''),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+});
+
 export type UpsertProgrammeFeeInput = z.infer<typeof UpsertProgrammeFeeSchema>;
 export type AssignStudentFeeInput = z.infer<typeof AssignStudentFeeSchema>;
 export type RecordPaymentInput = z.infer<typeof RecordPaymentSchema>;
 export type FeeFilterInput = z.infer<typeof FeeFilterSchema>;
 export type PaymentTransactionFilterInput = z.infer<typeof PaymentTransactionFilterSchema>;
+export type ProgrammeFeeFilterInput = z.infer<typeof ProgrammeFeeFilterSchema>;
 export type FeeFilterStatus = (typeof FEE_FILTER_STATUSES)[number];

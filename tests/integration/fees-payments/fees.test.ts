@@ -7,6 +7,7 @@ import {
   listOverdueStudents,
   listPaymentTransactions,
   recordPaymentTransaction,
+  searchProgrammeFees,
   searchStudentLedgers,
   syncMissingProgrammeFees,
   upsertProgrammeFee,
@@ -240,5 +241,14 @@ describe('Fees & Payments service (PostgreSQL)', () => {
     expect(txLedger.items[0].amountCents).toBe(180_000);
     expect(txLedger.items[0].recordedByName).toBe('Fees Admin');
     expect(txLedger.totalCollectedCents).toBeGreaterThanOrEqual(300_000);
+
+    const pagedFees = await searchProgrammeFees(
+      { programmeId: progId, academicYear: TEST_YEAR, page: 1, pageSize: 1 },
+      prisma
+    );
+    expect(pagedFees.items).toHaveLength(1);
+    expect(pagedFees.pagination.page).toBe(1);
+    expect(pagedFees.pagination.totalItems).toBe(1);
+    expect(pagedFees.distinctYears).toContain(TEST_YEAR);
   });
 });

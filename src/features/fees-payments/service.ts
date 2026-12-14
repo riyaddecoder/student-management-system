@@ -12,6 +12,7 @@ import { computeFeeSummary, formatCurrencyCents, toUtcDateKey } from './domain';
 import type {
   FeeFilterInput,
   PaymentTransactionFilterInput,
+  ProgrammeFeeFilterInput,
   RecordPaymentInput,
   UpsertProgrammeFeeInput,
 } from './schemas';
@@ -68,6 +69,73 @@ function mapStudentFeeSummary(row: StudentFeeRow, asOfDate: Date = new Date()): 
       notes: p.notes,
       createdAt: p.createdAt,
     })),
+  };
+}
+
+export interface SearchProgrammeFeesResult {
+  items: ProgrammeFeeSummary[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+  };
+  totalConfiguredCount: number;
+  distinctYears: number[];
+}
+
+export async function searchProgrammeFees(
+  filters: ProgrammeFeeFilterInput,
+  prismaClient?: PrismaClient
+): Promise<SearchProgrammeFeesResult> {
+  const prisma = prismaClient ?? db;
+  const where: Prisma.ProgrammeFeeWhereInput = {};
+  if (filters.programmeId) {
+    where.programmeId = filters.programmeId;
+  }
+  if (filters.academicYear !== '') {
+    where.academicYear = filters.academicYear;
+  }
+
+  const [rows, totalItems, totalConfiguredCount, yearRows] = await Promise.all([
+    prisma.programmeFee.findMany({
+      where,
+      include: {
+        programme: { select: { id: true, code: true, name: true } },
+      },
+      orderBy: [{ academicYear: 'desc' }, { programme: { code: 'asc' } }],
+      skip: (filters.page - 1) * filters.pageSize,
+      take: filters.pageSize,
+    }),
+    prisma.programmeFee.count({ where }),
+    prisma.programmeFee.count(),
+    prisma.programmeFee.findMany({
+      select: { academicYear: true },
+      distinct: ['academicYear'],
+      orderBy: { academicYear: 'desc' },
+    }),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / filters.pageSize));
+
+  return {
+    items: rows.map((row) => ({
+      id: row.id,
+      programmeId: row.programme.id,
+      programmeCode: row.programme.code,
+      programmeName: row.programme.name,
+      academicYear: row.academicYear,
+      amountCents: row.amountCents,
+      dueDate: row.dueDate,
+    })),
+    pagination: {
+      page: filters.page,
+      pageSize: filters.pageSize,
+      totalItems,
+      totalPages,
+    },
+    totalConfiguredCount,
+    distinctYears: yearRows.map((y) => y.academicYear),
   };
 }
 

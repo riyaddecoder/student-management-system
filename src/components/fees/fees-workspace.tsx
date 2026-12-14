@@ -28,35 +28,58 @@ import {
 interface FeesWorkspaceProps {
   stats: FeeLedgerStats;
   programmeFees: SerializedProgrammeFee[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+  };
+  totalConfiguredCount: number;
+  distinctYears: number[];
   programmes: ProgrammeOption[];
+  initialFilters: {
+    programmeId: string;
+    academicYear: string;
+  };
 }
 
-export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspaceProps) {
+export function FeesWorkspace({
+  stats,
+  programmeFees,
+  pagination,
+  totalConfiguredCount,
+  distinctYears,
+  programmes,
+  initialFilters,
+}: FeesWorkspaceProps) {
   const router = useRouter();
+  const [isPending, startTransition] = React.useTransition();
 
-  const [filterProgrammeId, setFilterProgrammeId] = React.useState('');
-  const [filterYear, setFilterYear] = React.useState('');
+  const programmeId = initialFilters.programmeId;
+  const academicYear = initialFilters.academicYear;
+
   const [feeDialogOpen, setFeeDialogOpen] = React.useState(false);
   const [feePrefill, setFeePrefill] = React.useState<ProgrammeFeePrefill | null>(null);
   const [syncing, setSyncing] = React.useState(false);
   const [feedback, setFeedback] = React.useState<{ ok: boolean; text: string } | null>(null);
 
-  const distinctYears = React.useMemo(
-    () => Array.from(new Set(programmeFees.map((pf) => pf.academicYear))).sort((a, b) => b - a),
-    [programmeFees]
-  );
+  const hasFilters = Boolean(programmeId || academicYear);
 
-  const filteredFees = React.useMemo(
-    () =>
-      programmeFees.filter((pf) => {
-        if (filterProgrammeId && pf.programmeId !== filterProgrammeId) return false;
-        if (filterYear && String(pf.academicYear) !== filterYear) return false;
-        return true;
-      }),
-    [programmeFees, filterProgrammeId, filterYear]
-  );
+  function navigateWithFilters(next: {
+    programmeId: string;
+    academicYear: string;
+    page?: number;
+  }) {
+    const params = new URLSearchParams();
+    if (next.programmeId) params.set('programmeId', next.programmeId);
+    if (next.academicYear) params.set('academicYear', next.academicYear);
+    if (next.page && next.page > 1) params.set('page', String(next.page));
 
-  const hasFilters = Boolean(filterProgrammeId || filterYear);
+    const qs = params.toString();
+    startTransition(() => {
+      router.replace(qs ? `/fees?${qs}` : '/fees');
+    });
+  }
 
   async function handleSyncMissing() {
     setSyncing(true);
@@ -88,7 +111,7 @@ export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspac
             <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
               Configured Schedules
             </span>
-            <CardTitle className="text-2xl tabular-nums">{programmeFees.length}</CardTitle>
+            <CardTitle className="text-2xl tabular-nums">{totalConfiguredCount}</CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-slate-500">
             Active programme &amp; cohort fee definitions
@@ -140,8 +163,10 @@ export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspac
         <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <Select
             aria-label="Filter programme fees by programme"
-            value={filterProgrammeId}
-            onChange={(e) => setFilterProgrammeId(e.target.value)}
+            value={programmeId}
+            onChange={(e) =>
+              navigateWithFilters({ programmeId: e.target.value, academicYear, page: 1 })
+            }
             className="sm:w-56"
           >
             <option value="">All programmes</option>
@@ -154,8 +179,10 @@ export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspac
 
           <Select
             aria-label="Filter programme fees by academic year"
-            value={filterYear}
-            onChange={(e) => setFilterYear(e.target.value)}
+            value={academicYear}
+            onChange={(e) =>
+              navigateWithFilters({ programmeId, academicYear: e.target.value, page: 1 })
+            }
             className="sm:w-40"
           >
             <option value="">All years</option>
@@ -171,10 +198,7 @@ export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspac
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => {
-                setFilterProgrammeId('');
-                setFilterYear('');
-              }}
+              onClick={() => navigateWithFilters({ programmeId: '', academicYear: '', page: 1 })}
               aria-label="Clear filters"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -185,7 +209,8 @@ export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspac
 
         <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
           <span id="programme-fees-caption" className="text-xs text-slate-500">
-            {filteredFees.length} {filteredFees.length === 1 ? 'schedule' : 'schedules'}
+            Showing {programmeFees.length} of {pagination.totalItems}{' '}
+            {pagination.totalItems === 1 ? 'schedule' : 'schedules'}
           </span>
           {stats.unassignedCount > 0 ? (
             <Button
@@ -207,7 +232,10 @@ export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspac
       </div>
 
       {/* Programme Fee Schedules Table */}
-      <TableContainer labelledBy="programme-fees-caption">
+      <TableContainer
+        labelledBy="programme-fees-caption"
+        className={isPending ? 'opacity-70 transition-opacity' : undefined}
+      >
         <Table>
           <TableHeader>
             <TableRow>
@@ -220,7 +248,7 @@ export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspac
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredFees.length === 0 ? (
+            {programmeFees.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="py-10 text-center text-sm text-slate-500">
                   {hasFilters
@@ -229,7 +257,7 @@ export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspac
                 </TableCell>
               </TableRow>
             ) : (
-              filteredFees.map((pf) => (
+              programmeFees.map((pf) => (
                 <TableRow key={pf.id}>
                   <TableCell>
                     <Badge variant="secondary" className="font-mono">
@@ -276,6 +304,46 @@ export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspac
           </TableBody>
         </Table>
       </TableContainer>
+
+      {pagination.totalPages > 1 ? (
+        <div className="flex items-center justify-between text-xs text-slate-600">
+          <span>
+            Page {pagination.page} of {pagination.totalPages}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pagination.page <= 1}
+              onClick={() =>
+                navigateWithFilters({
+                  programmeId,
+                  academicYear,
+                  page: pagination.page - 1,
+                })
+              }
+            >
+              Previous
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pagination.page >= pagination.totalPages}
+              onClick={() =>
+                navigateWithFilters({
+                  programmeId,
+                  academicYear,
+                  page: pagination.page + 1,
+                })
+              }
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
       <ProgrammeFeeDialog
         open={feeDialogOpen}
