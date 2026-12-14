@@ -4,6 +4,7 @@ import {
   evaluateSubmissionEligibility,
   formatFileSize,
   isDeadlinePassed,
+  isStudentEligibleForAssessment,
 } from '@/features/assessment-submission/domain';
 import {
   CreateAssessmentSchema,
@@ -93,6 +94,50 @@ describe('Assessment submission domain rules', () => {
     });
   });
 
+  it('evaluates cohort and optional specific student eligibility strictly', () => {
+    const baseStudent = { id: 'stu-1', programmeId: 'prog-cs', academicYear: 2025 };
+
+    expect(
+      isStudentEligibleForAssessment(baseStudent, {
+        programmeId: 'prog-cs',
+        academicYear: 2025,
+        targetStudentId: null,
+      })
+    ).toBe(true);
+
+    expect(
+      isStudentEligibleForAssessment(baseStudent, {
+        programmeId: 'prog-bba',
+        academicYear: 2025,
+        targetStudentId: null,
+      })
+    ).toBe(false);
+
+    expect(
+      isStudentEligibleForAssessment(baseStudent, {
+        programmeId: 'prog-cs',
+        academicYear: 2026,
+        targetStudentId: null,
+      })
+    ).toBe(false);
+
+    expect(
+      isStudentEligibleForAssessment(baseStudent, {
+        programmeId: 'prog-cs',
+        academicYear: 2025,
+        targetStudentId: 'stu-1',
+      })
+    ).toBe(true);
+
+    expect(
+      isStudentEligibleForAssessment(baseStudent, {
+        programmeId: 'prog-cs',
+        academicYear: 2025,
+        targetStudentId: 'stu-2',
+      })
+    ).toBe(false);
+  });
+
   it('formats byte sizes cleanly', () => {
     expect(formatFileSize(512)).toBe('512 B');
     expect(formatFileSize(2048)).toBe('2.0 KB');
@@ -101,11 +146,13 @@ describe('Assessment submission domain rules', () => {
 });
 
 describe('Assessment Zod schemas', () => {
-  it('validates assessment creation input and converts deadline to Date', () => {
+  it('validates assessment creation input with required programmeId, academicYear, and optional targetStudentId', () => {
     const ok = CreateAssessmentSchema.safeParse({
       title: '  Coursework 1  ',
       moduleCode: ' cs301 ',
       moduleName: ' Distributed Systems ',
+      programmeId: 'prog-cs',
+      academicYear: 2025,
       deadline: '2027-01-15T23:59:00.000Z',
     });
 
@@ -113,13 +160,40 @@ describe('Assessment Zod schemas', () => {
     if (ok.success) {
       expect(ok.data.title).toBe('Coursework 1');
       expect(ok.data.moduleCode).toBe('CS301');
+      expect(ok.data.programmeId).toBe('prog-cs');
+      expect(ok.data.academicYear).toBe(2025);
+      expect(ok.data.targetStudentId).toBeNull();
       expect(ok.data.deadline.toISOString()).toBe('2027-01-15T23:59:00.000Z');
     }
+
+    const withTargetStudent = CreateAssessmentSchema.safeParse({
+      title: 'Retake Exam',
+      moduleCode: 'CS301',
+      moduleName: 'Distributed Systems',
+      programmeId: 'prog-cs',
+      academicYear: '2025',
+      targetStudentId: 'stu-1',
+      deadline: '2027-01-15T23:59:00.000Z',
+    });
+    expect(withTargetStudent.success).toBe(true);
+    if (withTargetStudent.success) {
+      expect(withTargetStudent.data.targetStudentId).toBe('stu-1');
+    }
+
+    const missingCohort = CreateAssessmentSchema.safeParse({
+      title: 'CW1',
+      moduleCode: 'CS301',
+      moduleName: 'Algorithms',
+      deadline: '2027-01-15T23:59:00.000Z',
+    });
+    expect(missingCohort.success).toBe(false);
 
     const badDeadline = CreateAssessmentSchema.safeParse({
       title: 'CW1',
       moduleCode: 'CS301',
       moduleName: 'Algorithms',
+      programmeId: 'prog-cs',
+      academicYear: 2025,
       deadline: 'not-a-date',
     });
     expect(badDeadline.success).toBe(false);

@@ -1,142 +1,140 @@
-# Tasks: Change Phase 1 — Dashboard, Login & Account Security Refinement
+# Task Breakdown: Change Phase 2
 
-**Phase ID:** `change-phase-1`  
 **Plan:** [plan.md](./plan.md)  
-**Completed Archives:** [Phase 0](./archive/phase-0-core-foundation/todo.md) | [Phase 1](./archive/phase-1-student-enrolment/todo.md) | [Phase 2](./archive/phase-2-fees-payments/todo.md) | [Phase 3](./archive/phase-3-assessment-submission/todo.md) | [Phase 4](./archive/phase-4-marksheet-results/todo.md)  
-**Standing Quality Gate:** Every task must satisfy both its task-level acceptance criteria and the project [Definition of Done](../.agents/skills/planning-and-task-breakdown/references/shared/definition-of-done.md).
+**Spec:** [SPEC-change-phase-2.md](../spec/SPEC-change-phase-2.md)  
+**Phase ID:** `change-phase-2`
 
 ---
 
-## Task 1: Simplify `/login` and `AuthShell` into a centered login card
+## Task 1: Split Admin `/fees` & `/payments` Pages with Payment Transaction Ledger
 
-**Description:** Refactor `src/components/auth/auth-shell.tsx` from the two-column left promo layout into a clean centered single-column layout, remove `"Use your assigned Registry email (e.g. name@registry.local)."` and simplify helper copy in `src/components/auth/login-form.tsx` and `src/app/(auth)/login/page.tsx`, and add a `showBackToLogin` flag to `src/components/auth/password-action-form.tsx` (default `true` for unauthenticated auth pages).
+**Description:** Separate Admin Fees setup/assignment (`/fees`) and Payments collection/transaction history (`/payments`) into dedicated left-sidebar pages. Add `listPaymentTransactions()` to `src/features/fees-payments/service.ts` + schema/contracts, update `AppShell` navigation and breadcrumbs, refactor `/fees` to `FeesSetupWorkspace`, create `/payments` with `PaymentsWorkspace`, and point Admin Dashboard KPI/table links to the appropriate `/fees` or `/payments` destination.
 
 **Acceptance criteria:**
-- [x] `/login` renders a clean, centered sign-in card with email/password inputs, show/hide toggle, and `Forgot password?` link — without the two-column left marketing panel or `"Use your assigned Registry email (e.g. name@registry.local)."` copy.
-- [x] Existing auth labels (`Email address`, `Password`, `Sign in`) and `:user-invalid` accessibility behavior remain intact.
+- [x] Admin left sidebar lists `Fees` (`/fees`) and `Payments` (`/payments`) as separate navigation links; `STAFF` and `STUDENT` see neither and receive `403` on `/fees` and `/payments`.
+- [x] `/fees` displays only Fee KPI cards and a filterable **Programme Fee Schedules** table list matching the Student Enrolment table layout (`Configure`/`Edit`/`Assign Missing Programme Fees`), with the bottom student/payment portion removed.
+- [x] `/payments` displays Student Fee Balances (search, programme, overdue/unpaid/partial/paid/unassigned filters, inline `Assign Fee`, `Record Payment` modal) plus a **Payment Transactions** table showing recent transactions with reference numbers, dates, amounts, and recording officer.
+- [x] Admin Dashboard links point overdue/payment/assignment actions to `/payments?...` and unconfigured `Set Fee` actions to `/fees`.
 
 **Verification:**
+- [x] Integration tests pass: `pnpm test tests/integration/fees-payments/fees.test.ts`
+- [x] Build & typecheck pass: `pnpm typecheck && pnpm lint && pnpm build`
+
+**Dependencies:** None
+
+**Files likely touched:**
+- `src/features/fees-payments/service.ts`
+- `src/features/fees-payments/contracts.ts`
+- `src/features/fees-payments/schemas.ts`
+- `src/components/layout/app-shell.tsx`
+- `src/components/fees/fees-workspace.tsx` (or `fees-setup-workspace.tsx`)
+- `src/components/fees/payments-workspace.tsx`
+- `src/app/(app)/fees/page.tsx`
+- `src/app/(app)/payments/page.tsx`
+- `src/components/dashboard/admin-dashboard.tsx`
+- `tests/integration/fees-payments/fees.test.ts`
+
+**Estimated scope:** Medium-Large (split clearly across fees service + UI routes)
+
+---
+
+## Task 2: Add Programme, Academic Year & Optional Student Target to `Assessment` Schema & Service
+
+**Description:** Update `prisma/schema.prisma` to add required `programmeId`, required `academicYear`, and optional `targetStudentId` (`onDelete: Cascade`) to `Assessment` and run a Prisma migration. Implement `isStudentEligibleForAssessment()` in `domain.ts`, update `CreateAssessmentSchema`, `AssessmentSummary`, `createAssessment`, `listStaffAssessments`, `listStudentAssessments`, `submitAssessmentFile`, and `prisma/seed.ts`, and verify with unit & PostgreSQL integration tests.
+
+**Acceptance criteria:**
+- [x] `Assessment` requires valid `programmeId` and `academicYear`; optional `targetStudentId` must belong to the same `(programmeId, academicYear)` or throw `VALIDATION_ERROR`.
+- [x] `listStudentAssessments` returns only assessments matching the student's `(programmeId, academicYear)` where `targetStudentId` is `null` or equals `student.id`.
+- [x] `submitAssessmentFile` blocks uploads (`403 FORBIDDEN`) if the student is not eligible for the target assessment's programme, year, or specific student constraint.
+
+**Verification:**
+- [x] Unit & integration tests pass: `pnpm test tests/unit/assessment-submission tests/integration/assessment-submission`
 - [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** None
 
 **Files likely touched:**
-- `src/components/auth/auth-shell.tsx`
-- `src/components/auth/login-form.tsx`
-- `src/app/(auth)/login/page.tsx`
-- `src/components/auth/password-action-form.tsx`
+- `prisma/schema.prisma`
+- `prisma/migrations/*`
+- `prisma/seed.ts`
+- `src/features/assessment-submission/contracts.ts`
+- `src/features/assessment-submission/domain.ts`
+- `src/features/assessment-submission/schemas.ts`
+- `src/features/assessment-submission/service.ts`
+- `tests/unit/assessment-submission/*`
+- `tests/integration/assessment-submission/assessments.test.ts`
 
-**Estimated scope:** Small (4 files)
+**Estimated scope:** Medium (backend schema + vertical domain/service/tests)
 
 ---
 
-## Task 2: Move `/change-password` into `(app)` layout and simplify Account Security
+## Checkpoint 1: Fees/Payments Split & Assessment Targeting Backend Verified (After Tasks 1–2)
+- [x] Separate `/fees` and `/payments` Admin pages verified
+- [x] `Assessment` migration applied and cohort/individual scoping enforced in PostgreSQL tests
+- [x] `pnpm typecheck && pnpm lint && pnpm test` pass
 
-**Description:** Move `src/app/(auth)/change-password/page.tsx` to `src/app/(app)/change-password/page.tsx`, update `src/app/(app)/layout.tsx` to use `requirePageUser({ allowMustChangePassword: true })` (keeping strict `requirePageUser()` on every other `(app)` page to guard forced temp-password changes), update `src/components/layout/app-shell.tsx` to show `Account Security` safely when `mustChangePassword` is active, and render a concise Account Security form with `showBackToLogin={false}` and single-line password requirement hint.
+---
+
+## Task 3: Update Create Assessment UI, Marksheets Grading Scope & Dashboards
+
+**Description:** Update `src/app/(app)/assessments/page.tsx`, `StaffAssessmentsView`, `CreateAssessmentDialog`, and `StudentAssessmentsView` so Staff must select `Programme` and `Academic Year` (plus an optional Student filtered dynamically by that Programme + Year) when creating assessments, and display cohort/target badges. Update `getStaffMarksheetWorkbench`, `upsertAssessmentGrade` (server-side guard), and `StaffMarksheetView` so each assessment's grading sheet shows only eligible students. Update `getStudentDashboardData` & `getStaffDashboardData` in `src/features/dashboard/service.ts` so `Total Courses`, `Upcoming Assessments`, and `Pending Uploads` strictly reflect cohort/targeted assessments.
 
 **Acceptance criteria:**
-- [x] Visiting `/change-password` while logged in displays the left-sidebar `AppShell` workspace rather than leaving the logged-in layout, with no `"Back to sign in"` link.
-- [x] Users logging in with a temporary password (`mustChangePassword: true`) land cleanly on `/change-password` inside `(app)` without redirect loops, remain blocked from other workspace pages until updated, and redirect to `/` after updating.
-- [x] `pnpm build` compiles both `(auth)` and `(app)` routes cleanly with `cacheComponents: true`.
+- [x] `CreateAssessmentDialog` provides required `Programme` select, required `Academic Year` input, and optional `Assign to Student` select filtered to matching enrolled students (defaulting to `"All students in Programme & Year"`).
+- [x] `/marksheets` grading table filters rows to eligible students for the selected assessment, and `upsertAssessmentGrade` rejects cross-cohort grading server-side.
+- [x] Student `/` dashboard `Total Courses` and `Upcoming Assessments` count only eligible assessments for that student.
 
 **Verification:**
-- [x] Build & check pass: `pnpm typecheck && pnpm lint && pnpm build`
-
-**Dependencies:** Task 1
-
-**Files likely touched:**
-- `src/app/(auth)/change-password/page.tsx` (deleted)
-- `src/app/(app)/change-password/page.tsx` (created)
-- `src/app/(app)/layout.tsx`
-- `src/components/layout/app-shell.tsx`
-
-**Estimated scope:** Small (4 files)
-
----
-
-## Task 3: Implement `src/features/dashboard/service.ts` role queries and DB tests
-
-**Description:** Build `src/features/dashboard/service.ts` returning live PostgreSQL metrics per role without adding reverse dependencies between Phases 1–4:
-- **Admin:** `totalStudents`, `enrolledCount`, `activeProgrammesCount`, `overdueBalanceCents`, `overdueCount`, `overdueStudents`, `totalOutstandingCents`, `remainingCount`, `feesRemainingLast5` (last 5 students with `outstandingCents > 0`), `awaitingFeesCount`, `awaitingFeesStudents` (latest 5 unassigned students).
-- **Staff:** `assessmentsRemainingCount` (`isOpen && deadline >= now`), `totalOpenAssessmentsCount`, `pendingGradingCount` (submissions lacking a grade), `unpublishedMarksheetsCount`, `publishedMarksheetsCount`, `totalStudentsCount`, `upcomingAssessments` (top 5 open upcoming with submission/graded counts), `unpublishedStudents` (top 5 unpublished students).
-- **Student:** `student`, `dueFees` (own `StudentFeeSummary | null`), `totalCoursesCount` (distinct assessment `moduleCode` count), `upcomingAssessmentsCount`, `pendingUploadsCount`, `upcomingAssessments` (up to 5 upcoming/open with own submission state), `marksheetStatus` (published flag + average/standing strictly when `published === true`).
-Write `tests/integration/dashboard/dashboard.test.ts` testing all three role queries against PostgreSQL.
-
-**Acceptance criteria:**
-- [x] `getAdminDashboardData`, `getStaffDashboardData`, and `getStudentDashboardData` return exact PostgreSQL numbers for counts, overdue balances, last 5 fees remaining, pending grading, unpublished marksheets, student due fees, total courses, and upcoming assessments.
-- [x] `getStudentDashboardData` enforces server-side result withholding when `isPublished === false` and returns only the authenticated student's own fee obligation.
-- [x] Integration tests pass cleanly against PostgreSQL.
-
-**Verification:**
-- [x] Tests & checks pass: `pnpm test tests/integration/dashboard/dashboard.test.ts && pnpm typecheck && pnpm lint`
-
-**Dependencies:** None
-
-**Files likely touched:**
-- `src/features/dashboard/service.ts`
-- `tests/integration/dashboard/dashboard.test.ts`
-
-**Estimated scope:** Small (2 files)
-
----
-
-## Checkpoint 1: Auth UX & Dashboard Service Verified (After Tasks 1–3)
-- [x] `/login` simplified & centered; `/change-password` integrated into `(app)` shell
-- [x] `src/features/dashboard/service.ts` PostgreSQL integration tests pass (`pnpm test`)
-- [x] `pnpm typecheck && pnpm lint && pnpm build` pass
-
----
-
-## Task 4: Build role-specific Dashboard UI components and update `/`
-
-**Description:** Implement `src/components/dashboard/admin-dashboard.tsx`, `src/components/dashboard/staff-dashboard.tsx`, and `src/components/dashboard/student-dashboard.tsx`, and refactor `src/app/(app)/page.tsx` to render the role-appropriate workable dashboard inside `<Suspense>` (replacing the Phase 0 dev diagnostic strip, Phase 1–4 roadmap cards, and redundant header quick-nav links already in the left sidebar).
-
-**Acceptance criteria:**
-- [x] Dashboard header omits redundant role badge and top-right navigation buttons (`Student Enrolment`, `Fees & Payments`, `Users & Access`, `Assessments`, `Marksheets`) across Admin, Staff, and Student views.
-- [x] **Admin `/`:** Displays `Total Students`, `Overdue Balance`, `Fees Remaining`, and `Awaiting Fees` KPI cards plus Overdue Balances, Fees Remaining (Last 5), and Awaiting Fee Assignment `<TableContainer>` tables with direct action links.
-- [x] **Staff `/`:** Displays `Assessments Remaining`, `Pending Grading`, `Unpublished Marksheets`, and `Published Students` KPI cards plus Upcoming Assessments and Students Pending Release tables.
-- [x] **Student `/`:** Displays `Due Fees`, `Total Courses`, `Upcoming Assessments`, and `Marksheet Status` KPI cards plus Upcoming Assessments list and personal Tuition Fee summary card (no peer financial alerts).
-
-**Verification:**
+- [x] Integration tests pass: `pnpm test tests/integration/marksheet-results tests/integration/dashboard`
 - [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
 
-**Dependencies:** Task 3
+**Dependencies:** Task 2
 
 **Files likely touched:**
-- `src/components/dashboard/admin-dashboard.tsx`
+- `src/app/(app)/assessments/page.tsx`
+- `src/app/(app)/marksheets/page.tsx`
+- `src/components/assessments/types.ts`
+- `src/components/assessments/create-assessment-dialog.tsx`
+- `src/components/assessments/staff-assessments-view.tsx`
+- `src/components/assessments/student-assessments-view.tsx`
+- `src/features/marksheet-results/service.ts`
+- `src/components/marksheets/types.ts`
+- `src/components/marksheets/staff-marksheet-view.tsx`
+- `src/features/dashboard/service.ts`
 - `src/components/dashboard/staff-dashboard.tsx`
-- `src/components/dashboard/student-dashboard.tsx`
-- `src/app/(app)/page.tsx`
+- `tests/integration/marksheet-results/marksheet.test.ts`
+- `tests/integration/dashboard/dashboard.test.ts`
 
-**Estimated scope:** Medium (4 files)
+**Estimated scope:** Medium-Large
 
 ---
 
-## Task 5: Update existing E2E dashboard assertions, add auth/dashboard E2E spec, and verify end-to-end
+## Task 4: Update Playwright E2E Specs & Full End-to-End Verification
 
-**Description:** Create `e2e/dashboard-and-auth.spec.ts` verifying centered `/login` (absent `"Use your assigned Registry email"` copy), `/change-password` rendering inside logged-in sidebar layout without `"Back to sign in"`, Admin workable dashboard cards/tables (`Total Students`, `Overdue Balance`, `Fees Remaining`, `Awaiting Fees`), Staff dashboard cards (`Assessments Remaining`, `Pending Grading`, `Unpublished Marksheets`), and Student dashboard cards (`Due Fees`, `Total Courses`, `Upcoming Assessments`). Update the 4 Phase-badge checks in `e2e/student-enrolment.spec.ts`, `e2e/fees-payments.spec.ts`, `e2e/assessment-submission.spec.ts`, and `e2e/marksheet-results.spec.ts` to verify workable dashboard headings cleanly, then run the full check suite.
+**Description:** Update existing Playwright E2E specs (`core-foundation.spec.ts`, `fees-payments.spec.ts`, `assessment-submission.spec.ts`, `marksheet-results.spec.ts`, `dashboard-and-auth.spec.ts`) to exercise separated `/fees` vs `/payments` Admin workflows, Staff assessment creation with Programme + Academic Year (+ optional Student), cross-cohort invisibility/denial, and scoped marksheet grading. Run the complete verification suite cleanly.
 
 **Acceptance criteria:**
-- [x] `e2e/dashboard-and-auth.spec.ts` passes and all existing E2E specs (`core-foundation`, `student-enrolment`, `fees-payments`, `assessment-submission`, `marksheet-results`) pass without regressions.
-- [x] Full verification suite (`pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`) passes cleanly.
+- [x] All Playwright E2E specs verify both separated Admin pages (`/fees`, `/payments`) and cohort/student-targeted assessments & marksheets.
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass with zero errors or skipped tests.
 
 **Verification:**
 - [x] Full suite passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
-**Dependencies:** Task 2, Task 4
+**Dependencies:** Task 1, Task 3
 
 **Files likely touched:**
-- `e2e/dashboard-and-auth.spec.ts`
-- `e2e/student-enrolment.spec.ts`
+- `e2e/core-foundation.spec.ts`
 - `e2e/fees-payments.spec.ts`
 - `e2e/assessment-submission.spec.ts`
 - `e2e/marksheet-results.spec.ts`
+- `e2e/dashboard-and-auth.spec.ts`
 
 **Estimated scope:** Medium (5 files)
 
 ---
 
-## Checkpoint 2: Refinement Complete (After Tasks 4–5)
-- [x] Simplified `/login`, logged-in `/change-password`, and all 3 workable role dashboards verified end-to-end
-- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass with zero errors
-- [x] Ready for branch PR review
+## Checkpoint 2: Change Phase 2 Complete (After Tasks 3–4)
+- [x] Admin `/fees` and `/payments` split verified end-to-end
+- [x] Assessment & Marksheet Programme/Year (+ optional Student) scoping verified end-to-end
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass
+- [x] Ready for PR to `main`

@@ -5,7 +5,9 @@ import type { MailMessage, MailProvider } from '@/features/core-foundation/contr
 import {
   assignStudentFeeFromProgramme,
   listOverdueStudents,
+  listPaymentTransactions,
   recordPaymentTransaction,
+  searchProgrammeFees,
   searchStudentLedgers,
   syncMissingProgrammeFees,
   upsertProgrammeFee,
@@ -229,5 +231,24 @@ describe('Fees & Payments service (PostgreSQL)', () => {
     const overdueAfter = await listOverdueStudents(afterDue, prisma);
     expect(overdueAfter.some((item) => item.studentRecordId === studentRecordId)).toBe(false);
     expect(overdueAfter.some((item) => item.studentRecordId === secondStudentRecordId)).toBe(true);
+
+    const txLedger = await listPaymentTransactions(
+      { query: ref2, programmeId: progId, page: 1, pageSize: 20 },
+      prisma
+    );
+    expect(txLedger.items).toHaveLength(1);
+    expect(txLedger.items[0].referenceNumber).toBe(ref2);
+    expect(txLedger.items[0].amountCents).toBe(180_000);
+    expect(txLedger.items[0].recordedByName).toBe('Fees Admin');
+    expect(txLedger.totalCollectedCents).toBeGreaterThanOrEqual(300_000);
+
+    const pagedFees = await searchProgrammeFees(
+      { programmeId: progId, academicYear: TEST_YEAR, page: 1, pageSize: 1 },
+      prisma
+    );
+    expect(pagedFees.items).toHaveLength(1);
+    expect(pagedFees.pagination.page).toBe(1);
+    expect(pagedFees.pagination.totalItems).toBe(1);
+    expect(pagedFees.distinctYears).toContain(TEST_YEAR);
   });
 });

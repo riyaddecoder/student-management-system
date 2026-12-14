@@ -1,5 +1,19 @@
 import type { SubmissionEligibilityResult } from '@/features/assessment-submission/domain';
 
+export interface AssessmentProgrammeOption {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface AssessmentStudentOption {
+  id: string;
+  studentId: string;
+  fullName: string;
+  programmeId: string;
+  academicYear: number;
+}
+
 export interface SerializedAssessment {
   id: string;
   title: string;
@@ -7,6 +21,13 @@ export interface SerializedAssessment {
   moduleName: string;
   deadline: string; // ISO
   isOpen: boolean;
+  programmeId: string;
+  programmeCode: string;
+  programmeName: string;
+  academicYear: number;
+  targetStudentId: string | null;
+  targetStudentStudentId: string | null;
+  targetStudentName: string | null;
   createdByName: string;
   createdAt: string;
 }

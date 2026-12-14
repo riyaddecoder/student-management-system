@@ -11,6 +11,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  ReceiptText,
   ShieldCheck,
   Users,
 } from 'lucide-react';
@@ -25,7 +26,15 @@ interface NavItem {
   href: string;
   label: string;
   roles: readonly Role[];
-  icon: 'overview' | 'enrolment' | 'fees' | 'assessments' | 'marksheets' | 'users' | 'security';
+  icon:
+    | 'overview'
+    | 'enrolment'
+    | 'fees'
+    | 'payments'
+    | 'assessments'
+    | 'marksheets'
+    | 'users'
+    | 'security';
 }
 
 const PRIMARY_NAV: NavItem[] = [
@@ -43,9 +52,15 @@ const PRIMARY_NAV: NavItem[] = [
   },
   {
     href: '/fees',
-    label: 'Fees & Payments',
+    label: 'Fees',
     roles: ['ADMIN'],
     icon: 'fees',
+  },
+  {
+    href: '/payments',
+    label: 'Payments',
+    roles: ['ADMIN'],
+    icon: 'payments',
   },
   {
     href: '/assessments',
@@ -75,7 +90,8 @@ const PRIMARY_NAV: NavItem[] = [
 
 function NavIcon({ icon }: { icon: NavItem['icon'] }) {
   if (icon === 'enrolment') return <GraduationCap className="h-4 w-4 shrink-0" />;
-  if (icon === 'fees') return <CreditCard className="h-4 w-4 shrink-0" />;
+  if (icon === 'fees') return <ReceiptText className="h-4 w-4 shrink-0" />;
+  if (icon === 'payments') return <CreditCard className="h-4 w-4 shrink-0" />;
   if (icon === 'assessments') return <FileUp className="h-4 w-4 shrink-0" />;
   if (icon === 'marksheets') return <BookOpenCheck className="h-4 w-4 shrink-0" />;
   if (icon === 'users') return <Users className="h-4 w-4 shrink-0" />;
@@ -167,8 +183,10 @@ export function AppShell({
   const pageLabel = pathname.startsWith('/enrolment')
     ? 'Student Enrolment'
     : pathname.startsWith('/fees')
-      ? 'Fees & Payments'
-      : pathname.startsWith('/assessments')
+      ? 'Fees & Schedules'
+      : pathname.startsWith('/payments')
+        ? 'Payments & Ledgers'
+        : pathname.startsWith('/assessments')
         ? 'Assessment Submissions'
         : pathname.startsWith('/marksheets')
           ? 'Marksheet & Results'

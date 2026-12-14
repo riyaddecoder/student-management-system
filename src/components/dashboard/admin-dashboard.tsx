@@ -70,7 +70,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
               {data.overdueCount} {data.overdueCount === 1 ? 'account' : 'accounts'} overdue
             </span>
             <Link
-              href="/fees?status=OVERDUE"
+              href="/payments?status=OVERDUE"
               className="font-medium text-slate-900 hover:underline"
             >
               Review
@@ -93,7 +93,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
               {data.feesRemainingCount}{' '}
               {data.feesRemainingCount === 1 ? 'student owes' : 'students owe'} balance
             </span>
-            <Link href="/fees" className="font-medium text-slate-900 hover:underline">
+            <Link href="/payments" className="font-medium text-slate-900 hover:underline">
               Ledger
             </Link>
           </CardContent>
@@ -110,7 +110,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
           <CardContent className="flex items-center justify-between text-xs text-slate-600">
             <span>Without assigned fee record</span>
             <Link
-              href="/fees?status=UNASSIGNED"
+              href="/payments?status=UNASSIGNED"
               className="font-medium text-slate-900 hover:underline"
             >
               Assign
@@ -132,7 +132,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
                   </CardTitle>
                 </div>
                 <Link
-                  href="/fees?status=OVERDUE"
+                  href="/payments?status=OVERDUE"
                   className="inline-flex items-center gap-1 text-xs font-medium text-red-800 hover:underline"
                 >
                   <span>Review overdue accounts</span>
@@ -181,7 +181,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
                         </TableCell>
                         <TableCell className="text-right">
                           <Link
-                            href={`/fees?query=${encodeURIComponent(item.studentId)}`}
+                            href={`/payments?query=${encodeURIComponent(item.studentId)}`}
                             className="inline-flex h-8 items-center rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 hover:bg-slate-50"
                           >
                             Open Ledger
@@ -205,10 +205,10 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
                   </CardTitle>
                 </div>
                 <Link
-                  href="/fees"
+                  href="/payments"
                   className="inline-flex items-center gap-1 text-xs font-medium text-emerald-900 hover:underline"
                 >
-                  <span>Open Fees &amp; Payments</span>
+                  <span>Open Payments</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -229,7 +229,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
                 </CardDescription>
               </div>
               <Link
-                href="/fees"
+                href="/payments"
                 className="inline-flex items-center gap-1 text-xs font-medium text-slate-900 hover:underline"
               >
                 <span>All ledgers</span>
@@ -273,7 +273,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
                         </TableCell>
                         <TableCell className="text-right">
                           <Link
-                            href={`/fees?query=${encodeURIComponent(row.studentId)}`}
+                            href={`/payments?query=${encodeURIComponent(row.studentId)}`}
                             className="inline-flex h-8 items-center rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-900 hover:bg-slate-50"
                           >
                             Pay
@@ -298,7 +298,7 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
                 </CardDescription>
               </div>
               <Link
-                href="/fees?status=UNASSIGNED"
+                href="/payments?status=UNASSIGNED"
                 className="inline-flex items-center gap-1 text-xs font-medium text-slate-900 hover:underline"
               >
                 <span>Assign fees</span>
@@ -336,7 +336,11 @@ export function AdminDashboard({ data }: { data: AdminDashboardData }) {
                         </TableCell>
                         <TableCell className="text-right">
                           <Link
-                            href={`/fees?query=${encodeURIComponent(row.studentId)}`}
+                            href={
+                              row.hasProgrammeFeeConfigured
+                                ? `/payments?query=${encodeURIComponent(row.studentId)}`
+                                : '/fees'
+                            }
                             className="inline-flex h-8 items-center rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-900 hover:bg-slate-50"
                           >
                             {row.hasProgrammeFeeConfigured ? 'Assign' : 'Set Fee'}

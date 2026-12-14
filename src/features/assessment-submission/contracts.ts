@@ -5,6 +5,13 @@ export interface AssessmentSummary {
   moduleName: string;
   deadline: Date;
   isOpen: boolean;
+  programmeId: string;
+  programmeCode: string;
+  programmeName: string;
+  academicYear: number;
+  targetStudentId: string | null;
+  targetStudentStudentId: string | null;
+  targetStudentName: string | null;
   createdById: string;
   createdByName: string;
   createdAt: Date;

@@ -22,6 +22,11 @@ async function MarksheetsContent() {
         moduleCode: a.moduleCode,
         moduleName: a.moduleName,
         deadline: a.deadline.toISOString(),
+        programmeId: a.programmeId,
+        programmeCode: a.programmeCode,
+        academicYear: a.academicYear,
+        targetStudentId: a.targetStudentId,
+        targetStudentStudentId: a.targetStudentStudentId,
       })),
       students: wb.students.map((s) => ({
         ...s,

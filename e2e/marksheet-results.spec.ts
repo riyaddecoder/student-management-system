@@ -24,7 +24,7 @@ test.beforeAll(async () => {
 
   const demoStudent = await prisma.student.findUniqueOrThrow({
     where: { studentId: 'SMS-2025-0001' },
-    select: { id: true },
+    select: { id: true, programmeId: true, academicYear: true },
   });
 
   // Ensure demo student starts unpublished/withheld for clean E2E verification
@@ -41,6 +41,8 @@ test.beforeAll(async () => {
       moduleCode: 'CS610',
       moduleName: 'Machine Learning',
       title: assessmentATitle,
+      programmeId: demoStudent.programmeId,
+      academicYear: demoStudent.academicYear,
       deadline: new Date('2027-07-01T23:59:00.000Z'),
       isOpen: true,
       createdById: staffUserId,
@@ -51,6 +53,8 @@ test.beforeAll(async () => {
       moduleCode: 'CS620',
       moduleName: 'Security Engineering',
       title: assessmentBTitle,
+      programmeId: demoStudent.programmeId,
+      academicYear: demoStudent.academicYear,
       deadline: new Date('2027-07-15T23:59:00.000Z'),
       isOpen: true,
       createdById: staffUserId,
@@ -102,12 +106,12 @@ test.describe('Phase 4: Marksheet & Results E2E', () => {
     await expect(page).toHaveURL(/\/marksheets/);
 
     const select = page.locator('#marksheet-assessment-select');
-    await select.selectOption({ label: `CS610 — ${assessmentATitle}` });
+    await select.selectOption({ label: `CS610 — ${assessmentATitle} (CS-BSC · 2025)` });
     await page.getByLabel('Grade for SMS-2025-0001', { exact: true }).fill('80');
     await page.getByRole('button', { name: 'Save grade for SMS-2025-0001' }).click();
     await expect(page.getByText('Saved grade 80 (Distinction).')).toBeVisible();
 
-    await select.selectOption({ label: `CS620 — ${assessmentBTitle}` });
+    await select.selectOption({ label: `CS620 — ${assessmentBTitle} (CS-BSC · 2025)` });
     await page.getByLabel('Grade for SMS-2025-0001', { exact: true }).fill('52');
     await page.getByRole('button', { name: 'Save grade for SMS-2025-0001' }).click();
     await expect(page.getByText('Saved grade 52 (Pass).')).toBeVisible();

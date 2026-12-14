@@ -16,6 +16,7 @@ import { formatFileSize } from '@/features/assessment-submission/domain';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select } from '@/components/ui/input';
 import {
   Table,
   TableBody,
@@ -26,16 +27,27 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { CreateAssessmentDialog } from './create-assessment-dialog';
-import { formatUtcDateTime, type SerializedStaffAssessment } from './types';
+import {
+  formatUtcDateTime,
+  type AssessmentProgrammeOption,
+  type AssessmentStudentOption,
+  type SerializedStaffAssessment,
+} from './types';
 
 export function StaffAssessmentsView({
   assessments,
+  programmes,
+  students,
 }: {
   assessments: SerializedStaffAssessment[];
+  programmes: AssessmentProgrammeOption[];
+  students: AssessmentStudentOption[];
 }) {
   const router = useRouter();
   const [createOpen, setCreateOpen] = React.useState(false);
   const [togglingId, setTogglingId] = React.useState<string | null>(null);
+  const [filterProgrammeId, setFilterProgrammeId] = React.useState('');
+  const [filterYear, setFilterYear] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
 
   async function handleToggleOpen(assessment: SerializedStaffAssessment) {
@@ -55,19 +67,28 @@ export function StaffAssessmentsView({
     router.refresh();
   }
 
-  const totalSubmissions = assessments.reduce((sum, a) => sum + a.submissions.length, 0);
-  const totalLate = assessments.reduce(
+  const distinctYears = Array.from(new Set(assessments.map((a) => a.academicYear))).sort(
+    (a, b) => b - a
+  );
+  const filteredAssessments = assessments.filter((a) => {
+    if (filterProgrammeId && a.programmeId !== filterProgrammeId) return false;
+    if (filterYear && String(a.academicYear) !== filterYear) return false;
+    return true;
+  });
+
+  const totalSubmissions = filteredAssessments.reduce((sum, a) => sum + a.submissions.length, 0);
+  const totalLate = filteredAssessments.reduce(
     (sum, a) => sum + a.submissions.filter((s) => s.isLate).length,
     0
   );
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 lg:flex-row lg:items-center">
         <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
           <span>
-            <strong className="text-slate-900">{assessments.length}</strong>{' '}
-            {assessments.length === 1 ? 'assessment' : 'assessments'}
+            <strong className="text-slate-900">{filteredAssessments.length}</strong>{' '}
+            {filteredAssessments.length === 1 ? 'assessment' : 'assessments'}
           </span>
           <span className="text-slate-300">·</span>
           <span>
@@ -83,10 +104,38 @@ export function StaffAssessmentsView({
             </>
           ) : null}
         </div>
-        <Button type="button" onClick={() => setCreateOpen(true)}>
-          <Plus className="h-4 w-4" />
-          <span>Create Assessment</span>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            aria-label="Filter assessments by programme"
+            value={filterProgrammeId}
+            onChange={(e) => setFilterProgrammeId(e.target.value)}
+            className="w-44"
+          >
+            <option value="">All programmes</option>
+            {programmes.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.code} — {p.name}
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label="Filter assessments by academic year"
+            value={filterYear}
+            onChange={(e) => setFilterYear(e.target.value)}
+            className="w-36"
+          >
+            <option value="">All years</option>
+            {distinctYears.map((yr) => (
+              <option key={yr} value={String(yr)}>
+                Cohort {yr}
+              </option>
+            ))}
+          </Select>
+          <Button type="button" onClick={() => setCreateOpen(true)}>
+            <Plus className="h-4 w-4" />
+            <span>Create Assessment</span>
+          </Button>
+        </div>
       </div>
 
       {error ? (
@@ -98,16 +147,17 @@ export function StaffAssessmentsView({
         </div>
       ) : null}
 
-      {assessments.length === 0 ? (
+      {filteredAssessments.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center text-sm text-slate-500">
-            No assessments created yet. Select Create Assessment to publish the first coursework
-            brief.
+            {assessments.length === 0
+              ? 'No assessments created yet. Select Create Assessment to publish the first coursework brief.'
+              : 'No assessments match the selected programme or academic year filter.'}
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-4">
-          {assessments.map((assessment) => (
+          {filteredAssessments.map((assessment) => (
             <Card key={assessment.id}>
               <CardHeader className="pb-4">
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
@@ -117,6 +167,14 @@ export function StaffAssessmentsView({
                       <span className="text-xs font-medium text-slate-500">
                         {assessment.moduleName}
                       </span>
+                      <Badge variant="outline">
+                        {assessment.programmeCode} · {assessment.academicYear}
+                      </Badge>
+                      {assessment.targetStudentStudentId ? (
+                        <Badge variant="warning">
+                          Student: {assessment.targetStudentStudentId}
+                        </Badge>
+                      ) : null}
                       <Badge variant={assessment.isOpen ? 'success' : 'outline'}>
                         {assessment.isOpen ? 'Open' : 'Closed'}
                       </Badge>
@@ -228,7 +286,12 @@ export function StaffAssessmentsView({
         </div>
       )}
 
-      <CreateAssessmentDialog open={createOpen} onClose={() => setCreateOpen(false)} />
+      <CreateAssessmentDialog
+        open={createOpen}
+        programmes={programmes}
+        students={students}
+        onClose={() => setCreateOpen(false)}
+      />
     </div>
   );
 }

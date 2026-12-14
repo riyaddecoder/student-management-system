@@ -89,8 +89,7 @@ export default function EnrolmentPage({
           Student Enrolment
         </h1>
         <p className="text-sm text-slate-600">
-          Create and update student records with collision-safe SMS-YYYY-NNNN IDs, programme
-          assignments, and linked portal accounts.
+          Add, search, and manage student records, programme cohorts, and enrolment statuses.
         </p>
       </div>
 

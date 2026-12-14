@@ -5,21 +5,63 @@ import { useRouter } from 'next/navigation';
 import { createAssessmentAction } from '@/features/assessment-submission/actions';
 import { Button } from '@/components/ui/button';
 import { ModalDialog } from '@/components/ui/dialog';
-import { Input, Label } from '@/components/ui/input';
+import { Input, Label, Select } from '@/components/ui/input';
+import type { AssessmentProgrammeOption, AssessmentStudentOption } from './types';
 
 interface CreateAssessmentDialogProps {
   open: boolean;
+  programmes: AssessmentProgrammeOption[];
+  students: AssessmentStudentOption[];
   onClose: () => void;
 }
 
-function CreateAssessmentBody({ onClose }: { onClose: () => void }) {
+function CreateAssessmentBody({
+  programmes,
+  students,
+  onClose,
+}: {
+  programmes: AssessmentProgrammeOption[];
+  students: AssessmentStudentOption[];
+  onClose: () => void;
+}) {
   const router = useRouter();
   const [moduleCode, setModuleCode] = React.useState('');
   const [moduleName, setModuleName] = React.useState('');
   const [title, setTitle] = React.useState('');
+  const [programmeId, setProgrammeId] = React.useState(programmes[0]?.id ?? '');
+  const [academicYear, setAcademicYear] = React.useState('2025');
+  const [targetStudentId, setTargetStudentId] = React.useState('');
   const [deadlineLocal, setDeadlineLocal] = React.useState('');
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+
+  const parsedYear = Number(academicYear);
+  const matchingStudents = React.useMemo(
+    () =>
+      students.filter(
+        (s) =>
+          s.programmeId === programmeId &&
+          Number.isInteger(parsedYear) &&
+          s.academicYear === parsedYear
+      ),
+    [students, programmeId, parsedYear]
+  );
+
+  function handleCohortChange(nextProgrammeId: string, nextYear: string) {
+    setProgrammeId(nextProgrammeId);
+    setAcademicYear(nextYear);
+    const nextYearNum = Number(nextYear);
+    const stillValid = students.some(
+      (s) =>
+        s.id === targetStudentId &&
+        s.programmeId === nextProgrammeId &&
+        Number.isInteger(nextYearNum) &&
+        s.academicYear === nextYearNum
+    );
+    if (!stillValid) {
+      setTargetStudentId('');
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,6 +79,9 @@ function CreateAssessmentBody({ onClose }: { onClose: () => void }) {
       moduleCode,
       moduleName,
       title,
+      programmeId,
+      academicYear: Number(academicYear),
+      targetStudentId: targetStudentId || null,
       deadline: parsedDeadline.toISOString(),
       isOpen: true,
     });
@@ -62,6 +107,60 @@ function CreateAssessmentBody({ onClose }: { onClose: () => void }) {
           {error}
         </div>
       ) : null}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="field-group space-y-1.5">
+          <Label htmlFor="assess-programme">Programme</Label>
+          <Select
+            id="assess-programme"
+            required
+            value={programmeId}
+            onChange={(e) => handleCohortChange(e.target.value, academicYear)}
+          >
+            {programmes.length === 0 ? <option value="">No programmes available</option> : null}
+            {programmes.map((prog) => (
+              <option key={prog.id} value={prog.id}>
+                {prog.code} — {prog.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        <div className="field-group space-y-1.5">
+          <Label htmlFor="assess-academic-year">Academic year</Label>
+          <Input
+            id="assess-academic-year"
+            type="number"
+            required
+            min={2000}
+            max={2100}
+            value={academicYear}
+            onChange={(e) => handleCohortChange(programmeId, e.target.value)}
+            placeholder="2025"
+          />
+        </div>
+      </div>
+
+      <div className="field-group space-y-1.5">
+        <Label htmlFor="assess-target-student">Target student (optional)</Label>
+        <Select
+          id="assess-target-student"
+          value={targetStudentId}
+          onChange={(e) => setTargetStudentId(e.target.value)}
+        >
+          <option value="">
+            All enrolled students in selected programme &amp; year ({matchingStudents.length})
+          </option>
+          {matchingStudents.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.studentId} — {s.fullName}
+            </option>
+          ))}
+        </Select>
+        <span className="field-hint">
+          Leave as all students for cohort coursework, or pick one student for an individual task.
+        </span>
+      </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="field-group space-y-1.5">
@@ -125,7 +224,7 @@ function CreateAssessmentBody({ onClose }: { onClose: () => void }) {
         <Button type="button" variant="outline" onClick={onClose}>
           Cancel
         </Button>
-        <Button type="submit" disabled={submitting}>
+        <Button type="submit" disabled={submitting || programmes.length === 0}>
           {submitting ? 'Creating…' : 'Create Assessment'}
         </Button>
       </div>
@@ -133,15 +232,27 @@ function CreateAssessmentBody({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function CreateAssessmentDialog({ open, onClose }: CreateAssessmentDialogProps) {
+export function CreateAssessmentDialog({
+  open,
+  programmes,
+  students,
+  onClose,
+}: CreateAssessmentDialogProps) {
   return (
     <ModalDialog
       open={open}
       onClose={onClose}
       title="Create Assessment"
-      description="Publish a new coursework assessment with module details and submission deadline."
+      description="Assign coursework to a specific programme and academic year cohort (or an individual student)."
     >
-      {open ? <CreateAssessmentBody key="create-assessment" onClose={onClose} /> : null}
+      {open ? (
+        <CreateAssessmentBody
+          key="create-assessment"
+          programmes={programmes}
+          students={students}
+          onClose={onClose}
+        />
+      ) : null}
     </ModalDialog>
   );
 }

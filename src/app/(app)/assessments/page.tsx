@@ -6,6 +6,10 @@ import {
   listStaffAssessments,
   listStudentAssessments,
 } from '@/features/assessment-submission/service';
+import {
+  listActiveProgrammes,
+  listStudentsSummary,
+} from '@/features/student-enrolment/service';
 import { getEnv } from '@/lib/env';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { StaffAssessmentsView } from '@/components/assessments/staff-assessments-view';
@@ -15,7 +19,12 @@ async function AssessmentsContent() {
   const actor = await requirePageUser();
 
   if (actor.role === 'STAFF') {
-    const assessments = await listStaffAssessments();
+    const [assessments, programmes, allStudents] = await Promise.all([
+      listStaffAssessments(),
+      listActiveProgrammes(),
+      listStudentsSummary(),
+    ]);
+
     const serialized = assessments.map((a) => ({
       id: a.id,
       title: a.title,
@@ -23,6 +32,13 @@ async function AssessmentsContent() {
       moduleName: a.moduleName,
       deadline: a.deadline.toISOString(),
       isOpen: a.isOpen,
+      programmeId: a.programmeId,
+      programmeCode: a.programmeCode,
+      programmeName: a.programmeName,
+      academicYear: a.academicYear,
+      targetStudentId: a.targetStudentId,
+      targetStudentStudentId: a.targetStudentStudentId,
+      targetStudentName: a.targetStudentName,
       createdByName: a.createdByName,
       createdAt: a.createdAt.toISOString(),
       submissions: a.submissions.map((s) => ({
@@ -40,7 +56,23 @@ async function AssessmentsContent() {
       })),
     }));
 
-    return <StaffAssessmentsView assessments={serialized} />;
+    const studentOptions = allStudents
+      .filter((s) => s.status === 'ENROLLED')
+      .map((s) => ({
+        id: s.id,
+        studentId: s.studentId,
+        fullName: s.fullName,
+        programmeId: s.programmeId,
+        academicYear: s.academicYear,
+      }));
+
+    return (
+      <StaffAssessmentsView
+        assessments={serialized}
+        programmes={programmes}
+        students={studentOptions}
+      />
+    );
   }
 
   if (actor.role === 'STUDENT') {
@@ -54,6 +86,13 @@ async function AssessmentsContent() {
         moduleName: assessment.moduleName,
         deadline: assessment.deadline.toISOString(),
         isOpen: assessment.isOpen,
+        programmeId: assessment.programmeId,
+        programmeCode: assessment.programmeCode,
+        programmeName: assessment.programmeName,
+        academicYear: assessment.academicYear,
+        targetStudentId: assessment.targetStudentId,
+        targetStudentStudentId: assessment.targetStudentStudentId,
+        targetStudentName: assessment.targetStudentName,
         createdByName: assessment.createdByName,
         createdAt: assessment.createdAt.toISOString(),
       },

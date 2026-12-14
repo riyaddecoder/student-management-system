@@ -75,11 +75,17 @@ export function StudentAssessmentsView({
               >
                 <CardHeader className="pb-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="secondary">{assessment.moduleCode}</Badge>
                       <span className="text-xs font-medium text-slate-500">
                         {assessment.moduleName}
                       </span>
+                      <Badge variant="outline">
+                        {assessment.programmeCode} · {assessment.academicYear}
+                      </Badge>
+                      {assessment.targetStudentId ? (
+                        <Badge variant="warning">Individual Assignment</Badge>
+                      ) : null}
                     </div>
 
                     {submission ? (

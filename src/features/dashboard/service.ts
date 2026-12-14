@@ -49,6 +49,9 @@ export interface StaffUpcomingAssessmentRow {
   title: string;
   moduleCode: string;
   moduleName: string;
+  programmeCode: string;
+  academicYear: number;
+  targetStudentLabel: string | null;
   deadline: Date;
   submissionsCount: number;
   gradedCount: number;
@@ -214,6 +217,8 @@ export async function getStaffDashboardData(
   const [assessments, submissions, grades, students] = await Promise.all([
     prisma.assessment.findMany({
       include: {
+        programme: { select: { code: true } },
+        targetStudent: { select: { studentId: true } },
         _count: { select: { submissions: true, grades: true } },
       },
       orderBy: [{ deadline: 'asc' }],
@@ -252,6 +257,9 @@ export async function getStaffDashboardData(
     title: a.title,
     moduleCode: a.moduleCode,
     moduleName: a.moduleName,
+    programmeCode: a.programme.code,
+    academicYear: a.academicYear,
+    targetStudentLabel: a.targetStudent?.studentId ?? null,
     deadline: a.deadline,
     submissionsCount: a._count.submissions,
     gradedCount: a._count.grades,
@@ -294,6 +302,11 @@ export async function getStudentDashboardData(
   const [dueFees, assessments, mySubmissions, marksheet] = await Promise.all([
     getStudentFeeByStudentId(student.id, asOfDate, prisma),
     prisma.assessment.findMany({
+      where: {
+        programmeId: student.programmeId,
+        academicYear: student.academicYear,
+        OR: [{ targetStudentId: null }, { targetStudentId: student.id }],
+      },
       orderBy: [{ deadline: 'asc' }],
     }),
     prisma.assessmentSubmission.findMany({

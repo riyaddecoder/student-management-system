@@ -70,8 +70,11 @@ describe('Role Dashboard service (PostgreSQL)', () => {
     const prog = await prisma.programme.create({
       data: { code: `DASH-${Date.now()}`, name: 'Dashboard Test Programme' },
     });
+    const otherProg = await prisma.programme.create({
+      data: { code: `DASH-OTH-${Date.now()}`, name: 'Other Dashboard Programme' },
+    });
     progId = prog.id;
-    createdProgrammeIds.push(prog.id);
+    createdProgrammeIds.push(prog.id, otherProg.id);
 
     const mail = new NullMailProvider();
     const s1 = await createStudentRecord(
@@ -136,6 +139,9 @@ describe('Role Dashboard service (PostgreSQL)', () => {
         title: 'Dash Upcoming 1',
         moduleCode: 'DS101',
         moduleName: 'Data Systems',
+        programmeId: progId,
+        academicYear: TEST_YEAR,
+        targetStudentId: null,
         deadline: new Date('2028-05-01T12:00:00.000Z'),
         isOpen: true,
       },
@@ -147,12 +153,29 @@ describe('Role Dashboard service (PostgreSQL)', () => {
         title: 'Dash Upcoming 2',
         moduleCode: 'DS102',
         moduleName: 'Cloud Architecture',
+        programmeId: progId,
+        academicYear: TEST_YEAR,
+        targetStudentId: null,
         deadline: new Date('2028-06-01T12:00:00.000Z'),
         isOpen: true,
       },
       prisma
     );
-    createdAssessmentIds.push(a1.id, a2.id);
+    const a3OtherProg = await createAssessment(
+      staffId,
+      {
+        title: 'Other Programme Module',
+        moduleCode: 'OTH999',
+        moduleName: 'Unrelated Programme Course',
+        programmeId: createdProgrammeIds[1],
+        academicYear: TEST_YEAR,
+        targetStudentId: null,
+        deadline: new Date('2028-07-01T12:00:00.000Z'),
+        isOpen: true,
+      },
+      prisma
+    );
+    createdAssessmentIds.push(a1.id, a2.id, a3OtherProg.id);
 
     const pdf = new File([Buffer.from('%PDF-1.4\n%%EOF', 'utf8')], 'dash.pdf', {
       type: PDF_MIME_TYPE,
@@ -211,9 +234,10 @@ describe('Role Dashboard service (PostgreSQL)', () => {
 
     const student1Data = await getStudentDashboardData(assignedStudentUserId, asOf, prisma);
     expect(student1Data.dueFees?.outstandingCents).toBe(150_000);
-    expect(student1Data.totalCoursesCount).toBeGreaterThanOrEqual(2);
-    expect(student1Data.upcomingAssessmentsCount).toBeGreaterThanOrEqual(2);
-    expect(student1Data.pendingUploadsCount).toBeGreaterThanOrEqual(1);
+    expect(student1Data.totalCoursesCount).toBe(2);
+    expect(student1Data.upcomingAssessmentsCount).toBe(2);
+    expect(student1Data.upcomingAssessments.some((a) => a.moduleCode === 'OTH999')).toBe(false);
+    expect(student1Data.pendingUploadsCount).toBe(1);
     // Unpublished grade (85) must remain withheld on dashboard!
     expect(student1Data.marksheetSummary.published).toBe(false);
     expect(student1Data.marksheetSummary.averageScore).toBeNull();

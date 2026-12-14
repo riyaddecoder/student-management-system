@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Eye, EyeOff, Save, Send } from 'lucide-react';
+import { isStudentEligibleForAssessment } from '@/features/assessment-submission/domain';
 import { classifyScore } from '@/features/marksheet-results/domain';
 import {
   publishAllResultsAction,
@@ -52,6 +53,12 @@ export function StaffMarksheetView({
     workbench.assessments.find((a) => a.id === selectedAssessmentId) ??
     workbench.assessments[0] ??
     null;
+
+  const eligibleStudents = selectedAssessment
+    ? workbench.students.filter((student) =>
+        isStudentEligibleForAssessment(student, selectedAssessment)
+      )
+    : [];
 
   async function handleSaveGrade(assessmentId: string, studentRecordId: string) {
     const key = `${assessmentId}:${studentRecordId}`;
@@ -158,7 +165,8 @@ export function StaffMarksheetView({
                 >
                   {workbench.assessments.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.moduleCode} — {a.title}
+                      {a.moduleCode} — {a.title} ({a.programmeCode} · {a.academicYear}
+                      {a.targetStudentStudentId ? ` · ${a.targetStudentStudentId}` : ''})
                     </option>
                   ))}
                 </Select>
@@ -167,11 +175,11 @@ export function StaffMarksheetView({
           </div>
         </CardHeader>
         <CardContent>
-          {!selectedAssessment || workbench.students.length === 0 ? (
+          {!selectedAssessment || eligibleStudents.length === 0 ? (
             <p className="rounded-lg border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">
               {!selectedAssessment
                 ? 'No assessments found yet. Create assessments in the Assessments module first.'
-                : 'No student records found to grade.'}
+                : `No student records enrolled in ${selectedAssessment.programmeCode} (${selectedAssessment.academicYear}) match this assessment.`}
             </p>
           ) : (
             <TableContainer label={`Grades for ${selectedAssessment.title}`}>
@@ -186,7 +194,7 @@ export function StaffMarksheetView({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {workbench.students.map((student) => {
+                  {eligibleStudents.map((student) => {
                     const pairKey = `${selectedAssessment.id}:${student.id}`;
                     const savedGrade = gradeByPair.get(pairKey);
                     const sub = submissionByPair.get(pairKey);
@@ -316,7 +324,12 @@ export function StaffMarksheetView({
                       <div className="font-medium text-slate-900">{student.fullName}</div>
                     </TableCell>
                     <TableCell className="text-sm text-slate-700">
-                      {student.gradedCount} / {workbench.assessments.length}
+                      {student.gradedCount} /{' '}
+                      {
+                        workbench.assessments.filter((a) =>
+                          isStudentEligibleForAssessment(student, a)
+                        ).length
+                      }
                     </TableCell>
                     <TableCell>
                       {student.averageScore !== null && student.overallClassification ? (

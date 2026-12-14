@@ -14,6 +14,22 @@ export function isDeadlinePassed(deadline: Date, now: Date = new Date()): boolea
   return now.getTime() > deadline.getTime();
 }
 
+export function isStudentEligibleForAssessment(
+  student: { id: string; programmeId: string; academicYear: number },
+  assessment: { programmeId: string; academicYear: number; targetStudentId: string | null }
+): boolean {
+  if (assessment.programmeId !== student.programmeId) {
+    return false;
+  }
+  if (assessment.academicYear !== student.academicYear) {
+    return false;
+  }
+  if (assessment.targetStudentId && assessment.targetStudentId !== student.id) {
+    return false;
+  }
+  return true;
+}
+
 /**
  * Evaluates whether a student can upload or replace a submission.
  * - Closed assessments always reject.

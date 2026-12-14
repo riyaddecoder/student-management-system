@@ -1,59 +1,56 @@
-# Implementation Plan: Change Phase 1 — Dashboard, Login & Account Security Refinement
+# Implementation Plan: Change Phase 2 — Split Fees/Payments Pages & Cohort-Scoped Assessments
 
-**Phase ID:** `change-phase-1` (follows Phases 0–4)  
+**Phase ID:** `change-phase-2` (follows Change Phase 1)  
+**Specification:** [SPEC-change-phase-2.md](../spec/SPEC-change-phase-2.md)  
 **Capability map:** [capability-map.md](../spec/capability-map.md)  
-**Statement of intent:** [student-registry-system.md](../docs/intent/student-registry-system.md)  
-**Completed archives:** [Phase 0](./archive/phase-0-core-foundation/plan.md), [Phase 1](./archive/phase-1-student-enrolment/plan.md), [Phase 2](./archive/phase-2-fees-payments/plan.md), [Phase 3](./archive/phase-3-assessment-submission/plan.md), [Phase 4](./archive/phase-4-marksheet-results/plan.md)  
+**Previous archive:** [Change Phase 1](./archive/change-phase-1/plan.md)  
 **Task tracker:** [todo.md](./todo.md)
 
 ## Overview
 
-Implement **Change Phase 1 (`change-phase-1`)** on a feature branch (e.g., `fix/login-dashboard-upadate` rebased/fast-forwarded onto `main`) atop the merged Phase 0–4 codebase:
-1. Simplify `/login` into a clean centered login card without the two-column left promo sidebar or the `"Use your assigned Registry email (e.g. name@registry.local)."` email hint line.
-2. Move `/change-password` into the logged-in `(app)` route group so signed-in users remain inside the persistent left-sidebar `AppShell` workspace with a simplified Account Security form (instead of redirecting to an unauthenticated card with a `"Back to sign in"` link).
-3. Replace the Phase 0/1–4 roadmap scaffold on `/` with genuinely workable, real-database role dashboards for **Admin** (Total Students, Overdue Balance, Fees Remaining Last 5, Awaiting Fees), **Staff** (Assessments Remaining, Pending Grading, Unpublished Marksheets, Published Students), and **Student** (Due Fees, Total Courses/Modules, Upcoming Assessments, Marksheet Status), removing redundant top-right navigation links from the dashboard header since navigation is handled by the persistent left sidebar.
+Implement **Change Phase 2 (`change-phase-2`)** on a new feature branch (e.g., `feat/change-phase-2` off `main`):
+1. Split Admin **Fees & Payments** into two dedicated pages in the Admin panel and left sidebar:
+   - `/fees` (**Fees**): Programme Fee Schedules table list matching Student Enrolment style (`Configure` / `Edit` / `Assign Missing Programme Fees`) and fee summary KPIs only (no student payment/ledger portion).
+   - `/payments` (**Payments**): Real-time Student Balances / Overdue filtering, inline fee assignment, `Record Payment` modal, and searchable Recent Payment Transactions ledger.
+2. Require **Programme** + **Academic Year** (plus optional **Specific Student**) whenever Staff creates an assessment so assessments, file uploads, `/assessments`, `/marksheets` grading tables, and Student `/` dashboards strictly isolate to matching students instead of broadcasting to the whole university.
 
 ## Architecture Decisions
 
-- **Centered Auth Layout (`AuthShell`):** Simplify `src/components/auth/auth-shell.tsx` to a centered single-column container (`flex min-h-screen items-center justify-center`), removing the two-column dark marketing aside, and strip the email hint copy from `LoginForm`. Add `showBackToLogin?: boolean` to `PasswordActionForm` (default `true` for `/setup` and `/reset-password`; `false` for signed-in `/change-password`).
-- **Signed-In `(app)/change-password` Without Redirect Loops:** Move `src/app/(auth)/change-password/page.tsx` to `src/app/(app)/change-password/page.tsx`. Update `src/app/(app)/layout.tsx` to authenticate with `requirePageUser({ allowMustChangePassword: true })` so both normal sessions and forced temporary-password rotations render inside `AppShell`, while every other `(app)` page keeps calling strict `requirePageUser()` to enforce password rotation before workspace access. Inside `AppShell`, when `user.mustChangePassword === true`, lock navigation cleanly to `Account Security` + `Sign out`.
-- **Dedicated `dashboard` Aggregation Module (`src/features/dashboard/service.ts`):** Aggregate role-specific dashboard queries cleanly in a dedicated read-only feature service (`getAdminDashboardData()`, `getStaffDashboardData()`, `getStudentDashboardData(userId)`) consuming upstream Prisma models/services (`student-enrolment`, `fees-payments`, `assessment-submission`, `marksheet-results`) so existing phase modules stay cleanly decoupled.
-- **Role-Strict Data Scoping on `/`:**
-  - `ADMIN` sees cohort totals, overdue alerts, last 5 students with remaining fees, and awaiting fee assignment records.
-  - `STAFF` sees remaining open assessments, ungraded submissions count, and unpublished/withheld student marksheet queues (zero student debt data).
-  - `STUDENT` sees only their own due fee balance (`Due Fees`), active module count (`Total Courses`), upcoming assessments with upload status, and published-only marksheet summary (zero peer financial or unpublished grade data).
+- **Nav & Route Separation (`AppShell`, `/fees`, `/payments`):** Replace the single `"Fees & Payments"` sidebar entry with `"Fees"` (`/fees`) and `"Payments"` (`/payments`) strictly for `ADMIN`. Keep `/fees` focused strictly on Programme Fee Schedules and fee summary cards (`FeesWorkspace` + `ProgrammeFeeDialog`), and handle Student Balances, inline `Assign Fee`, `RecordPaymentDialog`, and Recent Payment Transactions inside `PaymentsWorkspace` (`/payments`). Route Admin Dashboard overdue/payment/assignment links to `/payments` and unconfigured `Set Fee` links to `/fees`.
+- **Payment Transaction Query (`listPaymentTransactions`):** Add a read query on `src/features/fees-payments/service.ts` returning paginated/searchable `PaymentTransaction` rows joined with `student`, `programme`, and `recordedBy` user so `/payments` surfaces a real cross-student audit ledger alongside balance rows.
+- **`Assessment` Cohort Targeting Schema (`prisma/schema.prisma`):** Add required `programmeId` (`Restrict`), required `academicYear` (`Int`), and optional `targetStudentId` (`String?`, **`onDelete: Cascade`** so deleting an individually targeted student never exposes their assignment to the whole cohort). Add composite index `[programmeId, academicYear, deadline, isOpen]`.
+- **Single Source of Truth Eligibility (`isStudentEligibleForAssessment`):** Define `isStudentEligibleForAssessment(student, assessment)` in `src/features/assessment-submission/domain.ts` and enforce it uniformly across `listStudentAssessments()`, `submitAssessmentFile()`, `upsertAssessmentGrade()`, `getStaffMarksheetWorkbench()` UI filtering, and `getStudentDashboardData()`.
 
 ## Dependency Graph
 
 ```text
-Task 1: Simplify AuthShell & LoginForm (/login centered, no email hint)
+Task 1: Split Admin /fees & /payments + listPaymentTransactions + AdminDashboard links
    │
-   ├──▶ Task 2: Move /change-password to (app), simplify security form, guard mustChangePassword in AppShell
+   └── (Independent UI/Fees vertical slice)
+
+Task 2: Schema migration (Assessment programmeId, academicYear, targetStudentId) + Assessment service/tests
    │
-   └──▶ Task 3: Create src/features/dashboard/service.ts (Admin/Staff/Student queries) + integration tests
-           │
-           ▼
-        Task 4: Build Role Dashboards (admin/staff/student-dashboard.tsx) and replace / page.tsx
-           │
-           ▼
-        Task 5: Add E2E dashboard/auth coverage, update old Phase-badge E2E selectors & run full verification
+   ▼
+Task 3: Update CreateAssessmentDialog, Staff/Student Assessments UI, Marksheets scoping & Dashboard queries
+   │
+   ▼
+Task 4: Update & expand Playwright E2E specs across Fees/Payments/Assessments/Marksheets + full verify
 ```
 
 ## Task List
 
-- [x] Task 1: Simplify `/login` and `AuthShell` into a centered login card without email hint text
-- [x] Task 2: Move `/change-password` into `(app)` layout and simplify Account Security UI (`AppShell` forced-rotation safe)
-- [x] Task 3: Implement `src/features/dashboard/service.ts` for Admin, Staff, and Student metrics with PostgreSQL tests
-- [x] Task 4: Build role-specific dashboard views (`admin-dashboard.tsx`, `staff-dashboard.tsx`, `student-dashboard.tsx`) and update `src/app/(app)/page.tsx`
-- [x] Task 5: Update Playwright E2E assertions across phases, add `e2e/dashboard-and-auth.spec.ts`, and verify full build/test suite
+- [x] Task 1: Split Admin `/fees` (Fee Schedules & Assignment) and `/payments` (Ledgers, Record Payment & Transaction History) + update sidebar & Admin Dashboard links
+- [x] Task 2: Migrate `Assessment` schema (`programmeId`, `academicYear`, optional `targetStudentId`) and enforce eligibility in `assessment-submission` service + seed + unit/integration tests
+- [x] Task 3: Update Staff Create Assessment UI (Programme, Year, optional Student filter), Marksheets student scoping (`service` + UI), and Student/Staff dashboard queries + integration tests
+- [x] Task 4: Update Playwright E2E suite for `/fees` vs `/payments` and cohort-scoped assessments/marksheets, then verify full build & test suite
 
 ## Checkpoints
 
-### Checkpoint 1 (After Tasks 1–3)
-- [x] `/login` centered form & `(app)/change-password` navigation work cleanly; forced temp-password redirect still locks non-security pages
-- [x] `src/features/dashboard/service.ts` PostgreSQL integration tests pass (`pnpm test`)
+### Checkpoint 1 (After Tasks 1–2)
+- [x] `/fees` and `/payments` render cleanly as separate Admin-only pages with real PostgreSQL queries
+- [x] Prisma migration `add_assessment_programme_year_target` applied cleanly; cohort & individual eligibility enforced in service + unit/integration tests (`pnpm test`)
 - [x] `pnpm typecheck && pnpm lint` pass
 
-### Checkpoint 2 (After Tasks 4–5)
-- [x] Admin, Staff, and Student `/` dashboards render real live metrics cleanly
-- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across the entire app
+### Checkpoint 2 (After Tasks 3–4)
+- [x] Staff must pick `Programme` + `Academic Year` (+ optional `Student`) when creating assessments; Student views, Marksheets grading table, and Student `/` dashboard strictly scope to matching students
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across all suites
