@@ -51,6 +51,23 @@ export const StudentFilterSchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 });
 
+export const CohortStudentLookupSchema = z.object({
+  programmeId: z.string().trim().min(1, 'Please select a programme.'),
+  academicYear: z.coerce
+    .number()
+    .int('Academic year must be a whole number.')
+    .min(2000, 'Academic year must be 2000 or later.')
+    .max(2100, 'Academic year must be 2100 or earlier.'),
+  query: z.string().trim().max(120).default(''),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(20)
+    .transform((value) => Math.min(value, 20)),
+});
+
 export type CreateStudentInput = z.infer<typeof CreateStudentSchema>;
 export type UpdateStudentInput = z.infer<typeof UpdateStudentSchema>;
 export type StudentFilterInput = z.infer<typeof StudentFilterSchema>;
+export type CohortStudentLookupInput = z.infer<typeof CohortStudentLookupSchema>;

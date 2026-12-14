@@ -31,18 +31,15 @@ import { CreateAssessmentDialog } from './create-assessment-dialog';
 import {
   formatUtcDateTime,
   type AssessmentProgrammeOption,
-  type AssessmentStudentOption,
   type SerializedStaffAssessment,
 } from './types';
 
 export function StaffAssessmentsView({
   assessments,
   programmes,
-  students,
 }: {
   assessments: SerializedStaffAssessment[];
   programmes: AssessmentProgrammeOption[];
-  students: AssessmentStudentOption[];
 }) {
   const router = useRouter();
   const [createOpen, setCreateOpen] = React.useState(false);
@@ -311,7 +308,6 @@ export function StaffAssessmentsView({
       <CreateAssessmentDialog
         open={createOpen}
         programmes={programmes}
-        students={students}
         onClose={() => setCreateOpen(false)}
       />
     </div>

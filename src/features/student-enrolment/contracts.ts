@@ -20,9 +20,28 @@ export interface StudentSummary {
   status: EnrolmentStatus;
 }
 
+export interface CohortStudentOption {
+  id: string;
+  studentId: string;
+  fullName: string;
+  programmeId: string;
+  academicYear: number;
+}
+
+export interface CohortStudentLookupResult {
+  totalCount: number;
+  students: CohortStudentOption[];
+}
+
 export interface StudentLookupContract {
   getStudentById(id: string): Promise<StudentSummary | null>;
   getStudentByUserId(userId: string): Promise<StudentSummary | null>;
   listActiveProgrammes(): Promise<ProgrammeSummary[]>;
   listStudentsSummary(): Promise<StudentSummary[]>;
+  searchCohortStudents(filter: {
+    programmeId: string;
+    academicYear: number;
+    query?: string;
+    limit?: number;
+  }): Promise<CohortStudentLookupResult>;
 }

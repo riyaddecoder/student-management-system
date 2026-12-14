@@ -38,7 +38,7 @@ Task 4: Update Playwright E2E specs across Fees, Assessments, Layout & Security 
 ## Task List
 
 - [x] Task 1: Auto-assign & sync `StudentFee` on `upsertProgrammeFee` and student enrolment/update + verify overdue flagging on `/` (`fees-payments`, `student-enrolment`, integration tests)
-- [ ] Task 2: Replace eager all-student fetch on `/assessments` with indexed `/api/students/lookup` (`limit <= 20`) and debounced search in `CreateAssessmentDialog`
+- [x] Task 2: Replace eager all-student fetch on `/assessments` with indexed `/api/students/lookup` (`limit <= 20`) and debounced search in `CreateAssessmentDialog`
 - [ ] Task 3: Remove layout role badges and left-sidebar `Account Security` nav link in `AppShell`, placing `"Change password"` in the profile footer
 - [ ] Task 4: Update Playwright E2E specs (`fees-payments`, `assessment-submission`, `core-foundation`, `dashboard-and-auth`) and run full verification (`typecheck`, `lint`, `test`, `build`, `test:e2e`)
 

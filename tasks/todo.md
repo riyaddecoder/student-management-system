@@ -39,13 +39,13 @@
 **Description:** Remove `listStudentsSummary()` from `src/app/(app)/assessments/page.tsx` so Staff `/assessments` never serializes all students into RSC props. Implement `searchCohortStudents()` in `src/features/student-enrolment/service.ts` (SQL `count()` + `findMany()` capped at `take <= 20` on indexed `(programmeId, academicYear, status)`), expose `GET /api/students/lookup` in `src/app/api/students/lookup/route.ts` (`requireRole(['ADMIN', 'STAFF'])`), and refactor `StaffAssessmentsView` + `CreateAssessmentDialog` to show live cohort count and debounced async student search when targeting an individual student.
 
 **Acceptance criteria:**
-- [ ] `src/app/(app)/assessments/page.tsx` fetches only `listStaffAssessments()` and `listActiveProgrammes()` (zero full-table student fetch).
-- [ ] `GET /api/students/lookup` rejects unauthenticated (`401`) and `STUDENT` (`403`) requests, validates inputs (`programmeId`, `academicYear`, `q`, `limit <= 20`), and returns `{ totalCount, students }`.
-- [ ] `CreateAssessmentDialog` defaults to all enrolled students (displaying `totalCount`), and allows Staff to optionally search & pick an individual student via debounced lookup without loading the entire directory.
+- [x] `src/app/(app)/assessments/page.tsx` fetches only `listStaffAssessments()` and `listActiveProgrammes()` (zero full-table student fetch).
+- [x] `GET /api/students/lookup` rejects unauthenticated (`401`) and `STUDENT` (`403`) requests, validates inputs (`programmeId`, `academicYear`, `q`, `limit <= 20`), and returns `{ totalCount, students }`.
+- [x] `CreateAssessmentDialog` defaults to all enrolled students (displaying `totalCount`), and allows Staff to optionally search & pick an individual student via debounced lookup without loading the entire directory.
 
 **Verification:**
-- [ ] Unit/integration tests pass: `pnpm test tests/integration/student-enrolment/enrolment.test.ts` (plus lookup route tests)
-- [ ] Build & typecheck pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Unit/integration tests pass: `pnpm test tests/integration/student-enrolment/enrolment.test.ts` (plus lookup route tests)
+- [x] Build & typecheck pass: `pnpm typecheck && pnpm lint && pnpm build`
 
 **Dependencies:** None
 

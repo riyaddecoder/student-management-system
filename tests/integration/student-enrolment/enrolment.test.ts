@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaClient, Role } from '@prisma/client';
 import {
   createStudentRecord,
+  searchCohortStudents,
   searchStudents,
   updateStudentRecord,
 } from '@/features/student-enrolment/service';
@@ -195,5 +196,68 @@ describe('Student Enrolment service (PostgreSQL)', () => {
       where: { studentId: created.student.id },
     });
     expect(assignedFee?.assignedAmountCents).toBe(410_000);
+  });
+
+  it('searchCohortStudents returns bounded ENROLLED matches and exact cohort totalCount', async () => {
+    const mail = new MemoryMailProvider();
+    const secondEnrolled = await createStudentRecord(
+      actorAdminId,
+      {
+        fullName: 'Cohort Second Student',
+        email: `cohort-second-${Date.now()}@registry.local`,
+        dateOfBirth: '2004-03-11',
+        programmeId: progAId,
+        academicYear: TEST_YEAR,
+        status: 'ENROLLED',
+        onboardingMode: 'invite',
+        sendEmail: false,
+      },
+      { prisma, mail, appUrl: 'http://localhost:3000' }
+    );
+    createdUserIds.push(secondEnrolled.student.userId);
+
+    const deferred = await createStudentRecord(
+      actorAdminId,
+      {
+        fullName: 'Deferred Cohort Member',
+        email: `deferred-cohort-${Date.now()}@registry.local`,
+        dateOfBirth: '2004-02-10',
+        programmeId: progAId,
+        academicYear: TEST_YEAR,
+        status: 'DEFERRED',
+        onboardingMode: 'invite',
+        sendEmail: false,
+      },
+      { prisma, mail, appUrl: 'http://localhost:3000' }
+    );
+    createdUserIds.push(deferred.student.userId);
+
+    const fullCohort = await searchCohortStudents(
+      {
+        programmeId: progAId,
+        academicYear: TEST_YEAR,
+        query: '',
+        limit: 20,
+      },
+      prisma
+    );
+
+    expect(fullCohort.totalCount).toBe(fullCohort.students.length);
+    expect(fullCohort.totalCount).toBeGreaterThanOrEqual(2);
+    expect(fullCohort.students.every((s) => s.programmeId === progAId && s.academicYear === TEST_YEAR)).toBe(true);
+    expect(fullCohort.students.some((s) => s.fullName === 'Deferred Cohort Member')).toBe(false);
+
+    const capped = await searchCohortStudents(
+      {
+        programmeId: progAId,
+        academicYear: TEST_YEAR,
+        query: 'Auto Fee',
+        limit: 1,
+      },
+      prisma
+    );
+    expect(capped.totalCount).toBe(fullCohort.totalCount);
+    expect(capped.students).toHaveLength(1);
+    expect(capped.students[0].fullName).toBe('Auto Fee Enrollee');
   });
 });

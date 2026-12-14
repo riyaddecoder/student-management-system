@@ -7,6 +7,7 @@ import {
   provisionUserWithInvite,
 } from '@/features/core-foundation/users/service';
 import type {
+  CohortStudentLookupResult,
   EnrolmentStatus,
   ProgrammeSummary,
   StudentLookupContract,
@@ -14,6 +15,7 @@ import type {
 } from './contracts';
 import { allocateNextStudentId } from './id-generator';
 import type {
+  CohortStudentLookupInput,
   CreateStudentInput,
   StudentFilterInput,
   UpdateStudentInput,
@@ -109,6 +111,16 @@ export function createStudentLookupContract(prismaClient?: PrismaClient): Studen
     getStudentByUserId: (userId) => getStudentByUserId(userId, prismaClient),
     listActiveProgrammes: () => listActiveProgrammes(prismaClient),
     listStudentsSummary: () => listStudentsSummary(prismaClient),
+    searchCohortStudents: (filter) =>
+      searchCohortStudents(
+        {
+          programmeId: filter.programmeId,
+          academicYear: filter.academicYear,
+          query: filter.query ?? '',
+          limit: Math.min(Math.max(filter.limit ?? 20, 1), 20),
+        },
+        prismaClient
+      ),
   };
 }
 
@@ -418,5 +430,52 @@ export async function searchStudents(
       totalItems,
       totalPages: Math.max(1, Math.ceil(totalItems / filters.pageSize)),
     },
+  };
+}
+
+export async function searchCohortStudents(
+  filter: CohortStudentLookupInput,
+  prismaClient?: PrismaClient
+): Promise<CohortStudentLookupResult> {
+  const prisma = prismaClient ?? db;
+  const limit = Math.min(Math.max(filter.limit ?? 20, 1), 20);
+  const query = filter.query.trim();
+
+  const cohortWhere: Prisma.StudentWhereInput = {
+    programmeId: filter.programmeId,
+    academicYear: filter.academicYear,
+    status: 'ENROLLED',
+  };
+
+  const searchWhere: Prisma.StudentWhereInput = query
+    ? {
+        ...cohortWhere,
+        OR: [
+          { fullName: { contains: query, mode: 'insensitive' } },
+          { studentId: { contains: query, mode: 'insensitive' } },
+          { email: { contains: query, mode: 'insensitive' } },
+        ],
+      }
+    : cohortWhere;
+
+  const [totalCount, rows] = await Promise.all([
+    prisma.student.count({ where: cohortWhere }),
+    prisma.student.findMany({
+      where: searchWhere,
+      select: {
+        id: true,
+        studentId: true,
+        fullName: true,
+        programmeId: true,
+        academicYear: true,
+      },
+      orderBy: [{ fullName: 'asc' }, { studentId: 'asc' }],
+      take: limit,
+    }),
+  ]);
+
+  return {
+    totalCount,
+    students: rows,
   };
 }
