@@ -123,9 +123,10 @@ test.describe('Phase 3: Assessment Submission E2E', () => {
     const suffix = Date.now();
     const futureTitle = `E2E Future Coursework ${suffix}`;
     const pastTitle = `E2E Past Due Brief ${suffix}`;
-    createdTitlePrefixes.push(futureTitle, pastTitle);
+    const otherCohortTitle = `E2E BUS-BBA Exclusive ${suffix}`;
+    createdTitlePrefixes.push(futureTitle, pastTitle, otherCohortTitle);
 
-    // 1. Staff signs in and creates both a future-deadline and a past-deadline assessment
+    // 1. Staff signs in and creates CS-BSC 2025 assessments plus a BUS-BBA 2033 cohort assessment
     await signIn(page, 'staff@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByText('Assessments Remaining')).toBeVisible();
@@ -138,6 +139,8 @@ test.describe('Phase 3: Assessment Submission E2E', () => {
 
     await page.getByRole('button', { name: 'Create Assessment' }).click();
     let dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Programme').selectOption({ label: 'CS-BSC — BSc Computer Science' });
+    await dialog.getByLabel('Academic year').fill('2025');
     await dialog.getByLabel('Module code').fill('CS390');
     await dialog.getByLabel('Module name').fill('E2E Software Systems');
     await dialog.getByLabel('Assessment title').fill(futureTitle);
@@ -148,6 +151,8 @@ test.describe('Phase 3: Assessment Submission E2E', () => {
 
     await page.getByRole('button', { name: 'Create Assessment' }).click();
     dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Programme').selectOption({ label: 'CS-BSC — BSc Computer Science' });
+    await dialog.getByLabel('Academic year').fill('2025');
     await dialog.getByLabel('Module code').fill('CS391');
     await dialog.getByLabel('Module name').fill('E2E Distributed Topics');
     await dialog.getByLabel('Assessment title').fill(pastTitle);
@@ -156,10 +161,24 @@ test.describe('Phase 3: Assessment Submission E2E', () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByText(pastTitle)).toBeVisible();
 
+    await page.getByRole('button', { name: 'Create Assessment' }).click();
+    dialog = page.getByRole('dialog');
+    await dialog
+      .getByLabel('Programme')
+      .selectOption({ label: 'BUS-BBA — BBA Business Administration' });
+    await dialog.getByLabel('Academic year').fill(String(TEST_YEAR));
+    await dialog.getByLabel('Module code').fill('BUS990');
+    await dialog.getByLabel('Module name').fill('Cohort Isolated Business');
+    await dialog.getByLabel('Assessment title').fill(otherCohortTitle);
+    await dialog.getByLabel('Submission deadline').fill('2028-06-01T23:59');
+    await dialog.getByRole('button', { name: 'Create Assessment' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText(otherCohortTitle)).toBeVisible();
+
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/login/);
 
-    // 2. Demo Student signs in, uploads PDF to future assessment, reloads, then resubmits DOCX
+    // 2. Demo Student (CS-BSC 2025) signs in, sees only CS-BSC 2025 assessments, NOT BUS-BBA 2033
     await signIn(page, 'student@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
     await page
@@ -167,6 +186,7 @@ test.describe('Phase 3: Assessment Submission E2E', () => {
       .getByRole('link', { name: 'Assessments' })
       .click();
     await expect(page).toHaveURL(/\/assessments/);
+    await expect(page.getByText(otherCohortTitle)).toHaveCount(0);
 
     const onTimeCard = page.locator('[class*="rounded-xl"][class*="border"]', {
       has: page.getByRole('heading', { name: futureTitle }),
@@ -220,8 +240,28 @@ test.describe('Phase 3: Assessment Submission E2E', () => {
         path: '/',
       },
     ]);
-    const otherResp = await otherCtx.request.get(`http://localhost:3000${downloadHref!}`);
+    const pageOrigin = new URL(page.url()).origin;
+    const otherResp = await otherCtx.request.get(`${pageOrigin}${downloadHref!}`);
     expect(otherResp.status()).toBe(403);
+
+    // Verify BUS-BBA student also gets 403 when attempting to submit to CS-BSC 2025 assessment
+    const futureAssessment = await prisma.assessment.findFirstOrThrow({
+      where: { title: futureTitle },
+      select: { id: true },
+    });
+    const crossCohortUploadResp = await otherCtx.request.post(
+      `${pageOrigin}/api/assessments/${futureAssessment.id}/submit`,
+      {
+        multipart: {
+          file: {
+            name: 'hack.pdf',
+            mimeType: 'application/pdf',
+            buffer: Buffer.from('%PDF-1.4\n%%EOF', 'utf8'),
+          },
+        },
+      }
+    );
+    expect(crossCohortUploadResp.status()).toBe(403);
     await otherCtx.close();
 
     // 3. Past-deadline first-time submission accepted and visually flagged Late + locks resubmission

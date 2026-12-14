@@ -114,11 +114,11 @@
 **Description:** Update existing Playwright E2E specs (`core-foundation.spec.ts`, `fees-payments.spec.ts`, `assessment-submission.spec.ts`, `marksheet-results.spec.ts`, `dashboard-and-auth.spec.ts`) to exercise separated `/fees` vs `/payments` Admin workflows, Staff assessment creation with Programme + Academic Year (+ optional Student), cross-cohort invisibility/denial, and scoped marksheet grading. Run the complete verification suite cleanly.
 
 **Acceptance criteria:**
-- [ ] All Playwright E2E specs verify both separated Admin pages (`/fees`, `/payments`) and cohort/student-targeted assessments & marksheets.
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass with zero errors or skipped tests.
+- [x] All Playwright E2E specs verify both separated Admin pages (`/fees`, `/payments`) and cohort/student-targeted assessments & marksheets.
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass with zero errors or skipped tests.
 
 **Verification:**
-- [ ] Full suite passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [x] Full suite passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
 **Dependencies:** Task 1, Task 3
 
@@ -134,7 +134,7 @@
 ---
 
 ## Checkpoint 2: Change Phase 2 Complete (After Tasks 3–4)
-- [ ] Admin `/fees` and `/payments` split verified end-to-end
-- [ ] Assessment & Marksheet Programme/Year (+ optional Student) scoping verified end-to-end
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass
-- [ ] Ready for PR to `main`
+- [x] Admin `/fees` and `/payments` split verified end-to-end
+- [x] Assessment & Marksheet Programme/Year (+ optional Student) scoping verified end-to-end
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass
+- [x] Ready for PR to `main`

@@ -43,8 +43,12 @@ test.describe('Phase 0: Core Foundation E2E', () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('navigation', { name: 'Primary sidebar navigation' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Users & Access' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Fees', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Payments', exact: true })).toHaveCount(0);
 
     await page.goto('/admin/users');
+    await expect(page.getByText('403 — Access Denied')).toBeVisible();
+    await page.goto('/payments');
     await expect(page.getByText('403 — Access Denied')).toBeVisible();
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/login/);

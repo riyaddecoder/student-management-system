@@ -71,38 +71,38 @@ test.afterAll(async () => {
   await prisma.$disconnect();
 });
 
-test.describe('Phase 2: Fees & Payments E2E', () => {
-  test('restricts /fees and hides overdue financial alerts from STAFF and STUDENT', async ({
+test.describe('Phase 2 & Change Phase 2: Separate Fees & Payments E2E', () => {
+  test('restricts /fees and /payments and hides overdue financial alerts from STAFF and STUDENT', async ({
     page,
   }) => {
     await signIn(page, 'student@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
-    await expect(
-      page
-        .getByRole('navigation', { name: 'Primary sidebar navigation' })
-        .getByRole('link', { name: 'Fees & Payments' })
-    ).toHaveCount(0);
+    const studentNav = page.getByRole('navigation', { name: 'Primary sidebar navigation' });
+    await expect(studentNav.getByRole('link', { name: 'Fees', exact: true })).toHaveCount(0);
+    await expect(studentNav.getByRole('link', { name: 'Payments', exact: true })).toHaveCount(0);
     await expect(page.getByText(/Overdue Balances/)).toHaveCount(0);
 
     await page.goto('/fees');
+    await expect(page.getByText('403 — Access Denied')).toBeVisible();
+    await page.goto('/payments');
     await expect(page.getByText('403 — Access Denied')).toBeVisible();
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/login/);
 
     await signIn(page, 'staff@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
-    await expect(
-      page
-        .getByRole('navigation', { name: 'Primary sidebar navigation' })
-        .getByRole('link', { name: 'Fees & Payments' })
-    ).toHaveCount(0);
+    const staffNav = page.getByRole('navigation', { name: 'Primary sidebar navigation' });
+    await expect(staffNav.getByRole('link', { name: 'Fees', exact: true })).toHaveCount(0);
+    await expect(staffNav.getByRole('link', { name: 'Payments', exact: true })).toHaveCount(0);
     await expect(page.getByText(/Overdue Balances/)).toHaveCount(0);
 
     await page.goto('/fees');
     await expect(page.getByText('403 — Access Denied')).toBeVisible();
+    await page.goto('/payments');
+    await expect(page.getByText('403 — Access Denied')).toBeVisible();
   });
 
-  test('allows ADMIN to configure programme fee + due date, assign fee, flag overdue on /, and record partial/full payments', async ({
+  test('allows ADMIN to configure & assign fees on /fees, flag overdue on /, and record payments + view ledger on /payments', async ({
     page,
   }) => {
     const ts = Date.now();
@@ -115,11 +115,12 @@ test.describe('Phase 2: Fees & Payments E2E', () => {
 
     await page
       .getByRole('navigation', { name: 'Primary sidebar navigation' })
-      .getByRole('link', { name: 'Fees & Payments' })
+      .getByRole('link', { name: 'Fees', exact: true })
       .click();
     await expect(page).toHaveURL(/\/fees/);
 
-    // 1. Configure BUS-BBA fee + past due date for TEST_YEAR
+    // 1. Configure BUS-BBA fee + past due date on /fees (no payment modal here)
+    await expect(page.getByRole('button', { name: /Record Payment/ })).toHaveCount(0);
     await page.getByRole('button', { name: 'Configure Programme Fee' }).click();
     const feeDialog = page.getByRole('dialog');
     const progSelect = feeDialog.getByLabel('Programme');
@@ -130,19 +131,19 @@ test.describe('Phase 2: Fees & Payments E2E', () => {
     await feeDialog.getByRole('button', { name: 'Save Programme Fee' }).click();
     await expect(feeDialog).toBeHidden();
 
-    // 2. Search E2E student, assign fee, verify OVERDUE status
-    const searchInput = page.getByLabel('Search fee ledger by name, Student ID, or email');
-    await searchInput.fill(e2eStudentId);
+    // 2. Search E2E student on /fees, assign fee, verify Assigned badge
+    const feeSearchInput = page.getByLabel('Search students for fee assignment');
+    await feeSearchInput.fill(e2eStudentId);
     await page.getByRole('button', { name: 'Search' }).click();
 
-    const studentRow = page.getByRole('row', { name: new RegExp(e2eStudentId) });
-    await expect(studentRow).toBeVisible();
-    await studentRow.getByRole('button', { name: /Assign Fee/ }).click();
+    const studentAssignRow = page.getByRole('row', { name: new RegExp(e2eStudentId) });
+    await expect(studentAssignRow).toBeVisible();
+    await studentAssignRow.getByRole('button', { name: /Assign Fee/ }).click();
 
-    await expect(studentRow.getByText('Overdue', { exact: true })).toBeVisible();
-    await expect(studentRow.getByText('$2,000.00').first()).toBeVisible();
+    await expect(studentAssignRow.getByText('Assigned', { exact: true })).toBeVisible();
+    await expect(studentAssignRow.getByRole('link', { name: 'Payments' })).toBeVisible();
 
-    // 3. Verify overdue alert appears on / and links directly back to student's ledger
+    // 3. Verify overdue alert appears on / and links directly to /payments?query=...
     await page
       .getByRole('navigation', { name: 'Primary sidebar navigation' })
       .getByRole('link', { name: 'Overview' })
@@ -155,10 +156,13 @@ test.describe('Phase 2: Fees & Payments E2E', () => {
     await expect(overdueRow).toBeVisible();
     await expect(overdueRow.getByText('$2,000.00')).toBeVisible();
     await overdueRow.getByRole('link', { name: 'Open Ledger' }).click();
-    await expect(page).toHaveURL(new RegExp(`/fees\\?query=${e2eStudentId}`));
+    await expect(page).toHaveURL(new RegExp(`/payments\\?query=${e2eStudentId}`));
 
-    // 4. Record partial payment and confirm persistence across page reload
-    const ledgerRow = page.getByRole('row', { name: new RegExp(e2eStudentId) });
+    // 4. On /payments, record partial payment and confirm persistence + transaction history
+    const ledgerRow = page
+      .getByRole('region', { name: /Showing .* students/ })
+      .getByRole('row', { name: new RegExp(e2eStudentId) });
+    await expect(ledgerRow.getByText('Overdue', { exact: true })).toBeVisible();
     await ledgerRow.getByRole('button', { name: `Manage payments for ${e2eStudentId}` }).click();
     const payDialog = page.getByRole('dialog');
     await payDialog.getByLabel('Payment amount (USD)').fill('750.00');
@@ -170,6 +174,11 @@ test.describe('Phase 2: Fees & Payments E2E', () => {
 
     await expect(ledgerRow.getByText('$750.00')).toBeVisible();
     await expect(ledgerRow.getByText('$1,250.00')).toBeVisible();
+    await expect(
+      page
+        .getByRole('region', { name: 'Recent payment transactions' })
+        .getByRole('row', { name: new RegExp(ref1) })
+    ).toBeVisible();
 
     await page.reload();
     await expect(ledgerRow.getByText('$750.00')).toBeVisible();
@@ -187,6 +196,11 @@ test.describe('Phase 2: Fees & Payments E2E', () => {
 
     await expect(ledgerRow.getByText('Paid', { exact: true })).toBeVisible();
     await expect(ledgerRow.getByText('$0.00')).toBeVisible();
+    await expect(
+      page
+        .getByRole('region', { name: 'Recent payment transactions' })
+        .getByRole('row', { name: new RegExp(ref2) })
+    ).toBeVisible();
 
     // 6. Verify overdue flag is cleared from /
     await page

@@ -42,7 +42,7 @@ Task 4: Update & expand Playwright E2E specs across Fees/Payments/Assessments/Ma
 - [x] Task 1: Split Admin `/fees` (Fee Schedules & Assignment) and `/payments` (Ledgers, Record Payment & Transaction History) + update sidebar & Admin Dashboard links
 - [x] Task 2: Migrate `Assessment` schema (`programmeId`, `academicYear`, optional `targetStudentId`) and enforce eligibility in `assessment-submission` service + seed + unit/integration tests
 - [x] Task 3: Update Staff Create Assessment UI (Programme, Year, optional Student filter), Marksheets student scoping (`service` + UI), and Student/Staff dashboard queries + integration tests
-- [ ] Task 4: Update Playwright E2E suite for `/fees` vs `/payments` and cohort-scoped assessments/marksheets, then verify full build & test suite
+- [x] Task 4: Update Playwright E2E suite for `/fees` vs `/payments` and cohort-scoped assessments/marksheets, then verify full build & test suite
 
 ## Checkpoints
 
@@ -52,5 +52,5 @@ Task 4: Update & expand Playwright E2E specs across Fees/Payments/Assessments/Ma
 - [x] `pnpm typecheck && pnpm lint` pass
 
 ### Checkpoint 2 (After Tasks 3–4)
-- [ ] Staff must pick `Programme` + `Academic Year` (+ optional `Student`) when creating assessments; Student views, Marksheets grading table, and Student `/` dashboard strictly scope to matching students
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across all suites
+- [x] Staff must pick `Programme` + `Academic Year` (+ optional `Student`) when creating assessments; Student views, Marksheets grading table, and Student `/` dashboard strictly scope to matching students
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across all suites
