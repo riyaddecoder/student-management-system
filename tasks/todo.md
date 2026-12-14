@@ -96,11 +96,11 @@
 **Description:** Update `e2e/fees-payments.spec.ts` (confirming programme fee creation auto-assigns matching students and flags overdue on `/` automatically), `e2e/assessment-submission.spec.ts` (verifying bounded target student search + cohort targeting inside `CreateAssessmentDialog`), `e2e/core-foundation.spec.ts`, and `e2e/dashboard-and-auth.spec.ts` (verifying absence of role badges in layout, absence of `Account Security` in primary sidebar nav, and working footer `Change password` navigation). Execute full verification suite cleanly.
 
 **Acceptance criteria:**
-- [ ] All Playwright E2E specs pass reflecting auto-assigned fees, scalable assessment student lookup, clean layout chrome, and footer password change link.
-- [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass cleanly with zero skipped assertions.
+- [x] All Playwright E2E specs pass reflecting auto-assigned fees, scalable assessment student lookup, clean layout chrome, and footer password change link.
+- [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass cleanly with zero skipped assertions.
 
 **Verification:**
-- [ ] Full suite passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [x] Full suite passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
 **Dependencies:** Task 1, Task 2, Task 3
 
@@ -115,6 +115,6 @@
 ---
 
 ## Checkpoint 2: Change Phase 3 Complete (After Tasks 3–4)
-- [ ] Fee auto-assignment, overdue dashboard flagging, bounded student lookup, and minimalist layout chrome verified end-to-end
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass cleanly
-- [ ] Ready for PR to `main`
+- [x] Fee auto-assignment, overdue dashboard flagging, bounded student lookup, and minimalist layout chrome verified end-to-end
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass cleanly
+- [x] Ready for PR to `main`

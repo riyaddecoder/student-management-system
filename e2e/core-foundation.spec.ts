@@ -42,6 +42,14 @@ test.describe('Phase 0: Core Foundation E2E', () => {
     await signIn(page, 'student@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('navigation', { name: 'Primary sidebar navigation' })).toBeVisible();
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Primary sidebar navigation' })
+        .getByRole('link', { name: 'Account Security' })
+    ).toHaveCount(0);
+    await expect(page.locator('aside').getByRole('link', { name: 'Change password' })).toBeVisible();
+    await expect(page.locator('header').getByText('STUDENT', { exact: true })).toHaveCount(0);
+    await expect(page.locator('aside').getByText('STUDENT', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Users & Access' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Fees', exact: true })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Payments', exact: true })).toHaveCount(0);
@@ -113,6 +121,9 @@ test.describe('Phase 0: Core Foundation E2E', () => {
     const rotatedPage = await rotatedCtx.newPage();
     await signIn(rotatedPage, uniqueEmail, tempPassword);
     await expect(rotatedPage).toHaveURL(/\/change-password/);
+    await expect(
+      rotatedPage.getByRole('navigation', { name: 'Primary sidebar navigation' }).getByRole('link')
+    ).toHaveCount(0);
 
     await rotatedPage.getByLabel('New password').fill('StaffRotated456');
     await rotatedPage.getByLabel('Confirm password').fill('StaffRotated456');

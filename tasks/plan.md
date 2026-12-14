@@ -40,7 +40,7 @@ Task 4: Update Playwright E2E specs across Fees, Assessments, Layout & Security 
 - [x] Task 1: Auto-assign & sync `StudentFee` on `upsertProgrammeFee` and student enrolment/update + verify overdue flagging on `/` (`fees-payments`, `student-enrolment`, integration tests)
 - [x] Task 2: Replace eager all-student fetch on `/assessments` with indexed `/api/students/lookup` (`limit <= 20`) and debounced search in `CreateAssessmentDialog`
 - [x] Task 3: Remove layout role badges and left-sidebar `Account Security` nav link in `AppShell`, placing `"Change password"` in the profile footer
-- [ ] Task 4: Update Playwright E2E specs (`fees-payments`, `assessment-submission`, `core-foundation`, `dashboard-and-auth`) and run full verification (`typecheck`, `lint`, `test`, `build`, `test:e2e`)
+- [x] Task 4: Update Playwright E2E specs (`fees-payments`, `assessment-submission`, `core-foundation`, `dashboard-and-auth`) and run full verification (`typecheck`, `lint`, `test`, `build`, `test:e2e`)
 
 ## Checkpoints
 
@@ -50,5 +50,5 @@ Task 4: Update Playwright E2E specs across Fees, Assessments, Layout & Security 
 - [x] `pnpm typecheck && pnpm lint` pass
 
 ### Checkpoint 2 (After Tasks 3–4)
-- [ ] Layout chrome contains zero role tags and zero `Account Security` link in `PRIMARY_NAV`, with working footer `"Change password"` navigation
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across all suites
+- [x] Layout chrome contains zero role tags and zero `Account Security` link in `PRIMARY_NAV`, with working footer `"Change password"` navigation
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across all suites
