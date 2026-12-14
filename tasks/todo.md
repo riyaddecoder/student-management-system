@@ -64,9 +64,9 @@
 ---
 
 ## Checkpoint 1: Auto-Fees & Scalable Student Lookup Verified (After Tasks 1–2)
-- [ ] Fee auto-assignment/sync & overdue dashboard flagging verified on PostgreSQL
-- [ ] Bounded `/api/students/lookup` & async `CreateAssessmentDialog` verified without bulk preload
-- [ ] `pnpm typecheck && pnpm lint && pnpm test` pass
+- [x] Fee auto-assignment/sync & overdue dashboard flagging verified on PostgreSQL
+- [x] Bounded `/api/students/lookup` & async `CreateAssessmentDialog` verified without bulk preload
+- [x] `pnpm typecheck && pnpm lint && pnpm test` pass
 
 ---
 
@@ -75,12 +75,12 @@
 **Description:** Update `src/components/layout/app-shell.tsx` to strip `ADMIN`, `STAFF`, and `STUDENT` `<Badge>` pills from the sidebar footer profile card, mobile top bar, and desktop top header bar (`Signed in as {user.name}`). Remove `Account Security` (`/change-password`) from `PRIMARY_NAV` so only core workflows appear in the primary left sidebar list, and add a compact `"Change password"` link (`/change-password`) inside the bottom profile footer card right above `Sign out`.
 
 **Acceptance criteria:**
-- [ ] Zero `{user.role}` / `ADMIN` / `STAFF` / `STUDENT` badges render anywhere in `AppShell` layout headers or profile card.
-- [ ] `Primary sidebar navigation` (`PRIMARY_NAV`) does not render an `Account Security` link.
-- [ ] Signed-in users can still navigate cleanly to `/change-password` via the compact `"Change password"` link in the sidebar footer, and users with `mustChangePassword === true` see zero workflow links in `PRIMARY_NAV` while completing password rotation.
+- [x] Zero `{user.role}` / `ADMIN` / `STAFF` / `STUDENT` badges render anywhere in `AppShell` layout headers or profile card.
+- [x] `Primary sidebar navigation` (`PRIMARY_NAV`) does not render an `Account Security` link.
+- [x] Signed-in users can still navigate cleanly to `/change-password` via the compact `"Change password"` link in the sidebar footer, and users with `mustChangePassword === true` see zero workflow links in `PRIMARY_NAV` while completing password rotation.
 
 **Verification:**
-- [ ] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Build & lint pass: `pnpm typecheck && pnpm lint && pnpm build`
 
 **Dependencies:** None
 

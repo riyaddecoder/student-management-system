@@ -18,7 +18,6 @@ import {
 import { logoutAction } from '@/features/core-foundation/auth/actions';
 import type { AuthUser, Role } from '@/features/core-foundation/contracts';
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { MobileNavDrawer } from './mobile-nav-drawer';
 
@@ -33,8 +32,7 @@ interface NavItem {
     | 'payments'
     | 'assessments'
     | 'marksheets'
-    | 'users'
-    | 'security';
+    | 'users';
 }
 
 const PRIMARY_NAV: NavItem[] = [
@@ -80,12 +78,6 @@ const PRIMARY_NAV: NavItem[] = [
     roles: ['ADMIN'],
     icon: 'users',
   },
-  {
-    href: '/change-password',
-    label: 'Account Security',
-    roles: ['ADMIN', 'STAFF', 'STUDENT'],
-    icon: 'security',
-  },
 ];
 
 function NavIcon({ icon }: { icon: NavItem['icon'] }) {
@@ -95,7 +87,6 @@ function NavIcon({ icon }: { icon: NavItem['icon'] }) {
   if (icon === 'assessments') return <FileUp className="h-4 w-4 shrink-0" />;
   if (icon === 'marksheets') return <BookOpenCheck className="h-4 w-4 shrink-0" />;
   if (icon === 'users') return <Users className="h-4 w-4 shrink-0" />;
-  if (icon === 'security') return <KeyRound className="h-4 w-4 shrink-0" />;
   return <LayoutDashboard className="h-4 w-4 shrink-0" />;
 }
 
@@ -106,12 +97,9 @@ function SidebarBody({
   user: AuthUser;
   pathname: string;
 }) {
-  const visibleItems = PRIMARY_NAV.filter((item) => {
-    if (user.mustChangePassword) {
-      return item.href === '/change-password';
-    }
-    return item.roles.includes(user.role);
-  });
+  const visibleItems = user.mustChangePassword
+    ? []
+    : PRIMARY_NAV.filter((item) => item.roles.includes(user.role));
 
   return (
     <div className="flex h-full flex-col justify-between gap-6">
@@ -150,13 +138,17 @@ function SidebarBody({
 
       <div className="space-y-3 border-t border-slate-200 pt-4">
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-sm font-medium text-slate-900">{user.name}</p>
-            <Badge variant="outline" className="shrink-0 bg-white text-[10px]">
-              {user.role}
-            </Badge>
-          </div>
+          <p className="truncate text-sm font-medium text-slate-900">{user.name}</p>
           <p className="mt-0.5 truncate text-xs text-slate-500">{user.email}</p>
+          <div className="mt-2.5 border-t border-slate-200/80 pt-2">
+            <Link
+              href="/change-password"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 transition-colors hover:text-slate-900"
+            >
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Change password</span>
+            </Link>
+          </div>
         </div>
 
         <form action={logoutAction}>
@@ -233,15 +225,10 @@ export function AppShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 md:hidden">
-            <Badge variant="outline">{user.role}</Badge>
-          </div>
-
           <div className="hidden items-center gap-3 md:flex">
             <span className="text-xs text-slate-500">
               Signed in as <strong className="font-medium text-slate-800">{user.name}</strong>
             </span>
-            <Badge variant="secondary">{user.role}</Badge>
           </div>
         </header>
 
