@@ -43,16 +43,16 @@ Task 1: Simplify AuthShell & LoginForm (/login centered, no email hint)
 
 - [x] Task 1: Simplify `/login` and `AuthShell` into a centered login card without email hint text
 - [x] Task 2: Move `/change-password` into `(app)` layout and simplify Account Security UI (`AppShell` forced-rotation safe)
-- [ ] Task 3: Implement `src/features/dashboard/service.ts` for Admin, Staff, and Student metrics with PostgreSQL tests
+- [x] Task 3: Implement `src/features/dashboard/service.ts` for Admin, Staff, and Student metrics with PostgreSQL tests
 - [ ] Task 4: Build role-specific dashboard views (`admin-dashboard.tsx`, `staff-dashboard.tsx`, `student-dashboard.tsx`) and update `src/app/(app)/page.tsx`
 - [ ] Task 5: Update Playwright E2E assertions across phases, add `e2e/dashboard-and-auth.spec.ts`, and verify full build/test suite
 
 ## Checkpoints
 
 ### Checkpoint 1 (After Tasks 1–3)
-- [ ] `/login` centered form & `(app)/change-password` navigation work cleanly; forced temp-password redirect still locks non-security pages
-- [ ] `src/features/dashboard/service.ts` PostgreSQL integration tests pass (`pnpm test`)
-- [ ] `pnpm typecheck && pnpm lint` pass
+- [x] `/login` centered form & `(app)/change-password` navigation work cleanly; forced temp-password redirect still locks non-security pages
+- [x] `src/features/dashboard/service.ts` PostgreSQL integration tests pass (`pnpm test`)
+- [x] `pnpm typecheck && pnpm lint` pass
 
 ### Checkpoint 2 (After Tasks 4–5)
 - [ ] Admin, Staff, and Student `/` dashboards render real live metrics cleanly

@@ -63,12 +63,12 @@
 Write `tests/integration/dashboard/dashboard.test.ts` testing all three role queries against PostgreSQL.
 
 **Acceptance criteria:**
-- [ ] `getAdminDashboardData`, `getStaffDashboardData`, and `getStudentDashboardData` return exact PostgreSQL numbers for counts, overdue balances, last 5 fees remaining, pending grading, unpublished marksheets, student due fees, total courses, and upcoming assessments.
-- [ ] `getStudentDashboardData` enforces server-side result withholding when `isPublished === false` and returns only the authenticated student's own fee obligation.
-- [ ] Integration tests pass cleanly against PostgreSQL.
+- [x] `getAdminDashboardData`, `getStaffDashboardData`, and `getStudentDashboardData` return exact PostgreSQL numbers for counts, overdue balances, last 5 fees remaining, pending grading, unpublished marksheets, student due fees, total courses, and upcoming assessments.
+- [x] `getStudentDashboardData` enforces server-side result withholding when `isPublished === false` and returns only the authenticated student's own fee obligation.
+- [x] Integration tests pass cleanly against PostgreSQL.
 
 **Verification:**
-- [ ] Tests & checks pass: `pnpm test tests/integration/dashboard/dashboard.test.ts && pnpm typecheck && pnpm lint`
+- [x] Tests & checks pass: `pnpm test tests/integration/dashboard/dashboard.test.ts && pnpm typecheck && pnpm lint`
 
 **Dependencies:** None
 
@@ -81,9 +81,9 @@ Write `tests/integration/dashboard/dashboard.test.ts` testing all three role que
 ---
 
 ## Checkpoint 1: Auth UX & Dashboard Service Verified (After Tasks 1–3)
-- [ ] `/login` simplified & centered; `/change-password` integrated into `(app)` shell
-- [ ] `src/features/dashboard/service.ts` PostgreSQL integration tests pass (`pnpm test`)
-- [ ] `pnpm typecheck && pnpm lint && pnpm build` pass
+- [x] `/login` simplified & centered; `/change-password` integrated into `(app)` shell
+- [x] `src/features/dashboard/service.ts` PostgreSQL integration tests pass (`pnpm test`)
+- [x] `pnpm typecheck && pnpm lint && pnpm build` pass
 
 ---
 
