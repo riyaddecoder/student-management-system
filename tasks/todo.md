@@ -11,14 +11,14 @@
 **Description:** Update `upsertProgrammeFee()` (`src/features/fees-payments/service.ts`) so saving or editing a programme fee transactionally creates missing `StudentFee` rows for matching `(programmeId, academicYear)` students and updates `assignedAmountCents`/`dueDate` on existing cohort `StudentFee` rows (blocking with `CONFLICT` if reduced below already-paid totals). Also update `createStudentRecord()` and `updateStudentRecord()` (`src/features/student-enrolment/service.ts`) to auto-assign `StudentFee` whenever a matching `ProgrammeFee` already exists, and ensure `student-enrolment` actions revalidate `/payments` and `/`. Verify `AdminDashboard` (`/`), `listOverdueStudents`, and integration tests confirm overdue students are immediately flagged on the dashboard.
 
 **Acceptance criteria:**
-- [ ] Creating or updating a `ProgrammeFee` automatically assigns fees to all unassigned students in `(programmeId, academicYear)` and updates existing assigned `StudentFee` due dates & amounts cleanly.
-- [ ] Lowering a `ProgrammeFee` below any cohort student's already-paid amount fails atomically with `409 CONFLICT` without partial updates.
-- [ ] Creating a new student (or updating cohort) automatically assigns `StudentFee` inside the transaction when a matching `ProgrammeFee` exists.
-- [ ] Overdue students (`dueDate < today` and `outstandingCents > 0`) appear automatically in `AdminDashboard` (`Overdue Balance`, `Overdue Balances` table, and `Fees Remaining`) without manual fee assignment.
+- [x] Creating or updating a `ProgrammeFee` automatically assigns fees to all unassigned students in `(programmeId, academicYear)` and updates existing assigned `StudentFee` due dates & amounts cleanly.
+- [x] Lowering a `ProgrammeFee` below any cohort student's already-paid amount fails atomically with `409 CONFLICT` without partial updates.
+- [x] Creating a new student (or updating cohort) automatically assigns `StudentFee` inside the transaction when a matching `ProgrammeFee` exists.
+- [x] Overdue students (`dueDate < today` and `outstandingCents > 0`) appear automatically in `AdminDashboard` (`Overdue Balance`, `Overdue Balances` table, and `Fees Remaining`) without manual fee assignment.
 
 **Verification:**
-- [ ] Integration tests pass: `pnpm test tests/integration/fees-payments/fees.test.ts tests/integration/student-enrolment/enrolment.test.ts tests/integration/dashboard/dashboard.test.ts`
-- [ ] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
+- [x] Integration tests pass: `pnpm test tests/integration/fees-payments/fees.test.ts tests/integration/student-enrolment/enrolment.test.ts tests/integration/dashboard/dashboard.test.ts`
+- [x] Typecheck & lint pass: `pnpm typecheck && pnpm lint`
 
 **Dependencies:** None
 

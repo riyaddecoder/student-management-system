@@ -107,12 +107,38 @@ describe('Fees & Payments service (PostgreSQL)', () => {
     await prisma.$disconnect();
   });
 
-  it('rejects assigning fee when programme has no configured ProgrammeFee and succeeds once configured', async () => {
+  it('auto-assigns cohort students on upsertProgrammeFee, updates existing balances, and guards against lowering below paid amount', async () => {
     await expect(
       assignStudentFeeFromProgramme(adminId, studentRecordId, prisma)
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
 
     const configured = await upsertProgrammeFee(
+      adminId,
+      {
+        programmeId: progId,
+        academicYear: TEST_YEAR,
+        amountCents: 250_000,
+        dueDate: '2026-10-12',
+      },
+      prisma
+    );
+
+    expect(configured.amountCents).toBe(250_000);
+    expect(configured.programmeId).toBe(progId);
+
+    // Both Grace and Alan must already be auto-assigned right after upsertProgrammeFee!
+    const afterCreate = await searchStudentLedgers(
+      { query: '', programmeId: progId, status: '', page: 1, pageSize: 20 },
+      new Date('2026-10-05T12:00:00.000Z'),
+      prisma
+    );
+    expect(afterCreate.items).toHaveLength(2);
+    expect(afterCreate.items.every((item) => item.studentFee?.assignedAmountCents === 250_000)).toBe(
+      true
+    );
+
+    // Updating the programme fee updates existing StudentFee amounts & due dates too
+    await upsertProgrammeFee(
       adminId,
       {
         programmeId: progId,
@@ -123,24 +149,16 @@ describe('Fees & Payments service (PostgreSQL)', () => {
       prisma
     );
 
-    expect(configured.amountCents).toBe(300_000);
-    expect(configured.programmeId).toBe(progId);
-
-    const assigned = await assignStudentFeeFromProgramme(adminId, studentRecordId, prisma);
-    expect(assigned.assignedAmountCents).toBe(300_000);
-    expect(assigned.paidCents).toBe(0);
-    expect(assigned.outstandingCents).toBe(300_000);
-
-    const synced = await syncMissingProgrammeFees(adminId, prisma);
-    expect(synced.assignedCount).toBeGreaterThanOrEqual(1);
-
-    const secondAfterSync = await searchStudentLedgers(
+    const secondAfterUpdate = await searchStudentLedgers(
       { query: 'Alan Cohort', programmeId: progId, status: '', page: 1, pageSize: 20 },
       new Date('2026-10-05T12:00:00.000Z'),
       prisma
     );
-    expect(secondAfterSync.items).toHaveLength(1);
-    expect(secondAfterSync.items[0].studentFee?.assignedAmountCents).toBe(300_000);
+    expect(secondAfterUpdate.items).toHaveLength(1);
+    expect(secondAfterUpdate.items[0].studentFee?.assignedAmountCents).toBe(300_000);
+    expect(secondAfterUpdate.items[0].studentFee?.dueDate.toISOString().slice(0, 10)).toBe(
+      '2026-10-10'
+    );
   });
 
   it('records payments atomically, rejects duplicate ref & overpayment, and updates overdue flags', async () => {
@@ -206,7 +224,20 @@ describe('Fees & Payments service (PostgreSQL)', () => {
       )
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
 
-    // Re-syncing programme fee below 120_000 paidCents must also fail safely
+    // Lowering programme fee below Grace's 120_000 paid amount must fail atomically with CONFLICT
+    await expect(
+      upsertProgrammeFee(
+        adminId,
+        {
+          programmeId: progId,
+          academicYear: TEST_YEAR,
+          amountCents: 100_000,
+          dueDate: '2026-10-10',
+        },
+        prisma
+      )
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+    expect(syncMissingProgrammeFees).toBeTypeOf('function');
     expect(progUnconfiguredId).toBeTruthy();
 
     // Full payoff removes student from overdue list immediately

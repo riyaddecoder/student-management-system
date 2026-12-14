@@ -187,6 +187,26 @@ export async function createStudentRecord(
         include: STUDENT_INCLUDE,
       });
 
+      const matchingFee = await tx.programmeFee.findUnique({
+        where: {
+          programmeId_academicYear: {
+            programmeId: input.programmeId,
+            academicYear: input.academicYear,
+          },
+        },
+      });
+
+      if (matchingFee) {
+        await tx.studentFee.create({
+          data: {
+            studentId: student.id,
+            programmeFeeId: matchingFee.id,
+            assignedAmountCents: matchingFee.amountCents,
+            dueDate: matchingFee.dueDate,
+          },
+        });
+      }
+
       await tx.auditLog.create({
         data: {
           actorId,
@@ -268,6 +288,54 @@ export async function updateStudentRecord(
         },
         include: STUDENT_INCLUDE,
       });
+
+      const matchingFee = await tx.programmeFee.findUnique({
+        where: {
+          programmeId_academicYear: {
+            programmeId: input.programmeId,
+            academicYear: input.academicYear,
+          },
+        },
+      });
+
+      if (matchingFee) {
+        const existingStudentFee = await tx.studentFee.findUnique({
+          where: { studentId: student.id },
+          include: {
+            payments: { select: { amountCents: true } },
+          },
+        });
+
+        if (!existingStudentFee) {
+          await tx.studentFee.create({
+            data: {
+              studentId: student.id,
+              programmeFeeId: matchingFee.id,
+              assignedAmountCents: matchingFee.amountCents,
+              dueDate: matchingFee.dueDate,
+            },
+          });
+        } else if (existingStudentFee.programmeFeeId !== matchingFee.id) {
+          const paidCents = existingStudentFee.payments.reduce(
+            (sum, payment) => sum + payment.amountCents,
+            0
+          );
+          if (paidCents > matchingFee.amountCents) {
+            throw new AppError(
+              'CONFLICT',
+              'Cannot move student to a cohort with a fee lower than their recorded payments.'
+            );
+          }
+          await tx.studentFee.update({
+            where: { id: existingStudentFee.id },
+            data: {
+              programmeFeeId: matchingFee.id,
+              assignedAmountCents: matchingFee.amountCents,
+              dueDate: matchingFee.dueDate,
+            },
+          });
+        }
+      }
 
       await tx.auditLog.create({
         data: {

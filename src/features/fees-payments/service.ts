@@ -201,6 +201,71 @@ export async function upsertProgrammeFee(
       },
     });
 
+    const existingStudentFees = await tx.studentFee.findMany({
+      where: {
+        OR: [
+          { programmeFeeId: fee.id },
+          {
+            student: {
+              programmeId: input.programmeId,
+              academicYear: input.academicYear,
+            },
+          },
+        ],
+      },
+      select: {
+        id: true,
+        payments: {
+          select: { amountCents: true },
+        },
+      },
+    });
+
+    for (const existingFee of existingStudentFees) {
+      const paidCents = existingFee.payments.reduce(
+        (sum, payment) => sum + payment.amountCents,
+        0
+      );
+      if (paidCents > input.amountCents) {
+        throw new AppError(
+          'CONFLICT',
+          `Cannot lower fee below already-paid total (${formatCurrencyCents(paidCents)}).`
+        );
+      }
+    }
+
+    if (existingStudentFees.length > 0) {
+      await tx.studentFee.updateMany({
+        where: { id: { in: existingStudentFees.map((item) => item.id) } },
+        data: {
+          programmeFeeId: fee.id,
+          assignedAmountCents: fee.amountCents,
+          dueDate: fee.dueDate,
+        },
+      });
+    }
+
+    const unassignedCohortStudents = await tx.student.findMany({
+      where: {
+        programmeId: input.programmeId,
+        academicYear: input.academicYear,
+        studentFee: null,
+      },
+      select: { id: true },
+    });
+
+    if (unassignedCohortStudents.length > 0) {
+      await tx.studentFee.createMany({
+        data: unassignedCohortStudents.map((student) => ({
+          studentId: student.id,
+          programmeFeeId: fee.id,
+          assignedAmountCents: fee.amountCents,
+          dueDate: fee.dueDate,
+        })),
+        skipDuplicates: true,
+      });
+    }
+
     await tx.auditLog.create({
       data: {
         actorId,
@@ -212,6 +277,8 @@ export async function upsertProgrammeFee(
           academicYear: input.academicYear,
           amountCents: input.amountCents,
           dueDate: input.dueDate,
+          autoAssignedCount: unassignedCohortStudents.length,
+          autoUpdatedCount: existingStudentFees.length,
         },
       },
     });

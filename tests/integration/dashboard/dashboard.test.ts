@@ -97,7 +97,7 @@ describe('Role Dashboard service (PostgreSQL)', () => {
         fullName: 'Dash Student Unassigned',
         email: `dash-s2-${Date.now()}@registry.local`,
         dateOfBirth: '2003-02-10',
-        programmeId: progId,
+        programmeId: otherProg.id,
         academicYear: TEST_YEAR,
         status: 'ENROLLED',
         onboardingMode: 'invite',

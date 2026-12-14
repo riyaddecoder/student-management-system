@@ -50,6 +50,14 @@ describe('Student Enrolment service (PostgreSQL)', () => {
 
   afterAll(async () => {
     await prisma.studentSequence.deleteMany({ where: { year: TEST_YEAR } });
+    if (createdProgrammeIds.length > 0) {
+      await prisma.studentFee.deleteMany({
+        where: { student: { programmeId: { in: createdProgrammeIds } } },
+      });
+      await prisma.programmeFee.deleteMany({
+        where: { programmeId: { in: createdProgrammeIds } },
+      });
+    }
     if (createdUserIds.length > 0) {
       await prisma.user.deleteMany({ where: { id: { in: createdUserIds } } });
     }
@@ -154,5 +162,38 @@ describe('Student Enrolment service (PostgreSQL)', () => {
     expect(updated.fullName).toBe('Alice M. Turing');
     expect(updated.status).toBe('COMPLETED');
     expect(updated.programmeId).toBe(progBId);
+  });
+
+  it('auto-assigns StudentFee on enrolment when a matching ProgrammeFee already exists', async () => {
+    await prisma.programmeFee.create({
+      data: {
+        programmeId: progAId,
+        academicYear: TEST_YEAR,
+        amountCents: 410_000,
+        dueDate: new Date('2027-03-01T00:00:00.000Z'),
+      },
+    });
+
+    const mail = new MemoryMailProvider();
+    const created = await createStudentRecord(
+      actorAdminId,
+      {
+        fullName: 'Auto Fee Enrollee',
+        email: `auto-fee-enrol-${Date.now()}@registry.local`,
+        dateOfBirth: '2004-06-15',
+        programmeId: progAId,
+        academicYear: TEST_YEAR,
+        status: 'ENROLLED',
+        onboardingMode: 'invite',
+        sendEmail: false,
+      },
+      { prisma, mail, appUrl: 'http://localhost:3000' }
+    );
+    createdUserIds.push(created.student.userId);
+
+    const assignedFee = await prisma.studentFee.findUnique({
+      where: { studentId: created.student.id },
+    });
+    expect(assignedFee?.assignedAmountCents).toBe(410_000);
   });
 });

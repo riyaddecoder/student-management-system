@@ -30,6 +30,8 @@ export async function createStudentAction(input: unknown): Promise<
 
     const result = await createStudentRecord(actor.id, parsed.data);
     revalidatePath('/enrolment');
+    revalidatePath('/fees');
+    revalidatePath('/payments');
     revalidatePath('/admin/users');
     revalidatePath('/');
 
@@ -68,6 +70,8 @@ export async function updateStudentAction(input: unknown): Promise<
 
     const updated = await updateStudentRecord(actor.id, parsed.data);
     revalidatePath('/enrolment');
+    revalidatePath('/fees');
+    revalidatePath('/payments');
     revalidatePath('/admin/users');
     revalidatePath('/');
 
