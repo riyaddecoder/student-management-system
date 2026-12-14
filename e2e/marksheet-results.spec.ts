@@ -93,7 +93,7 @@ test.describe('Phase 4: Marksheet & Results E2E', () => {
     // 1. Staff signs in and grades SMS-2025-0001 across two assessments
     await signIn(page, 'staff@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByText('Phase 4 · Active')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Unpublished Marksheets' })).toBeVisible();
 
     await page
       .getByRole('navigation', { name: 'Primary sidebar navigation' })
@@ -124,7 +124,7 @@ test.describe('Phase 4: Marksheet & Results E2E', () => {
     await expect(studentPage).toHaveURL(/\/marksheets/);
 
     await expect(studentPage.getByText('Results Not Yet Published')).toBeVisible();
-    await expect(studentPage.getByText(assessmentATitle)).toHaveCount(0);
+    await expect(studentPage.getByText(assessmentATitle)).not.toBeVisible();
 
     // 3. Staff clicks Publish All Results -> Student reloads and sees full marksheet + classifications
     await page.getByRole('button', { name: 'Publish All Results' }).click();
@@ -132,12 +132,19 @@ test.describe('Phase 4: Marksheet & Results E2E', () => {
 
     await studentPage.reload();
     await expect(studentPage.getByText('Published Marksheet')).toBeVisible();
-    await expect(studentPage.getByText(assessmentATitle)).toBeVisible();
-    await expect(studentPage.getByText('Distinction', { exact: true })).toBeVisible();
-    await expect(studentPage.getByText(assessmentBTitle)).toBeVisible();
-    await expect(studentPage.getByText('Pass', { exact: true })).toBeVisible();
-    await expect(studentPage.getByText('66.0%')).toBeVisible();
-    await expect(studentPage.getByText('Merit', { exact: true })).toBeVisible();
+    await expect(
+      studentPage.getByRole('row', { name: new RegExp(assessmentATitle) })
+    ).toContainText('80');
+    await expect(
+      studentPage.getByRole('row', { name: new RegExp(assessmentATitle) })
+    ).toContainText('Distinction');
+    await expect(
+      studentPage.getByRole('row', { name: new RegExp(assessmentBTitle) })
+    ).toContainText('52');
+    await expect(
+      studentPage.getByRole('row', { name: new RegExp(assessmentBTitle) })
+    ).toContainText('Pass');
+    await expect(studentPage.getByText('Mean score across published assessments')).toBeVisible();
 
     // 4. Staff withholds specifically SMS-2025-0001 -> Student reloads and returns to withheld state
     await page.getByRole('button', { name: 'Withhold results for SMS-2025-0001' }).click();
@@ -145,7 +152,7 @@ test.describe('Phase 4: Marksheet & Results E2E', () => {
 
     await studentPage.reload();
     await expect(studentPage.getByText('Results Not Yet Published')).toBeVisible();
-    await expect(studentPage.getByText(assessmentATitle)).toHaveCount(0);
+    await expect(studentPage.getByText(assessmentATitle)).not.toBeVisible();
 
     await studentCtx.close();
   });

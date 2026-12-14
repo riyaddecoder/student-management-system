@@ -45,7 +45,7 @@ Task 1: Simplify AuthShell & LoginForm (/login centered, no email hint)
 - [x] Task 2: Move `/change-password` into `(app)` layout and simplify Account Security UI (`AppShell` forced-rotation safe)
 - [x] Task 3: Implement `src/features/dashboard/service.ts` for Admin, Staff, and Student metrics with PostgreSQL tests
 - [x] Task 4: Build role-specific dashboard views (`admin-dashboard.tsx`, `staff-dashboard.tsx`, `student-dashboard.tsx`) and update `src/app/(app)/page.tsx`
-- [ ] Task 5: Update Playwright E2E assertions across phases, add `e2e/dashboard-and-auth.spec.ts`, and verify full build/test suite
+- [x] Task 5: Update Playwright E2E assertions across phases, add `e2e/dashboard-and-auth.spec.ts`, and verify full build/test suite
 
 ## Checkpoints
 
@@ -55,5 +55,5 @@ Task 1: Simplify AuthShell & LoginForm (/login centered, no email hint)
 - [x] `pnpm typecheck && pnpm lint` pass
 
 ### Checkpoint 2 (After Tasks 4–5)
-- [ ] Admin, Staff, and Student `/` dashboards render real live metrics cleanly
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across the entire app
+- [x] Admin, Staff, and Student `/` dashboards render real live metrics cleanly
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass across the entire app

@@ -58,7 +58,7 @@ test.describe('Phase 1: Student Enrolment E2E', () => {
 
     await signIn(page, 'admin@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByText('Phase 1 · Active')).toBeVisible();
+    await expect(page.getByText('Total Students')).toBeVisible();
 
     await page
       .getByRole('navigation', { name: 'Primary sidebar navigation' })

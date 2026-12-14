@@ -116,11 +116,11 @@ Write `tests/integration/dashboard/dashboard.test.ts` testing all three role que
 **Description:** Create `e2e/dashboard-and-auth.spec.ts` verifying centered `/login` (absent `"Use your assigned Registry email"` copy), `/change-password` rendering inside logged-in sidebar layout without `"Back to sign in"`, Admin workable dashboard cards/tables (`Total Students`, `Overdue Balance`, `Fees Remaining`, `Awaiting Fees`), Staff dashboard cards (`Assessments Remaining`, `Pending Grading`, `Unpublished Marksheets`), and Student dashboard cards (`Due Fees`, `Total Courses`, `Upcoming Assessments`). Update the 4 Phase-badge checks in `e2e/student-enrolment.spec.ts`, `e2e/fees-payments.spec.ts`, `e2e/assessment-submission.spec.ts`, and `e2e/marksheet-results.spec.ts` to verify workable dashboard headings cleanly, then run the full check suite.
 
 **Acceptance criteria:**
-- [ ] `e2e/dashboard-and-auth.spec.ts` passes and all existing E2E specs (`core-foundation`, `student-enrolment`, `fees-payments`, `assessment-submission`, `marksheet-results`) pass without regressions.
-- [ ] Full verification suite (`pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`) passes cleanly.
+- [x] `e2e/dashboard-and-auth.spec.ts` passes and all existing E2E specs (`core-foundation`, `student-enrolment`, `fees-payments`, `assessment-submission`, `marksheet-results`) pass without regressions.
+- [x] Full verification suite (`pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`) passes cleanly.
 
 **Verification:**
-- [ ] Full suite passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [x] Full suite passes: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 
 **Dependencies:** Task 2, Task 4
 
@@ -136,6 +136,6 @@ Write `tests/integration/dashboard/dashboard.test.ts` testing all three role que
 ---
 
 ## Checkpoint 2: Refinement Complete (After Tasks 4–5)
-- [ ] Simplified `/login`, logged-in `/change-password`, and all 3 workable role dashboards verified end-to-end
-- [ ] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass with zero errors
-- [ ] Ready for branch PR review
+- [x] Simplified `/login`, logged-in `/change-password`, and all 3 workable role dashboards verified end-to-end
+- [x] Full `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e` pass with zero errors
+- [x] Ready for branch PR review
