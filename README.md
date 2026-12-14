@@ -1,14 +1,17 @@
 # Student Management Registry System
 
-A production-structured Next.js App Router + PostgreSQL + Prisma application implementing the core Registry workflows in isolated vertical phases.
+A production-structured Next.js App Router + PostgreSQL + Prisma application implementing the core Registry function of a student management system across isolated vertical phases.
 
 ## Architecture & Phases
 
-- **Phase 0 (`core-foundation`):** PostgreSQL/Prisma base, revocable per-role sessions (`ADMIN`, `STAFF`, `STUDENT`), Admin invite/reset/temporary-password onboarding, `.env`-switchable `MailProvider` (`console` / `smtp` / `resend`), `.env`-switchable `StorageProvider` (`local` / `s3` for AWS S3 & Cloudflare R2) with file size/MIME/magic-byte validation, `AuditLog`, and Shadcn UI shell.
-- **Phase 1 (`student-enrolment`):** Planned in [capability-map.md](./spec/capability-map.md)
-- **Phase 2 (`fees-payments`):** Planned in [capability-map.md](./spec/capability-map.md)
-- **Phase 3 (`assessment-submission`):** Planned in [capability-map.md](./spec/capability-map.md)
-- **Phase 4 (`marksheet-results`):** Planned in [capability-map.md](./spec/capability-map.md)
+- **Phase 0 (`core-foundation`):** PostgreSQL/Prisma base, revocable per-role sessions (`ADMIN`, `STAFF`, `STUDENT`), Admin invite/reset/temporary-password onboarding, `.env`-switchable `MailProvider` (`console` / `smtp` / `resend`), `.env`-switchable `StorageProvider` (`local` / `s3` for AWS S3 & Cloudflare R2) with file size/MIME/magic-byte validation, `AuditLog`, and Shadcn-style Tailwind UI shell.
+- **Phase 1 (`student-enrolment`):** Student record creation/editing, collision-safe `SMS-YYYY-NNNN` ID generation via `StudentSequence`, statuses (`Enrolled`, `Deferred`, `Withdrawn`, `Completed`), search/filter by name/ID/programme/status, and automatic linked student portal accounts.
+- **Phase 2 (`fees-payments`):** Programme-based fee configuration (`ProgrammeFee`), transactional auto-assignment/sync across student cohorts (`StudentFee`), payment transaction ledger (`amount`, `paymentDate`, `referenceNumber`), real-time outstanding balances, and automatic overdue balance flagging on the Registry dashboard (`/`).
+- **Phase 3 (`assessment-submission`):** Staff assessment creation with module, programme/academic year cohort targeting (plus scalable debounced `/api/students/lookup` individual targeting), open/closed submission state, validated PDF/DOCX uploads (local or S3/R2), one-per-student pre-deadline resubmission, and visual late-submission flagging.
+- **Phase 4 (`marksheet-results`):** Numeric `0–100` Staff grading per student/assessment, automatic classification (`Pass >= 40`, `Merit >= 60`, `Distinction >= 70`, `Fail < 40`), per-student Publish/Withhold & Publish All controls, and strict withheld hiding on the Student portal until published.
+- **Iterative Change Phases (`change-phase-1` to `change-phase-3`):** Live role-specific dashboards on `/`, simplified auth chrome, split `/fees` and `/payments` admin workspaces, cohort-scoped assessments with bounded lookup (`<= 20` matches), auto-synced student fees on fee/enrolment changes, and refreshed upload/table ergonomics.
+
+See [capability-map.md](./spec/capability-map.md) and [`spec/`](./spec/) for detailed architectural boundaries.
 
 ## Quick Start
 
@@ -21,7 +24,7 @@ A production-structured Next.js App Router + PostgreSQL + Prisma application imp
    ```bash
    cp .env.example .env
    ```
-   Update `AUTH_SECRET` before running in production.
+   Update `AUTH_SECRET` (e.g. `openssl rand -hex 32`) before deploying or running outside local development.
 
 3. **Start PostgreSQL and run migrations + seed:**
    ```bash
@@ -29,40 +32,50 @@ A production-structured Next.js App Router + PostgreSQL + Prisma application imp
    pnpm db:migrate
    pnpm db:seed
    ```
+   `pnpm db:seed` idempotently loads 3 programmes (`CS-BSC`, `BUS-BBA`, `ENG-MSC`), 6 demo students (`SMS-2025-0001`–`SMS-2025-0006` spanning Enrolled, Deferred, and Completed statuses), programme & student fees (paid, partial, unpaid, and overdue balances), 4 starter assessments, and 8 sample grades (including published and withheld marksheets).
 
 4. **Start the development server:**
    ```bash
    pnpm dev
    ```
-   Open [http://localhost:3000](http://localhost:3000).
+   Open [http://localhost:3000](http://localhost:3000). Unauthenticated requests redirect to `/login`.
 
 ## Seeded Development Accounts
 
-| Role | Email | Password |
+| Role | Email | Password | Portal Scope |
+|---|---|---|---|
+| `ADMIN` | `admin@registry.local` | `Password123!` | Overview (`/`, incl. overdue balance flags), Student Enrolment (`/enrolment`), Fees (`/fees`), Payments (`/payments`), Users & Access (`/admin/users`) |
+| `STAFF` | `staff@registry.local` | `Password123!` | Overview (`/`), Assessments (`/assessments`), Marksheets & Results (`/marksheets`) |
+| `STUDENT` | `student@registry.local` | `Password123!` | Overview (`/`), Assessments & Uploads (`/assessments`), Published Marksheet (`/marksheets`) |
+
+Seeded cohort students (`SMS-2025-0002` through `SMS-2025-0006`) also default to `Password123!` in local seed mode so any student record can be inspected in the portal.
+
+## Environment Variables (`.env`)
+
+All configuration keys are defined in [`.env.example`](./.env.example). Never commit `.env`.
+
+| Variable | Default / Example | Purpose |
 |---|---|---|
-| `ADMIN` | `admin@registry.local` | `Password123!` |
-| `STAFF` | `staff@registry.local` | `Password123!` |
-| `STUDENT` | `student@registry.local` | `Password123!` |
+| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5435/student_registry?schema=public` | PostgreSQL connection string used by Prisma |
+| `AUTH_SECRET` | *(32+ char secret)* | Signing secret for session cookie integrity and password token derivation |
+| `APP_URL` | `http://localhost:3000` | Public base URL used in generated invite and password-reset links |
+| `MAIL_PROVIDER` | `console` | Email transport selector (`console` \| `smtp` \| `resend`) |
+| `MAIL_FROM` | `Registry Admin <noreply@registry.local>` | Sender header for outbound notifications |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE` | `587` / `false` | Required when `MAIL_PROVIDER="smtp"` (via `nodemailer`) |
+| `RESEND_API_KEY` | `""` | Required when `MAIL_PROVIDER="resend"` |
+| `STORAGE_PROVIDER` | `local` | File storage backend (`local` \| `s3`) |
+| `STORAGE_LOCAL_DIR` | `./storage/uploads` | Local upload directory outside `public/`, served via authenticated `GET /api/files/[...key]` |
+| `MAX_FILE_SIZE_MB` | `10` | Maximum allowed coursework file size in MB |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE` | `auto` / `true` | S3-compatible object storage credentials for AWS S3 or Cloudflare R2 when `STORAGE_PROVIDER="s3"` |
 
-## `.env` Provider Switching
+## How AI Was Used & Development Methodology
 
-### Email Delivery (`MAIL_PROVIDER`)
-- `console` *(default)*: Logs email subjects, recipients, and one-time links to server stdout.
-- `smtp`: Uses `nodemailer` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`).
-- `resend`: Sends via Resend HTTPS API (`RESEND_API_KEY`).
+This project was built with an agentic AI coding assistant (Google Antigravity) guided by **Addy Osmani's Spec-Driven Development & skill framework** ([https://skills.addy.ie/](https://skills.addy.ie/)), with all architecture decisions, edge cases, schema contracts, and verification owned by me:
 
-### File Storage (`STORAGE_PROVIDER`)
-- `local` *(default)*: Writes validated uploads outside `public/` under `STORAGE_LOCAL_DIR` (`./storage/uploads`), served solely through authenticated `GET /api/files/[...key]`.
-- `s3`: Uses `@aws-sdk/client-s3` + presigned download redirects for AWS S3 or Cloudflare R2 (`S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`).
-- `MAX_FILE_SIZE_MB`: Central upload size limit (default `10`).
-
-## Development Methodology
-
-This project was built using Addy Osmani's evaluated **Spec-Driven Development** and incremental TDD workflow (referencing [Addy Osmani's skills framework](https://skills.addy.ie/)):
-
-- **Core Delivery (Phases 0–4):** Defined project intent in [docs/intent/student-registry-system.md](./docs/intent/student-registry-system.md), module boundaries in [spec/capability-map.md](./spec/capability-map.md), and phase specifications/plans archived under [`tasks/archive/`](./tasks/archive/). Core phases (`core-foundation`, `student-enrolment`, `fees-payments`, `assessment-submission`, `marksheet-results`) were manually exercised with test datasets after implementation.
-- **Iterative Refinements (Change Phases 1–3):** Delivered three follow-up refinement phases (`change-phase-1`, `change-phase-2`, `change-phase-3`) following the same spec, planning, task-breakdown, and test-first workflow, documented across [`spec/`](./spec/) and [`tasks/`](./tasks/).
-- **Undocumented Minor Tweaks:** Small UI and ergonomics adjustments (such as minor picker styling, table badge wrapping, and data cleanup tweaks) were applied directly without standalone specification documents as they did not warrant separate specs.
+- **Intent & Specification First:** Started from a structured interview/intent document ([docs/intent/student-registry-system.md](./docs/intent/student-registry-system.md)), capability dependency map ([spec/capability-map.md](./spec/capability-map.md)), and foundational spec ([spec/SPEC-core-foundation.md](./spec/SPEC-core-foundation.md)) before writing feature code.
+- **Core Phases (0–4) via Vertical TDD Slices:** Used AI skills (`spec-driven-development`, `planning-and-task-breakdown`, `incremental-implementation`, `test-driven-development`) to build and verify each Registry workflow independently (`core-foundation`, `student-enrolment`, `fees-payments`, `assessment-submission`, `marksheet-results`), archiving plans and checklists under [`tasks/archive/`](./tasks/archive/). Core datasets and workflows were manually exercised end-to-end across all roles.
+- **Iterative Change Phases (1–3):** Delivered three structured refinement phases (`change-phase-1`, `change-phase-2`, `change-phase-3`) using the same spec -> plan -> TDD loop—handling edge cases such as atomic cohort fee syncing, preventing fee reductions below paid totals, bounded `/api/students/lookup` pagination instead of eager user preloads, and role-scoped dashboard metrics—documented across [`spec/`](./spec/) and [`tasks/`](./tasks/).
+- **Manual UI/Data Refinements:** A few small UI and ergonomics tweaks (such as file picker drag-and-drop polish, badge wrapping fixes, and test-data resets during manual QA) were applied directly without creating separate spec files.
 
 ## Test Coverage
 
