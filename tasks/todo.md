@@ -89,9 +89,10 @@ Write `tests/integration/dashboard/dashboard.test.ts` testing all three role que
 
 ## Task 4: Build role-specific Dashboard UI components and update `/`
 
-**Description:** Implement `src/components/dashboard/admin-dashboard.tsx`, `src/components/dashboard/staff-dashboard.tsx`, and `src/components/dashboard/student-dashboard.tsx`, and refactor `src/app/(app)/page.tsx` to render the role-appropriate workable dashboard inside `<Suspense>` (replacing the Phase 0 dev diagnostic strip and Phase 1–4 roadmap cards).
+**Description:** Implement `src/components/dashboard/admin-dashboard.tsx`, `src/components/dashboard/staff-dashboard.tsx`, and `src/components/dashboard/student-dashboard.tsx`, and refactor `src/app/(app)/page.tsx` to render the role-appropriate workable dashboard inside `<Suspense>` (replacing the Phase 0 dev diagnostic strip, Phase 1–4 roadmap cards, and redundant header quick-nav links already in the left sidebar).
 
 **Acceptance criteria:**
+- [x] Dashboard header omits redundant role badge and top-right navigation buttons (`Student Enrolment`, `Fees & Payments`, `Users & Access`, `Assessments`, `Marksheets`) across Admin, Staff, and Student views.
 - [x] **Admin `/`:** Displays `Total Students`, `Overdue Balance`, `Fees Remaining`, and `Awaiting Fees` KPI cards plus Overdue Balances, Fees Remaining (Last 5), and Awaiting Fee Assignment `<TableContainer>` tables with direct action links.
 - [x] **Staff `/`:** Displays `Assessments Remaining`, `Pending Grading`, `Unpublished Marksheets`, and `Published Students` KPI cards plus Upcoming Assessments and Students Pending Release tables.
 - [x] **Student `/`:** Displays `Due Fees`, `Total Courses`, `Upcoming Assessments`, and `Marksheet Status` KPI cards plus Upcoming Assessments list and personal Tuition Fee summary card (no peer financial alerts).

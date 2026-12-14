@@ -11,7 +11,7 @@
 Implement **Change Phase 1 (`change-phase-1`)** on a feature branch (e.g., `fix/login-dashboard-upadate` rebased/fast-forwarded onto `main`) atop the merged Phase 0–4 codebase:
 1. Simplify `/login` into a clean centered login card without the two-column left promo sidebar or the `"Use your assigned Registry email (e.g. name@registry.local)."` email hint line.
 2. Move `/change-password` into the logged-in `(app)` route group so signed-in users remain inside the persistent left-sidebar `AppShell` workspace with a simplified Account Security form (instead of redirecting to an unauthenticated card with a `"Back to sign in"` link).
-3. Replace the Phase 0/1–4 roadmap scaffold on `/` with genuinely workable, real-database role dashboards for **Admin** (Total Students, Overdue Balance, Fees Remaining Last 5, Awaiting Fees), **Staff** (Assessments Remaining, Pending Grading, Unpublished Marksheets, Published Students), and **Student** (Due Fees, Total Courses/Modules, Upcoming Assessments, Marksheet Status).
+3. Replace the Phase 0/1–4 roadmap scaffold on `/` with genuinely workable, real-database role dashboards for **Admin** (Total Students, Overdue Balance, Fees Remaining Last 5, Awaiting Fees), **Staff** (Assessments Remaining, Pending Grading, Unpublished Marksheets, Published Students), and **Student** (Due Fees, Total Courses/Modules, Upcoming Assessments, Marksheet Status), removing redundant top-right navigation links from the dashboard header since navigation is handled by the persistent left sidebar.
 
 ## Architecture Decisions
 

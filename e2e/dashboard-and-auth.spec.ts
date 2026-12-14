@@ -40,6 +40,8 @@ test.describe('Change Phase 1: Login, Account Security & Role Dashboards E2E', (
     // 1. Admin dashboard
     await signIn(page, 'admin@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText(/^Role: /)).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('link', { name: 'Users & Access' })).toHaveCount(0);
     await expect(page.getByText('Total Students')).toBeVisible();
     await expect(page.getByText('Overdue Balance', { exact: true })).toBeVisible();
     await expect(page.getByText('Fees Remaining', { exact: true })).toBeVisible();
@@ -51,6 +53,8 @@ test.describe('Change Phase 1: Login, Account Security & Role Dashboards E2E', (
     // 2. Staff dashboard
     await signIn(page, 'staff@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText(/^Role: /)).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('link', { name: 'Assessments', exact: true })).toHaveCount(0);
     await expect(page.getByText('Assessments Remaining')).toBeVisible();
     await expect(page.getByText('Pending Grading')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Unpublished Marksheets' })).toBeVisible();
@@ -61,6 +65,8 @@ test.describe('Change Phase 1: Login, Account Security & Role Dashboards E2E', (
     // 3. Student dashboard
     await signIn(page, 'student@registry.local', 'Password123!');
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText(/^Role: /)).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('link', { name: 'Assessments', exact: true })).toHaveCount(0);
     await expect(page.getByText('Due Fees')).toBeVisible();
     await expect(page.getByText('Total Courses')).toBeVisible();
     await expect(page.getByText('Upcoming Assessments', { exact: true }).first()).toBeVisible();
