@@ -35,12 +35,12 @@
 **Description:** Move `src/app/(auth)/change-password/page.tsx` to `src/app/(app)/change-password/page.tsx`, update `src/app/(app)/layout.tsx` to use `requirePageUser({ allowMustChangePassword: true })` (keeping strict `requirePageUser()` on every other `(app)` page to guard forced temp-password changes), update `src/components/layout/app-shell.tsx` to show `Account Security` safely when `mustChangePassword` is active, and render a concise Account Security form with `showBackToLogin={false}` and single-line password requirement hint.
 
 **Acceptance criteria:**
-- [ ] Visiting `/change-password` while logged in displays the left-sidebar `AppShell` workspace rather than leaving the logged-in layout, with no `"Back to sign in"` link.
-- [ ] Users logging in with a temporary password (`mustChangePassword: true`) land cleanly on `/change-password` inside `(app)` without redirect loops, remain blocked from other workspace pages until updated, and redirect to `/` after updating.
-- [ ] `pnpm build` compiles both `(auth)` and `(app)` routes cleanly with `cacheComponents: true`.
+- [x] Visiting `/change-password` while logged in displays the left-sidebar `AppShell` workspace rather than leaving the logged-in layout, with no `"Back to sign in"` link.
+- [x] Users logging in with a temporary password (`mustChangePassword: true`) land cleanly on `/change-password` inside `(app)` without redirect loops, remain blocked from other workspace pages until updated, and redirect to `/` after updating.
+- [x] `pnpm build` compiles both `(auth)` and `(app)` routes cleanly with `cacheComponents: true`.
 
 **Verification:**
-- [ ] Build & check pass: `pnpm typecheck && pnpm lint && pnpm build`
+- [x] Build & check pass: `pnpm typecheck && pnpm lint && pnpm build`
 
 **Dependencies:** Task 1
 
