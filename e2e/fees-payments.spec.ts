@@ -119,9 +119,9 @@ test.describe('Phase 2 & Change Phase 2: Separate Fees & Payments E2E', () => {
       .click();
     await expect(page).toHaveURL(/\/fees/);
 
-    // 1. Configure BUS-BBA fee + past due date on /fees (only programme fee setup, no bottom student/payment portion)
+    // 1. Configure BUS-BBA fee + past due date on /fees (only programme fee table, no payment portion)
     await expect(page.getByRole('button', { name: /Record Payment/ })).toHaveCount(0);
-    await expect(page.getByRole('table')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Recent payment transactions' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Configure Programme Fee' }).click();
     const feeDialog = page.getByRole('dialog');
     const progSelect = feeDialog.getByLabel('Programme');
@@ -131,6 +131,9 @@ test.describe('Phase 2 & Change Phase 2: Separate Fees & Payments E2E', () => {
     await feeDialog.getByLabel('Payment due date').fill('2026-01-15');
     await feeDialog.getByRole('button', { name: 'Save Programme Fee' }).click();
     await expect(feeDialog).toBeHidden();
+    await expect(
+      page.getByRole('row', { name: new RegExp(`BUS-BBA.*${TEST_YEAR}`) })
+    ).toBeVisible();
 
     // 2. Open /payments, search E2E student, assign fee, verify OVERDUE status
     await page

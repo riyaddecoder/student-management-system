@@ -10,7 +10,7 @@
 
 Implement **Change Phase 2 (`change-phase-2`)** on a new feature branch (e.g., `feat/change-phase-2` off `main`):
 1. Split Admin **Fees & Payments** into two dedicated pages in the Admin panel and left sidebar:
-   - `/fees` (**Fees**): Programme Fee Schedules (`Configure` / `Edit` / `Assign Missing Programme Fees`) and fee summary KPIs only (no student payment/ledger portion).
+   - `/fees` (**Fees**): Programme Fee Schedules table list matching Student Enrolment style (`Configure` / `Edit` / `Assign Missing Programme Fees`) and fee summary KPIs only (no student payment/ledger portion).
    - `/payments` (**Payments**): Real-time Student Balances / Overdue filtering, inline fee assignment, `Record Payment` modal, and searchable Recent Payment Transactions ledger.
 2. Require **Programme** + **Academic Year** (plus optional **Specific Student**) whenever Staff creates an assessment so assessments, file uploads, `/assessments`, `/marksheets` grading tables, and Student `/` dashboards strictly isolate to matching students instead of broadcasting to the whole university.
 

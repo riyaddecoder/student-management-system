@@ -12,7 +12,7 @@
 
 **Acceptance criteria:**
 - [x] Admin left sidebar lists `Fees` (`/fees`) and `Payments` (`/payments`) as separate navigation links; `STAFF` and `STUDENT` see neither and receive `403` on `/fees` and `/payments`.
-- [x] `/fees` displays only Fee KPI cards and **Programme Fee Schedules** (`Configure`/`Edit`/`Assign Missing Programme Fees`), with the bottom student/payment portion removed.
+- [x] `/fees` displays only Fee KPI cards and a filterable **Programme Fee Schedules** table list matching the Student Enrolment table layout (`Configure`/`Edit`/`Assign Missing Programme Fees`), with the bottom student/payment portion removed.
 - [x] `/payments` displays Student Fee Balances (search, programme, overdue/unpaid/partial/paid/unassigned filters, inline `Assign Fee`, `Record Payment` modal) plus a **Payment Transactions** table showing recent transactions with reference numbers, dates, amounts, and recording officer.
 - [x] Admin Dashboard links point overdue/payment/assignment actions to `/payments?...` and unconfigured `Set Fee` actions to `/fees`.
 

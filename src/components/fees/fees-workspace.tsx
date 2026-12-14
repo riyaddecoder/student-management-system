@@ -2,12 +2,22 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarClock, Plus, RefreshCw } from 'lucide-react';
+import { CalendarClock, Pencil, Plus, RefreshCw, RotateCcw } from 'lucide-react';
 import { syncMissingProgrammeFeesAction } from '@/features/fees-payments/actions';
 import type { FeeLedgerStats } from '@/features/fees-payments/service';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select } from '@/components/ui/input';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { ProgrammeFeeDialog, type ProgrammeFeePrefill } from './programme-fee-dialog';
 import {
   formatCentsUsd,
@@ -24,10 +34,29 @@ interface FeesWorkspaceProps {
 export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspaceProps) {
   const router = useRouter();
 
+  const [filterProgrammeId, setFilterProgrammeId] = React.useState('');
+  const [filterYear, setFilterYear] = React.useState('');
   const [feeDialogOpen, setFeeDialogOpen] = React.useState(false);
   const [feePrefill, setFeePrefill] = React.useState<ProgrammeFeePrefill | null>(null);
   const [syncing, setSyncing] = React.useState(false);
   const [feedback, setFeedback] = React.useState<{ ok: boolean; text: string } | null>(null);
+
+  const distinctYears = React.useMemo(
+    () => Array.from(new Set(programmeFees.map((pf) => pf.academicYear))).sort((a, b) => b - a),
+    [programmeFees]
+  );
+
+  const filteredFees = React.useMemo(
+    () =>
+      programmeFees.filter((pf) => {
+        if (filterProgrammeId && pf.programmeId !== filterProgrammeId) return false;
+        if (filterYear && String(pf.academicYear) !== filterYear) return false;
+        return true;
+      }),
+    [programmeFees, filterProgrammeId, filterYear]
+  );
+
+  const hasFilters = Boolean(filterProgrammeId || filterYear);
 
   async function handleSyncMissing() {
     setSyncing(true);
@@ -106,86 +135,147 @@ export function FeesWorkspace({ stats, programmeFees, programmes }: FeesWorkspac
         </div>
       ) : null}
 
-      {/* Programme Fee Schedules */}
-      <section aria-labelledby="programme-fees-heading" className="space-y-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 id="programme-fees-heading" className="text-base font-semibold text-slate-900">
-              Programme Fee Schedules
-            </h2>
-            <p className="text-xs text-slate-500">
-              Configure fee amounts and payment due dates per programme and academic year.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {stats.unassignedCount > 0 ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={syncing}
-                onClick={handleSyncMissing}
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
-                <span>{syncing ? 'Assigning…' : 'Assign Missing Programme Fees'}</span>
-              </Button>
-            ) : null}
-            <Button type="button" size="sm" onClick={() => openProgrammeFeeDialog(null)}>
-              <Plus className="h-3.5 w-3.5" />
-              <span>Configure Programme Fee</span>
+      {/* Filter & Action Toolbar */}
+      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <Select
+            aria-label="Filter programme fees by programme"
+            value={filterProgrammeId}
+            onChange={(e) => setFilterProgrammeId(e.target.value)}
+            className="sm:w-56"
+          >
+            <option value="">All programmes</option>
+            {programmes.map((prog) => (
+              <option key={prog.id} value={prog.id}>
+                {prog.code} — {prog.name}
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            aria-label="Filter programme fees by academic year"
+            value={filterYear}
+            onChange={(e) => setFilterYear(e.target.value)}
+            className="sm:w-40"
+          >
+            <option value="">All years</option>
+            {distinctYears.map((yr) => (
+              <option key={yr} value={String(yr)}>
+                Cohort {yr}
+              </option>
+            ))}
+          </Select>
+
+          {hasFilters ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setFilterProgrammeId('');
+                setFilterYear('');
+              }}
+              aria-label="Clear filters"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset</span>
             </Button>
-          </div>
+          ) : null}
         </div>
 
-        {programmeFees.length === 0 ? (
-          <Card>
-            <CardContent className="py-6 text-center text-sm text-slate-500">
-              No programme fees configured yet.
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {programmeFees.map((pf) => (
-              <div
-                key={pf.id}
-                className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4"
-              >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="secondary">{pf.programmeCode}</Badge>
-                    <span className="text-xs font-medium text-slate-500">{pf.academicYear}</span>
-                  </div>
-                  <p className="truncate text-sm font-medium text-slate-900">{pf.programmeName}</p>
-                  <div className="flex items-center gap-3 text-xs text-slate-600">
-                    <span className="font-semibold text-slate-900">
-                      {formatCentsUsd(pf.amountCents)}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
+          <span id="programme-fees-caption" className="text-xs text-slate-500">
+            {filteredFees.length} {filteredFees.length === 1 ? 'schedule' : 'schedules'}
+          </span>
+          {stats.unassignedCount > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={syncing}
+              onClick={handleSyncMissing}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>{syncing ? 'Assigning…' : 'Assign Missing Programme Fees'}</span>
+            </Button>
+          ) : null}
+          <Button type="button" onClick={() => openProgrammeFeeDialog(null)}>
+            <Plus className="h-4 w-4" />
+            <span>Configure Programme Fee</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* Programme Fee Schedules Table */}
+      <TableContainer labelledBy="programme-fees-caption">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Programme Code</TableHead>
+              <TableHead>Programme Name</TableHead>
+              <TableHead>Academic Year</TableHead>
+              <TableHead className="text-right">Fee Amount</TableHead>
+              <TableHead>Payment Due Date</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredFees.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="py-10 text-center text-sm text-slate-500">
+                  {hasFilters
+                    ? 'No programme fee schedules match the selected filters.'
+                    : 'No programme fees configured yet. Select Configure Programme Fee to add the first schedule.'}
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredFees.map((pf) => (
+                <TableRow key={pf.id}>
+                  <TableCell>
+                    <Badge variant="secondary" className="font-mono">
+                      {pf.programmeCode}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="font-medium text-slate-900">{pf.programmeName}</div>
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-sm text-slate-800">{pf.academicYear}</span>
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-sm font-semibold tabular-nums text-slate-900">
+                    {formatCentsUsd(pf.amountCents)}
+                  </TableCell>
+                  <TableCell>
+                    <span className="inline-flex items-center gap-1.5 text-sm text-slate-700">
                       <CalendarClock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                      Due {pf.dueDate}
+                      {pf.dueDate}
                     </span>
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    openProgrammeFeeDialog({
-                      programmeId: pf.programmeId,
-                      academicYear: pf.academicYear,
-                      amountCents: pf.amountCents,
-                      dueDate: pf.dueDate,
-                    })
-                  }
-                >
-                  Edit
-                </Button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label={`Edit ${pf.programmeCode} ${pf.academicYear} fee`}
+                      onClick={() =>
+                        openProgrammeFeeDialog({
+                          programmeId: pf.programmeId,
+                          academicYear: pf.academicYear,
+                          amountCents: pf.amountCents,
+                          dueDate: pf.dueDate,
+                        })
+                      }
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      <span>Edit</span>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
 
       <ProgrammeFeeDialog
         open={feeDialogOpen}
